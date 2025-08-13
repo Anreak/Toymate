@@ -32,6 +32,8 @@ public partial class MarketplaceDbContext : DbContext
 
     public virtual DbSet<Product> Products { get; set; }
 
+    public virtual DbSet<Productcollection> Productcollections { get; set; }
+
     public virtual DbSet<Productimage> Productimages { get; set; }
 
     public virtual DbSet<Review> Reviews { get; set; }
@@ -254,6 +256,43 @@ public partial class MarketplaceDbContext : DbContext
                 .HasConstraintName("products_ibfk_1");
         });
 
+        modelBuilder.Entity<Productcollection>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("productcollections");
+
+            entity.HasIndex(e => e.SellerId, "SellerId");
+
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                .HasColumnType("datetime");
+            entity.Property(e => e.Description).HasColumnType("text");
+            entity.Property(e => e.Name).HasMaxLength(255);
+
+            entity.HasOne(d => d.Seller).WithMany(p => p.Productcollections)
+                .HasForeignKey(d => d.SellerId)
+                .HasConstraintName("productcollections_ibfk_1");
+
+            entity.HasMany(d => d.Products).WithMany(p => p.Collections)
+                .UsingEntity<Dictionary<string, object>>(
+                    "Productcollectionitem",
+                    r => r.HasOne<Product>().WithMany()
+                        .HasForeignKey("ProductId")
+                        .HasConstraintName("productcollectionitems_ibfk_2"),
+                    l => l.HasOne<Productcollection>().WithMany()
+                        .HasForeignKey("CollectionId")
+                        .HasConstraintName("productcollectionitems_ibfk_1"),
+                    j =>
+                    {
+                        j.HasKey("CollectionId", "ProductId")
+                            .HasName("PRIMARY")
+                            .HasAnnotation("MySql:IndexPrefixLength", new[] { 0, 0 });
+                        j.ToTable("productcollectionitems");
+                        j.HasIndex(new[] { "ProductId" }, "ProductId");
+                    });
+        });
+
         modelBuilder.Entity<Productimage>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PRIMARY");
@@ -416,16 +455,13 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasIndex(e => e.UserId, "UserId");
 
-            entity.Property(e => e.AddressLine1).HasMaxLength(255);
-            entity.Property(e => e.AddressLine2).HasMaxLength(255);
+            entity.Property(e => e.AddressLine).HasMaxLength(255);
             entity.Property(e => e.AddressType)
                 .HasDefaultValueSql("'Shipping'")
                 .HasColumnType("enum('Shipping','Billing','Other')");
             entity.Property(e => e.City).HasMaxLength(100);
-            entity.Property(e => e.Country).HasMaxLength(100);
+            entity.Property(e => e.District).HasMaxLength(100);
             entity.Property(e => e.PhoneNumber).HasMaxLength(20);
-            entity.Property(e => e.PostalCode).HasMaxLength(20);
-            entity.Property(e => e.State).HasMaxLength(100);
 
             entity.HasOne(d => d.User).WithMany(p => p.Useraddresses)
                 .HasForeignKey(d => d.UserId)

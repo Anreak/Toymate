@@ -34,4 +34,6 @@ public partial class Product
     public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
 
     public virtual Seller Seller { get; set; } = null!;
+
+    public virtual ICollection<Productcollection> Collections { get; set; } = new List<Productcollection>();
 }
