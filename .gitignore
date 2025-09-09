@@ -6,3 +6,11 @@
 [Oo]bj/
 
 
+
+# User-specific files
+*.user
+*.suo
+*.sln.docstates
+
+# App configuration
+appsettings.json
