@@ -15,15 +15,25 @@ public partial class Seller
 
     public string? TaxNumber { get; set; }
 
+    public string SellerType { get; set; } = null!;
+
     public bool IsVerified { get; set; }
 
     public DateTime CreatedAt { get; set; }
 
     public virtual ICollection<Orderitem> Orderitems { get; set; } = new List<Orderitem>();
 
+    public virtual ICollection<Payout> Payouts { get; set; } = new List<Payout>();
+
     public virtual ICollection<Productcollection> Productcollections { get; set; } = new List<Productcollection>();
 
     public virtual ICollection<Product> Products { get; set; } = new List<Product>();
+
+    public virtual Sellerfinancial? Sellerfinancial { get; set; }
+
+    public virtual ICollection<Taxreport> Taxreports { get; set; } = new List<Taxreport>();
+
+    public virtual ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
 
     public virtual User User { get; set; } = null!;
 }
