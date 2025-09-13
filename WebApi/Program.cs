@@ -23,8 +23,10 @@ namespace WebApi
             Services.Utils.AutoMapperConfig.Initialize();
             // Register the data access object (DAO)
             builder.Services.AddScoped<CartitemDAO>();
+            builder.Services.AddScoped<ProductDAO>();
             // Register the CartItemService, mapping the interface to the implementation
             builder.Services.AddScoped<ICartItemService, CartItemService>();
+            builder.Services.AddScoped<IProductService, ProductService>();
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

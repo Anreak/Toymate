@@ -1,0 +1,42 @@
+using DAL.Models;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DAL.Implementations
+{
+    public class ProductDAO(MarketplaceDbContext dbContext)
+    {
+        public IQueryable<Product> GetAllProducts()
+        {
+            return dbContext.Products;
+        }
+
+        public async Task<Product?> GetProductById(int productId)
+        {
+            return await dbContext.Products.FirstOrDefaultAsync(product => product.Id == productId);
+        }
+
+        public async Task UpdateProduct(Product product)
+        {
+            dbContext.Attach(product);
+            dbContext.Entry(product).State = EntityState.Modified;
+            await dbContext.SaveChangesAsync();
+        }
+
+        public async Task InsertProduct(Product product)
+        {
+            dbContext.Add(product);
+            await dbContext.SaveChangesAsync();
+        }
+
+        public async Task DeleteProduct(Product product)
+        {
+            dbContext.Remove(product);
+            await dbContext.SaveChangesAsync();
+        }
+    }
+}

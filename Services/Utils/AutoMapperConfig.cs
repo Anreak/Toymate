@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using DAL.Models;
 using Shared.Dtos.CartItemDtos;
+using Shared.Dtos.ProductDtos;
 
 namespace Services.Utils
 {
@@ -15,6 +16,8 @@ namespace Services.Utils
                 // You can add your profiles here
                 cfg.CreateMap<InsertCartInDto, Cartitem>(MemberList.Source);
                 cfg.CreateMap<UpdateCartInDto, Cartitem>(MemberList.Source);
+                cfg.CreateMap<InsertProductInDto, Product>(MemberList.Source);
+                cfg.CreateMap<UpdateProductInDto, Product>(MemberList.Source);
 
                 // Or add mappings directly
                 // cfg.CreateMap<Source, Destination>();

@@ -11,9 +11,11 @@ namespace Services.DependencyInjection
         {
             // Register the data access layer (DAO)
             services.AddScoped<CartitemDAO>();
+            services.AddScoped<ProductDAO>();
 
             // Register the business services
             services.AddScoped<ICartItemService, CartItemService>();
+            services.AddScoped<IProductService, ProductService>();
 
             return services;
         }

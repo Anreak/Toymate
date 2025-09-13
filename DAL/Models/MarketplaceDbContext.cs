@@ -59,7 +59,6 @@ public partial class MarketplaceDbContext : DbContext
     public virtual DbSet<Useraddress> Useraddresses { get; set; }
 
     public virtual DbSet<Verificationtoken> Verificationtokens { get; set; }
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder
