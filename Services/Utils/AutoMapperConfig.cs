@@ -13,8 +13,8 @@ namespace Services.Utils
             var config = new MapperConfiguration(cfg =>
             {
                 // You can add your profiles here
-                cfg.CreateMap<InsertCartInDto, Cartitem>();
-                cfg.CreateMap<UpdateCartInDto, Cartitem>();
+                cfg.CreateMap<InsertCartInDto, Cartitem>(MemberList.Source);
+                cfg.CreateMap<UpdateCartInDto, Cartitem>(MemberList.Source);
 
                 // Or add mappings directly
                 // cfg.CreateMap<Source, Destination>();

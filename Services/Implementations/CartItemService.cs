@@ -34,6 +34,7 @@ namespace Services.Implementations
         public async Task InsertCart(InsertCartInDto cartitemDto)
         {
             var cartitem = AutoMapperConfig.Mapper.Map<Cartitem>(cartitemDto);
+            cartitem.AddedAt = DateTime.UtcNow;
             await _cartitemDAO.InsertCart(cartitem);
         }
 

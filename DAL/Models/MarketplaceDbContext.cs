@@ -30,6 +30,8 @@ public partial class MarketplaceDbContext : DbContext
 
     public virtual DbSet<Orderitem> Orderitems { get; set; }
 
+    public virtual DbSet<Payout> Payouts { get; set; }
+
     public virtual DbSet<Product> Products { get; set; }
 
     public virtual DbSet<Productcollection> Productcollections { get; set; }
@@ -42,13 +44,21 @@ public partial class MarketplaceDbContext : DbContext
 
     public virtual DbSet<Seller> Sellers { get; set; }
 
+    public virtual DbSet<Sellerfinancial> Sellerfinancials { get; set; }
+
     public virtual DbSet<Shoppingcart> Shoppingcarts { get; set; }
 
     public virtual DbSet<Supportticket> Supporttickets { get; set; }
 
+    public virtual DbSet<Taxreport> Taxreports { get; set; }
+
+    public virtual DbSet<Transaction> Transactions { get; set; }
+
     public virtual DbSet<User> Users { get; set; }
 
     public virtual DbSet<Useraddress> Useraddresses { get; set; }
+
+    public virtual DbSet<Verificationtoken> Verificationtokens { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -175,14 +185,17 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.Property(e => e.DiscountAmountApplied).HasPrecision(10, 2);
             entity.Property(e => e.DiscountCodeApplied).HasMaxLength(50);
+            entity.Property(e => e.FinalAmount).HasPrecision(10, 2);
             entity.Property(e => e.OrderDate)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("datetime");
             entity.Property(e => e.PaymentId).HasMaxLength(255);
+            entity.Property(e => e.PlatformFee).HasPrecision(10, 2);
             entity.Property(e => e.Status)
                 .HasMaxLength(50)
                 .HasDefaultValueSql("'Pending'");
-            entity.Property(e => e.TotalAmount).HasPrecision(10, 2);
+            entity.Property(e => e.SubtotalAmount).HasPrecision(10, 2);
+            entity.Property(e => e.TaxAmount).HasPrecision(10, 2);
 
             entity.HasOne(d => d.ShippingAddress).WithMany(p => p.Orders)
                 .HasForeignKey(d => d.ShippingAddressId)
@@ -220,6 +233,29 @@ public partial class MarketplaceDbContext : DbContext
                 .HasForeignKey(d => d.SellerId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("orderitems_ibfk_3");
+        });
+
+        modelBuilder.Entity<Payout>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("payouts");
+
+            entity.HasIndex(e => e.SellerId, "SellerId");
+
+            entity.Property(e => e.Amount).HasPrecision(15, 2);
+            entity.Property(e => e.CompletionDate).HasColumnType("datetime");
+            entity.Property(e => e.RequestDate)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                .HasColumnType("datetime");
+            entity.Property(e => e.Status)
+                .HasDefaultValueSql("'Pending'")
+                .HasColumnType("enum('Pending','In Progress','Completed','Failed')");
+            entity.Property(e => e.TransactionId).HasMaxLength(255);
+
+            entity.HasOne(d => d.Seller).WithMany(p => p.Payouts)
+                .HasForeignKey(d => d.SellerId)
+                .HasConstraintName("payouts_ibfk_1");
         });
 
         modelBuilder.Entity<Product>(entity =>
@@ -353,11 +389,36 @@ public partial class MarketplaceDbContext : DbContext
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("datetime");
             entity.Property(e => e.Description).HasColumnType("text");
+            entity.Property(e => e.SellerType)
+                .HasDefaultValueSql("'Individual'")
+                .HasColumnType("enum('Individual','Business')");
             entity.Property(e => e.TaxNumber).HasMaxLength(50);
 
             entity.HasOne(d => d.User).WithOne(p => p.Seller)
                 .HasForeignKey<Seller>(d => d.UserId)
                 .HasConstraintName("sellers_ibfk_1");
+        });
+
+        modelBuilder.Entity<Sellerfinancial>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("sellerfinancials");
+
+            entity.HasIndex(e => e.SellerId, "SellerId").IsUnique();
+
+            entity.Property(e => e.CurrentBalance).HasPrecision(15, 2);
+            entity.Property(e => e.LastUpdated)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                .HasColumnType("datetime");
+            entity.Property(e => e.YtdRevenue)
+                .HasPrecision(15, 2)
+                .HasColumnName("YTD_Revenue");
+
+            entity.HasOne(d => d.Seller).WithOne(p => p.Sellerfinancial)
+                .HasForeignKey<Sellerfinancial>(d => d.SellerId)
+                .HasConstraintName("sellerfinancials_ibfk_1");
         });
 
         modelBuilder.Entity<Shoppingcart>(entity =>
@@ -404,6 +465,57 @@ public partial class MarketplaceDbContext : DbContext
                 .HasConstraintName("supporttickets_ibfk_1");
         });
 
+        modelBuilder.Entity<Taxreport>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("taxreports");
+
+            entity.HasIndex(e => e.SellerId, "SellerId");
+
+            entity.Property(e => e.GrossRevenue).HasPrecision(15, 2);
+            entity.Property(e => e.ReportDate)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                .HasColumnType("datetime");
+            entity.Property(e => e.ReportPeriod).HasMaxLength(20);
+            entity.Property(e => e.TaxCollected).HasPrecision(15, 2);
+
+            entity.HasOne(d => d.Seller).WithMany(p => p.Taxreports)
+                .HasForeignKey(d => d.SellerId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("taxreports_ibfk_1");
+        });
+
+        modelBuilder.Entity<Transaction>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("transactions");
+
+            entity.HasIndex(e => e.OrderId, "OrderId");
+
+            entity.HasIndex(e => e.SellerId, "SellerId");
+
+            entity.Property(e => e.Amount).HasPrecision(15, 2);
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                .HasColumnType("datetime");
+            entity.Property(e => e.NetSellerAmount).HasPrecision(15, 2);
+            entity.Property(e => e.PaymentGatewayRef).HasMaxLength(255);
+            entity.Property(e => e.PlatformFee).HasPrecision(15, 2);
+            entity.Property(e => e.TaxAmount).HasPrecision(15, 2);
+            entity.Property(e => e.TransactionType).HasColumnType("enum('Payment','Refund','Payout')");
+
+            entity.HasOne(d => d.Order).WithMany(p => p.Transactions)
+                .HasForeignKey(d => d.OrderId)
+                .HasConstraintName("transactions_ibfk_1");
+
+            entity.HasOne(d => d.Seller).WithMany(p => p.Transactions)
+                .HasForeignKey(d => d.SellerId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("transactions_ibfk_2");
+        });
+
         modelBuilder.Entity<User>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PRIMARY");
@@ -422,6 +534,7 @@ public partial class MarketplaceDbContext : DbContext
             entity.Property(e => e.LastLogin).HasColumnType("datetime");
             entity.Property(e => e.LastName).HasMaxLength(100);
             entity.Property(e => e.PasswordHash).HasMaxLength(255);
+            entity.Property(e => e.PasswordSalt).HasMaxLength(255);
             entity.Property(e => e.PhoneNumber).HasMaxLength(20);
 
             entity.HasMany(d => d.Roles).WithMany(p => p.Users)
@@ -462,6 +575,27 @@ public partial class MarketplaceDbContext : DbContext
             entity.HasOne(d => d.User).WithMany(p => p.Useraddresses)
                 .HasForeignKey(d => d.UserId)
                 .HasConstraintName("useraddresses_ibfk_1");
+        });
+
+        modelBuilder.Entity<Verificationtoken>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("verificationtokens");
+
+            entity.HasIndex(e => e.Token, "Token").IsUnique();
+
+            entity.HasIndex(e => e.UserId, "UserId");
+
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                .HasColumnType("datetime");
+            entity.Property(e => e.ExpiresAt).HasColumnType("datetime");
+            entity.Property(e => e.TokenType).HasColumnType("enum('EmailVerification','PasswordReset')");
+
+            entity.HasOne(d => d.User).WithMany(p => p.Verificationtokens)
+                .HasForeignKey(d => d.UserId)
+                .HasConstraintName("verificationtokens_ibfk_1");
         });
 
         OnModelCreatingPartial(modelBuilder);

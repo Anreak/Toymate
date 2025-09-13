@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Services.Implementations;
 using Services.Interfaces;
 using Services.DependencyInjection;
+using AutoMapper;
 
 namespace WebApi
 {
@@ -19,9 +20,9 @@ namespace WebApi
             options.UseMySql(builder.Configuration.GetConnectionString("DefaultConnection"),
             new MySqlServerVersion(new Version(8, 0, 43))));
 
+            Services.Utils.AutoMapperConfig.Initialize();
             // Register the data access object (DAO)
             builder.Services.AddScoped<CartitemDAO>();
-
             // Register the CartItemService, mapping the interface to the implementation
             builder.Services.AddScoped<ICartItemService, CartItemService>();
 
