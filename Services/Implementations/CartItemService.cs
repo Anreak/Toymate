@@ -1,8 +1,11 @@
 ﻿using DAL.Implementations;
 using DAL.Models;
+using Microsoft.EntityFrameworkCore;
 using Services.Interfaces;
 using Services.Utils;
-using Shared.Dtos.CartItemDtos;
+using Shared.Constants;
+using Shared.Dtos;
+using Shared.Dtos.CartItemInDtos.InDto;
 
 namespace Services.Implementations
 {
@@ -20,31 +23,127 @@ namespace Services.Implementations
             return _cartitemDAO.GetAllCart();
         }
 
-        public async Task<Cartitem?> GetCartById(int cartId)
+        public async Task<BaseResponseDto> GetCartById(int cartId)
         {
-            return await _cartitemDAO.GetCartById(cartId);
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                baseResponseDto.Data = await _cartitemDAO.GetCartById(cartId);
+                if (baseResponseDto.Data == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                }
+                else
+                {
+                    baseResponseDto.Result = ResultValue.Success;
+                }
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+            }
+            return baseResponseDto;
         }
 
-        public async Task UpdateCart(UpdateCartInDto cartitemDto)
+        public async Task<BaseResponseDto> UpdateCart(UpdateCartInDto cartitemDto)
         {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
             var cartitem = AutoMapperConfig.Mapper.Map<Cartitem>(cartitemDto);
-            await _cartitemDAO.UpdateCart(cartitem);
+
+            try
+            {
+                if(_cartitemDAO.GetCartById(cartitem.Id)== null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+                int affectedRow = await _cartitemDAO.UpdateCart(cartitem);
+                if (affectedRow == 0)
+                {
+                    baseResponseDto.Result = ResultValue.NoColumnChanged;
+                }
+                else
+                {
+                    baseResponseDto.Result = ResultValue.Success;
+                }
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                // Handle other general errors
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
         }
 
-        public async Task InsertCart(InsertCartInDto cartitemDto)
+        public async Task<BaseResponseDto> InsertCart(InsertCartInDto cartitemDto)
         {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+
             var cartitem = AutoMapperConfig.Mapper.Map<Cartitem>(cartitemDto);
             cartitem.AddedAt = DateTime.UtcNow;
-            await _cartitemDAO.InsertCart(cartitem);
+            try
+            {
+                int affectedRow = await _cartitemDAO.InsertCart(cartitem);
+                if (affectedRow == 0)
+                {
+                    baseResponseDto.Result = ResultValue.NoColumnChanged;
+                }
+                else
+                {
+                    baseResponseDto.Result = ResultValue.Success;
+                }
+            }
+            catch (Exception ex)
+            {
+                // Handle other general errors
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
         }
 
-        public async Task DeleteCart(int cartId)
+        public async Task<BaseResponseDto> DeleteCart(int cartId)
         {
-            var cartitem = await _cartitemDAO.GetCartById(cartId);
-            if (cartitem != null)
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
             {
-                await _cartitemDAO.DeleteCart(cartitem);
+                var cartitem = await _cartitemDAO.GetCartById(cartId);
+                if (cartitem != null)
+                {
+                    int affectedRow = await _cartitemDAO.DeleteCart(cartitem); 
+                    if (affectedRow == 0)
+                    {
+                        baseResponseDto.Result = ResultValue.NoColumnChanged;
+                    }
+                    else
+                    {
+                        baseResponseDto.Result = ResultValue.Success;
+                    }
+                }
+                else
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
             }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                // Handle other general errors
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
         }
     }
 }

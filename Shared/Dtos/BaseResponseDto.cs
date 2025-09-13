@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Shared.Constants;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,7 +9,7 @@ namespace Shared.Dtos
 {
     public class BaseResponseDto
     {
-        public bool IsSuccess { get; set; }
+        public ResultValue Result { get; set; }
         public string? Message { get; set; }
         public object? Data { get; set; }
     }

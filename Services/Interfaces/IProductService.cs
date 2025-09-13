@@ -1,5 +1,5 @@
 using DAL.Models;
-using Shared.Dtos.ProductDtos;
+using Shared.Dtos.ProductDtos.InDto;
 using System;
 using System.Collections.Generic;
 using System.Linq;

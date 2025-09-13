@@ -10,4 +10,9 @@
     <PackageReference Include="AutoMapper" Version="8.1.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Dtos\CartItemInDtos\OutDto\" />
+    <Folder Include="Dtos\ProductDtos\OutDto\" />
+  </ItemGroup>
+
 </Project>

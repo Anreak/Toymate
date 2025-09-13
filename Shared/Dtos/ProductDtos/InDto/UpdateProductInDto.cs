@@ -1,4 +1,4 @@
-namespace Shared.Dtos.ProductDtos
+namespace Shared.Dtos.ProductDtos.InDto
 {
     public class UpdateProductInDto
     {

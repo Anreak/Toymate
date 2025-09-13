@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using DAL.Models;
-using Shared.Dtos.CartItemDtos;
-using Shared.Dtos.ProductDtos;
+using Shared.Dtos.CartItemInDtos.InDto;
+using Shared.Dtos.ProductDtos.InDto;
 
 namespace Services.Utils
 {

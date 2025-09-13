@@ -20,23 +20,23 @@ namespace DAL.Implementations
             return await dbContext.Cartitems.FirstOrDefaultAsync(cart => cart.Id == cartId);
         }
 
-        public async Task UpdateCart(Cartitem cartitem)
+        public async Task<int> UpdateCart(Cartitem cartitem)
         {
             dbContext.Attach(cartitem);
             dbContext.Entry(cartitem).State = EntityState.Modified;
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task InsertCart(Cartitem cartitem)
+        public async Task<int> InsertCart(Cartitem cartitem)
         {
             dbContext.Add(cartitem);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task DeleteCart(Cartitem cartitem)
+        public async Task<int> DeleteCart(Cartitem cartitem)
         {
             dbContext.Remove(cartitem);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
     }

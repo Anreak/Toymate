@@ -2,7 +2,7 @@ using DAL.Implementations;
 using DAL.Models;
 using Services.Interfaces;
 using Services.Utils;
-using Shared.Dtos.ProductDtos;
+using Shared.Dtos.ProductDtos.InDto;
 
 namespace Services.Implementations
 {

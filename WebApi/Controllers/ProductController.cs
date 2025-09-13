@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
-using Shared.Dtos.ProductDtos;
+using Shared.Dtos.ProductDtos.InDto;
 
 namespace WebApi.Controllers
 {

@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using DAL.Implementations;
+using DAL.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
-using Shared.Dtos.CartItemDtos;
+using Shared.Dtos.CartItemInDtos.InDto;
 
 namespace WebApi.Controllers
 {
@@ -18,43 +20,89 @@ namespace WebApi.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetAll()
+        
+        public IQueryable<Cartitem> GetAll()
         {
-            var cartItems = _cartItemService.GetAllCart();
-            return Ok(cartItems);
+            return  _cartItemService.GetAllCart();
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(int id)
         {
-            var cartItem = await _cartItemService.GetCartById(id);
-            if (cartItem == null)
+            var result = await _cartItemService.GetCartById(id);
+            if (result.Result == Shared.Constants.ResultValue.Success)
             {
-                return NotFound();
+                return Ok(result);
+            }else if (result.Result == Shared.Constants.ResultValue.NoData)
+            {
+                return NoContent();
             }
-            return Ok(cartItem);
+            else
+            {
+                return BadRequest(result);
+            }
         }
 
         [HttpPost]
         public async Task<IActionResult> Insert([FromBody] InsertCartInDto cartItemDto)
         {
-            await _cartItemService.InsertCart(cartItemDto);
-            // A real-world app would return a CreatedAtAction result
-            return Ok();
+            var result = await _cartItemService.InsertCart(cartItemDto);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+            {
+                return Ok();
+            }
+            else if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
+            {
+                return NoContent();
+            }
+            else
+            {
+                return BadRequest(result);
+            }
         }
 
         [HttpPut]
         public async Task<IActionResult> Update([FromBody] UpdateCartInDto cartItemDto)
         {
-            await _cartItemService.UpdateCart(cartItemDto);
-            return Ok();
+            var result = await _cartItemService.UpdateCart(cartItemDto);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+            {
+                return Ok();
+            }
+            else if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
+            {
+                return NoContent();
+            }
+            else if (result.Result == Shared.Constants.ResultValue.ModificationError)
+            {
+                return Conflict(result);
+            }
+            else
+            {
+                return BadRequest(result);
+            }
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            await _cartItemService.DeleteCart(id);
-            return NoContent(); // 204 No Content is a common success response for deletion
+            var result = await _cartItemService.DeleteCart(id);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+            {
+                return Ok();
+            }
+            else if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
+            {
+                return NoContent();
+            }
+            else if (result.Result == Shared.Constants.ResultValue.ModificationError)
+            {
+                return Conflict(result);
+            }
+            else
+            {
+                return BadRequest(result);
+            }
         }
     }
 }

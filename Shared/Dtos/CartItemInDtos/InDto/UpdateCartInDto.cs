@@ -1,7 +1,9 @@
-﻿namespace Shared.Dtos.CartItemDtos
+﻿namespace Shared.Dtos.CartItemInDtos.InDto
 {
-    public class InsertCartInDto
+    public class UpdateCartInDto
     {
+        public int Id { get; set; }
+
         public int CartId { get; set; }
 
         public int ProductId { get; set; }
