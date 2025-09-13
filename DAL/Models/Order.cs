@@ -15,7 +15,13 @@ public partial class Order
 
     public string Status { get; set; } = null!;
 
-    public decimal TotalAmount { get; set; }
+    public decimal SubtotalAmount { get; set; }
+
+    public decimal PlatformFee { get; set; }
+
+    public decimal TaxAmount { get; set; }
+
+    public decimal FinalAmount { get; set; }
 
     public string? PaymentId { get; set; }
 
@@ -26,6 +32,8 @@ public partial class Order
     public virtual ICollection<Orderitem> Orderitems { get; set; } = new List<Orderitem>();
 
     public virtual Useraddress ShippingAddress { get; set; } = null!;
+
+    public virtual ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
 
     public virtual User User { get; set; } = null!;
 }

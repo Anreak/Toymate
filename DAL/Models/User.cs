@@ -15,6 +15,8 @@ public partial class User
 
     public string PasswordHash { get; set; } = null!;
 
+    public string PasswordSalt { get; set; } = null!;
+
     public string? PhoneNumber { get; set; }
 
     public DateTime CreatedAt { get; set; }
@@ -40,6 +42,8 @@ public partial class User
     public virtual ICollection<Supportticket> Supporttickets { get; set; } = new List<Supportticket>();
 
     public virtual ICollection<Useraddress> Useraddresses { get; set; } = new List<Useraddress>();
+
+    public virtual ICollection<Verificationtoken> Verificationtokens { get; set; } = new List<Verificationtoken>();
 
     public virtual ICollection<Role> Roles { get; set; } = new List<Role>();
 }
