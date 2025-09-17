@@ -1,4 +1,5 @@
 using DAL.Models;
+using Shared.Dtos;
 using Shared.Dtos.UserAddressDtos.InDto;
 
 namespace Services.Interfaces
@@ -6,11 +7,11 @@ namespace Services.Interfaces
     public interface IUserAddressService
     {
         IQueryable<Useraddress> GetAllAddresses();
-        Task<Useraddress?> GetById(int id);
+        Task<BaseResponseDto> GetById(int id);
         IQueryable<Useraddress> GetByUserId(int userId);
-        Task Insert(InsertUserAddressInDto address);
-        Task Update(UpdateUserAddressInDto address);
-        Task Delete(int id);
+        Task<BaseResponseDto> Insert(InsertUserAddressInDto address);
+        Task<BaseResponseDto> Update(UpdateUserAddressInDto address);
+        Task<BaseResponseDto> Delete(int id);
     }
 }
 

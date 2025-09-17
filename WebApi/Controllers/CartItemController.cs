@@ -35,7 +35,7 @@ namespace WebApi.Controllers
                 return Ok(result);
             }else if (result.Result == Shared.Constants.ResultValue.NoData)
             {
-                return NoContent();
+                return NoContent(); 
             }
             else
             {

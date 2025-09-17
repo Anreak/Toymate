@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
 using Shared.Dtos.SellerFinancialDtos.InDto;
+using Shared.Constants;
 
 namespace WebApi.Controllers
 {
@@ -24,38 +25,48 @@ namespace WebApi.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(int id)
         {
-            var entity = await _service.GetById(id);
-            if (entity == null) return NotFound();
-            return Ok(entity);
+            var result = await _service.GetById(id);
+            if (result.Result == ResultValue.Success) return Ok(result);
+            if (result.Result == ResultValue.NoData) return NoContent();
+            return BadRequest(result);
         }
 
         [HttpGet("seller/{sellerId}")]
         public async Task<IActionResult> GetBySeller(int sellerId)
         {
-            var entity = await _service.GetBySellerId(sellerId);
-            if (entity == null) return NotFound();
-            return Ok(entity);
+            var result = await _service.GetBySellerId(sellerId);
+            if (result.Result == ResultValue.Success) return Ok(result);
+            if (result.Result == ResultValue.NoData) return NoContent();
+            return BadRequest(result);
         }
 
         [HttpPost]
         public async Task<IActionResult> Insert([FromBody] InsertSellerFinancialInDto dto)
         {
-            await _service.Insert(dto);
-            return Ok();
+            var result = await _service.Insert(dto);
+            if (result.Result == ResultValue.Success) return Ok();
+            if (result.Result == ResultValue.NoColumnChanged) return NoContent();
+            return BadRequest(result);
         }
 
         [HttpPut]
         public async Task<IActionResult> Update([FromBody] UpdateSellerFinancialInDto dto)
         {
-            await _service.Update(dto);
-            return Ok();
+            var result = await _service.Update(dto);
+            if (result.Result == ResultValue.Success) return Ok();
+            if (result.Result == ResultValue.NoColumnChanged) return NoContent();
+            if (result.Result == ResultValue.ModificationError) return Conflict(result);
+            return BadRequest(result);
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            await _service.Delete(id);
-            return NoContent();
+            var result = await _service.Delete(id);
+            if (result.Result == ResultValue.Success) return Ok();
+            if (result.Result == ResultValue.NoColumnChanged) return NoContent();
+            if (result.Result == ResultValue.ModificationError) return Conflict(result);
+            return BadRequest(result);
         }
     }
 }

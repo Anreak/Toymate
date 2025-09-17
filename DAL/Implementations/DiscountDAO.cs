@@ -20,23 +20,23 @@ namespace DAL.Implementations
             return await dbContext.Discounts.FirstOrDefaultAsync(d => d.Code == code);
         }
 
-        public async Task InsertDiscount(Discount discount)
+        public async Task<int> InsertDiscount(Discount discount)
         {
             dbContext.Add(discount);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task UpdateDiscount(Discount discount)
+        public async Task<int> UpdateDiscount(Discount discount)
         {
             dbContext.Attach(discount);
             dbContext.Entry(discount).State = EntityState.Modified;
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task DeleteDiscount(Discount discount)
+        public async Task<int> DeleteDiscount(Discount discount)
         {
             dbContext.Remove(discount);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
     }
 }

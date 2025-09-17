@@ -20,23 +20,23 @@ namespace DAL.Implementations
             return dbContext.Productcollections.Where(c => c.SellerId == sellerId);
         }
 
-        public async Task InsertCollection(Productcollection collection)
+        public async Task<int> InsertCollection(Productcollection collection)
         {
             dbContext.Add(collection);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task UpdateCollection(Productcollection collection)
+        public async Task<int> UpdateCollection(Productcollection collection)
         {
             dbContext.Attach(collection);
             dbContext.Entry(collection).State = EntityState.Modified;
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task DeleteCollection(Productcollection collection)
+        public async Task<int> DeleteCollection(Productcollection collection)
         {
             dbContext.Remove(collection);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
     }
 }

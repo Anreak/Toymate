@@ -15,23 +15,23 @@ namespace DAL.Implementations
             return await dbContext.Categories.FirstOrDefaultAsync(c => c.Id == categoryId);
         }
 
-        public async Task InsertCategory(Category category)
+        public async Task<int> InsertCategory(Category category)
         {
             dbContext.Add(category);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task UpdateCategory(Category category)
+        public async Task<int> UpdateCategory(Category category)
         {
             dbContext.Attach(category);
             dbContext.Entry(category).State = EntityState.Modified;
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task DeleteCategory(Category category)
+        public async Task<int> DeleteCategory(Category category)
         {
             dbContext.Remove(category);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
     }
 }

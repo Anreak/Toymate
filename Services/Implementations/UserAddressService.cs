@@ -1,7 +1,10 @@
 using DAL.Implementations;
 using DAL.Models;
+using Microsoft.EntityFrameworkCore;
 using Services.Interfaces;
 using Services.Utils;
+using Shared.Constants;
+using Shared.Dtos;
 using Shared.Dtos.UserAddressDtos.InDto;
 
 namespace Services.Implementations
@@ -20,9 +23,20 @@ namespace Services.Implementations
             return _addressDAO.GetAllAddresses();
         }
 
-        public async Task<Useraddress?> GetById(int id)
+        public async Task<BaseResponseDto> GetById(int id)
         {
-            return await _addressDAO.GetById(id);
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                baseResponseDto.Data = await _addressDAO.GetById(id);
+                baseResponseDto.Result = baseResponseDto.Data == null ? ResultValue.NoData : ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
         }
 
         public IQueryable<Useraddress> GetByUserId(int userId)
@@ -30,25 +44,78 @@ namespace Services.Implementations
             return _addressDAO.GetByUserId(userId);
         }
 
-        public async Task Insert(InsertUserAddressInDto dto)
+        public async Task<BaseResponseDto> Insert(InsertUserAddressInDto dto)
         {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
             var entity = AutoMapperConfig.Mapper.Map<Useraddress>(dto);
-            await _addressDAO.Insert(entity);
-        }
-
-        public async Task Update(UpdateUserAddressInDto dto)
-        {
-            var entity = AutoMapperConfig.Mapper.Map<Useraddress>(dto);
-            await _addressDAO.Update(entity);
-        }
-
-        public async Task Delete(int id)
-        {
-            var entity = await _addressDAO.GetById(id);
-            if (entity != null)
+            try
             {
-                await _addressDAO.Delete(entity);
+                int affectedRow = await _addressDAO.Insert(entity);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> Update(UpdateUserAddressInDto dto)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            var entity = AutoMapperConfig.Mapper.Map<Useraddress>(dto);
+            try
+            {
+                if (_addressDAO.GetById(entity.Id) == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+                int affectedRow = await _addressDAO.Update(entity);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> Delete(int id)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                var entity = await _addressDAO.GetById(id);
+                if (entity != null)
+                {
+                    int affectedRow = await _addressDAO.Delete(entity);
+                    baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                }
+                else
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
         }
     }
 }

@@ -10,6 +10,7 @@ namespace WebApi.Controllers
     {
         private readonly ICategoryService _categoryService;
 
+        // Use constructor injection to get an instance of ICategoryService
         public CategoryController(ICategoryService categoryService)
         {
             _categoryService = categoryService;
@@ -25,33 +26,39 @@ namespace WebApi.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(int id)
         {
-            var category = await _categoryService.GetCategoryById(id);
-            if (category == null)
-            {
-                return NotFound();
-            }
-            return Ok(category);
+            var result = await _categoryService.GetCategoryById(id);
+            if (result.Result == Shared.Constants.ResultValue.Success) return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData) return NoContent();
+            return BadRequest(result);
         }
 
         [HttpPost]
         public async Task<IActionResult> Insert([FromBody] InsertCategoryInDto categoryDto)
         {
-            await _categoryService.InsertCategory(categoryDto);
-            return Ok();
+            var result = await _categoryService.InsertCategory(categoryDto);
+            if (result.Result == Shared.Constants.ResultValue.Success) return Ok();
+            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
+            return BadRequest(result);
         }
 
         [HttpPut]
         public async Task<IActionResult> Update([FromBody] UpdateCategoryInDto categoryDto)
         {
-            await _categoryService.UpdateCategory(categoryDto);
-            return Ok();
+            var result = await _categoryService.UpdateCategory(categoryDto);
+            if (result.Result == Shared.Constants.ResultValue.Success) return Ok();
+            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
+            if (result.Result == Shared.Constants.ResultValue.ModificationError) return Conflict(result);
+            return BadRequest(result);
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            await _categoryService.DeleteCategory(id);
-            return NoContent();
+            var result = await _categoryService.DeleteCategory(id);
+            if (result.Result == Shared.Constants.ResultValue.Success) return Ok();
+            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
+            if (result.Result == Shared.Constants.ResultValue.ModificationError) return Conflict(result);
+            return BadRequest(result);
         }
     }
 }
