@@ -1,7 +1,10 @@
 using DAL.Implementations;
 using DAL.Models;
+using Microsoft.EntityFrameworkCore;
 using Services.Interfaces;
 using Services.Utils;
+using Shared.Constants;
+using Shared.Dtos;
 using Shared.Dtos.ProductImageDtos.InDto;
 
 namespace Services.Implementations
@@ -20,9 +23,20 @@ namespace Services.Implementations
             return _imageDAO.GetAllImages();
         }
 
-        public async Task<Productimage?> GetImageById(int id)
+        public async Task<BaseResponseDto> GetImageById(int id)
         {
-            return await _imageDAO.GetImageById(id);
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                baseResponseDto.Data = await _imageDAO.GetImageById(id);
+                baseResponseDto.Result = baseResponseDto.Data == null ? ResultValue.NoData : ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
         }
 
         public IQueryable<Productimage> GetImagesByProductId(int productId)
@@ -30,25 +44,78 @@ namespace Services.Implementations
             return _imageDAO.GetImagesByProductId(productId);
         }
 
-        public async Task InsertImage(InsertProductImageInDto dto)
+        public async Task<BaseResponseDto> InsertImage(InsertProductImageInDto dto)
         {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
             var entity = AutoMapperConfig.Mapper.Map<Productimage>(dto);
-            await _imageDAO.InsertImage(entity);
-        }
-
-        public async Task UpdateImage(UpdateProductImageInDto dto)
-        {
-            var entity = AutoMapperConfig.Mapper.Map<Productimage>(dto);
-            await _imageDAO.UpdateImage(entity);
-        }
-
-        public async Task DeleteImage(int id)
-        {
-            var entity = await _imageDAO.GetImageById(id);
-            if (entity != null)
+            try
             {
-                await _imageDAO.DeleteImage(entity);
+                int affectedRow = await _imageDAO.InsertImage(entity);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> UpdateImage(UpdateProductImageInDto dto)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            var entity = AutoMapperConfig.Mapper.Map<Productimage>(dto);
+            try
+            {
+                if (_imageDAO.GetImageById(entity.Id) == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+                int affectedRow = await _imageDAO.UpdateImage(entity);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> DeleteImage(int id)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                var entity = await _imageDAO.GetImageById(id);
+                if (entity != null)
+                {
+                    int affectedRow = await _imageDAO.DeleteImage(entity);
+                    baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                }
+                else
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
         }
     }
 }

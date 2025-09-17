@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
 using Shared.Dtos.ProductDtos.InDto;
@@ -27,34 +26,39 @@ namespace WebApi.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(int id)
         {
-            var product = await _productService.GetProductById(id);
-            if (product == null)
-            {
-                return NotFound();
-            }
-            return Ok(product);
+            var result = await _productService.GetProductById(id);
+            if (result.Result == Shared.Constants.ResultValue.Success) return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData) return NoContent();
+            return BadRequest(result);
         }
 
         [HttpPost]
         public async Task<IActionResult> Insert([FromBody] InsertProductInDto productDto)
         {
-            await _productService.InsertProduct(productDto);
-            // A real-world app would return a CreatedAtAction result
-            return Ok();
+            var result = await _productService.InsertProduct(productDto);
+            if (result.Result == Shared.Constants.ResultValue.Success) return Ok();
+            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
+            return BadRequest(result);
         }
 
         [HttpPut]
         public async Task<IActionResult> Update([FromBody] UpdateProductInDto productDto)
         {
-            await _productService.UpdateProduct(productDto);
-            return Ok();
+            var result = await _productService.UpdateProduct(productDto);
+            if (result.Result == Shared.Constants.ResultValue.Success) return Ok();
+            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
+            if (result.Result == Shared.Constants.ResultValue.ModificationError) return Conflict(result);
+            return BadRequest(result);
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            await _productService.DeleteProduct(id);
-            return NoContent(); // 204 No Content is a common success response for deletion
+            var result = await _productService.DeleteProduct(id);
+            if (result.Result == Shared.Constants.ResultValue.Success) return Ok();
+            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
+            if (result.Result == Shared.Constants.ResultValue.ModificationError) return Conflict(result);
+            return BadRequest(result);
         }
     }
 }

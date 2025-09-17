@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
 using Shared.Dtos.ProductCollectionDtos.InDto;
+using Shared.Constants;
 
 namespace WebApi.Controllers
 {
@@ -24,9 +25,10 @@ namespace WebApi.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(int id)
         {
-            var entity = await _service.GetCollectionById(id);
-            if (entity == null) return NotFound();
-            return Ok(entity);
+            var result = await _service.GetCollectionById(id);
+            if (result.Result == ResultValue.Success) return Ok(result);
+            if (result.Result == ResultValue.NoData) return NoContent();
+            return BadRequest(result);
         }
 
         [HttpGet("seller/{sellerId}")]
@@ -38,22 +40,30 @@ namespace WebApi.Controllers
         [HttpPost]
         public async Task<IActionResult> Insert([FromBody] InsertProductCollectionInDto dto)
         {
-            await _service.InsertCollection(dto);
-            return Ok();
+            var result = await _service.InsertCollection(dto);
+            if (result.Result == ResultValue.Success) return Ok();
+            if (result.Result == ResultValue.NoColumnChanged) return NoContent();
+            return BadRequest(result);
         }
 
         [HttpPut]
         public async Task<IActionResult> Update([FromBody] UpdateProductCollectionInDto dto)
         {
-            await _service.UpdateCollection(dto);
-            return Ok();
+            var result = await _service.UpdateCollection(dto);
+            if (result.Result == ResultValue.Success) return Ok();
+            if (result.Result == ResultValue.NoColumnChanged) return NoContent();
+            if (result.Result == ResultValue.ModificationError) return Conflict(result);
+            return BadRequest(result);
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            await _service.DeleteCollection(id);
-            return NoContent();
+            var result = await _service.DeleteCollection(id);
+            if (result.Result == ResultValue.Success) return Ok();
+            if (result.Result == ResultValue.NoColumnChanged) return NoContent();
+            if (result.Result == ResultValue.ModificationError) return Conflict(result);
+            return BadRequest(result);
         }
     }
 }

@@ -20,23 +20,23 @@ namespace DAL.Implementations
             return dbContext.Useraddresses.Where(a => a.UserId == userId);
         }
 
-        public async Task Insert(Useraddress address)
+        public async Task<int> Insert(Useraddress address)
         {
             dbContext.Add(address);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task Update(Useraddress address)
+        public async Task<int> Update(Useraddress address)
         {
             dbContext.Attach(address);
             dbContext.Entry(address).State = EntityState.Modified;
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task Delete(Useraddress address)
+        public async Task<int> Delete(Useraddress address)
         {
             dbContext.Remove(address);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
     }
 }

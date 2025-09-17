@@ -1,7 +1,10 @@
 using DAL.Implementations;
 using DAL.Models;
+using Microsoft.EntityFrameworkCore;
 using Services.Interfaces;
 using Services.Utils;
+using Shared.Constants;
+using Shared.Dtos;
 using Shared.Dtos.DiscountDtos.InDto;
 
 namespace Services.Implementations
@@ -20,35 +23,110 @@ namespace Services.Implementations
             return _discountDAO.GetAllDiscounts();
         }
 
-        public async Task<Discount?> GetDiscountById(int discountId)
+        public async Task<BaseResponseDto> GetDiscountById(int discountId)
         {
-            return await _discountDAO.GetDiscountById(discountId);
-        }
-
-        public async Task<Discount?> GetDiscountByCode(string code)
-        {
-            return await _discountDAO.GetDiscountByCode(code);
-        }
-
-        public async Task InsertDiscount(InsertDiscountInDto discountDto)
-        {
-            var discount = AutoMapperConfig.Mapper.Map<Discount>(discountDto);
-            await _discountDAO.InsertDiscount(discount);
-        }
-
-        public async Task UpdateDiscount(UpdateDiscountInDto discountDto)
-        {
-            var discount = AutoMapperConfig.Mapper.Map<Discount>(discountDto);
-            await _discountDAO.UpdateDiscount(discount);
-        }
-
-        public async Task DeleteDiscount(int discountId)
-        {
-            var discount = await _discountDAO.GetDiscountById(discountId);
-            if (discount != null)
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
             {
-                await _discountDAO.DeleteDiscount(discount);
+                baseResponseDto.Data = await _discountDAO.GetDiscountById(discountId);
+                baseResponseDto.Result = baseResponseDto.Data == null ? ResultValue.NoData : ResultValue.Success;
             }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> GetDiscountByCode(string code)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                baseResponseDto.Data = await _discountDAO.GetDiscountByCode(code);
+                baseResponseDto.Result = baseResponseDto.Data == null ? ResultValue.NoData : ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> InsertDiscount(InsertDiscountInDto discountDto)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            var discount = AutoMapperConfig.Mapper.Map<Discount>(discountDto);
+            try
+            {
+                int affectedRow = await _discountDAO.InsertDiscount(discount);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> UpdateDiscount(UpdateDiscountInDto discountDto)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            var discount = AutoMapperConfig.Mapper.Map<Discount>(discountDto);
+            try
+            {
+                if (_discountDAO.GetDiscountById(discount.Id) == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+                int affectedRow = await _discountDAO.UpdateDiscount(discount);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> DeleteDiscount(int discountId)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                var discount = await _discountDAO.GetDiscountById(discountId);
+                if (discount != null)
+                {
+                    int affectedRow = await _discountDAO.DeleteDiscount(discount);
+                    baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                }
+                else
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
         }
     }
 }

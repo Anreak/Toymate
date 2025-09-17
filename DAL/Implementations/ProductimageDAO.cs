@@ -20,23 +20,23 @@ namespace DAL.Implementations
             return dbContext.Productimages.Where(i => i.ProductId == productId);
         }
 
-        public async Task InsertImage(Productimage image)
+        public async Task<int> InsertImage(Productimage image)
         {
             dbContext.Add(image);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task UpdateImage(Productimage image)
+        public async Task<int> UpdateImage(Productimage image)
         {
             dbContext.Attach(image);
             dbContext.Entry(image).State = EntityState.Modified;
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task DeleteImage(Productimage image)
+        public async Task<int> DeleteImage(Productimage image)
         {
             dbContext.Remove(image);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
     }
 }

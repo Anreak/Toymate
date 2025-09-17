@@ -20,23 +20,23 @@ namespace DAL.Implementations
             return await dbContext.Products.FirstOrDefaultAsync(product => product.Id == productId);
         }
 
-        public async Task UpdateProduct(Product product)
+        public async Task<int> UpdateProduct(Product product)
         {
             dbContext.Attach(product);
             dbContext.Entry(product).State = EntityState.Modified;
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task InsertProduct(Product product)
+        public async Task<int> InsertProduct(Product product)
         {
             dbContext.Add(product);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task DeleteProduct(Product product)
+        public async Task<int> DeleteProduct(Product product)
         {
             dbContext.Remove(product);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
     }
 }

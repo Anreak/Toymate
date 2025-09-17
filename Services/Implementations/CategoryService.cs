@@ -1,7 +1,10 @@
 using DAL.Implementations;
 using DAL.Models;
+using Microsoft.EntityFrameworkCore;
 using Services.Interfaces;
 using Services.Utils;
+using Shared.Constants;
+using Shared.Dtos;
 using Shared.Dtos.CategoryDtos.InDto;
 
 namespace Services.Implementations
@@ -20,30 +23,94 @@ namespace Services.Implementations
             return _categoryDAO.GetAllCategories();
         }
 
-        public async Task<Category?> GetCategoryById(int categoryId)
+        public async Task<BaseResponseDto> GetCategoryById(int categoryId)
         {
-            return await _categoryDAO.GetCategoryById(categoryId);
-        }
-
-        public async Task InsertCategory(InsertCategoryInDto categoryDto)
-        {
-            var category = AutoMapperConfig.Mapper.Map<Category>(categoryDto);
-            await _categoryDAO.InsertCategory(category);
-        }
-
-        public async Task UpdateCategory(UpdateCategoryInDto categoryDto)
-        {
-            var category = AutoMapperConfig.Mapper.Map<Category>(categoryDto);
-            await _categoryDAO.UpdateCategory(category);
-        }
-
-        public async Task DeleteCategory(int categoryId)
-        {
-            var category = await _categoryDAO.GetCategoryById(categoryId);
-            if (category != null)
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
             {
-                await _categoryDAO.DeleteCategory(category);
+                baseResponseDto.Data = await _categoryDAO.GetCategoryById(categoryId);
+                baseResponseDto.Result = baseResponseDto.Data == null ? ResultValue.NoData : ResultValue.Success;
             }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> InsertCategory(InsertCategoryInDto categoryDto)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            var category = AutoMapperConfig.Mapper.Map<Category>(categoryDto);
+            try
+            {
+                int affectedRow = await _categoryDAO.InsertCategory(category);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> UpdateCategory(UpdateCategoryInDto categoryDto)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            var category = AutoMapperConfig.Mapper.Map<Category>(categoryDto);
+            try
+            {
+                if (_categoryDAO.GetCategoryById(category.Id) == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+                int affectedRow = await _categoryDAO.UpdateCategory(category);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> DeleteCategory(int categoryId)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                var category = await _categoryDAO.GetCategoryById(categoryId);
+                if (category != null)
+                {
+                    int affectedRow = await _categoryDAO.DeleteCategory(category);
+                    baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                }
+                else
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
         }
     }
 }

@@ -25,23 +25,23 @@ namespace DAL.Implementations
             return dbContext.Reviews.Where(r => r.UserId == userId);
         }
 
-        public async Task InsertReview(Review review)
+        public async Task<int> InsertReview(Review review)
         {
             dbContext.Add(review);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task UpdateReview(Review review)
+        public async Task<int> UpdateReview(Review review)
         {
             dbContext.Attach(review);
             dbContext.Entry(review).State = EntityState.Modified;
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task DeleteReview(Review review)
+        public async Task<int> DeleteReview(Review review)
         {
             dbContext.Remove(review);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
     }
 }

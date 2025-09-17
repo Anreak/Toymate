@@ -1,7 +1,10 @@
 using DAL.Implementations;
 using DAL.Models;
+using Microsoft.EntityFrameworkCore;
 using Services.Interfaces;
 using Services.Utils;
+using Shared.Constants;
+using Shared.Dtos;
 using Shared.Dtos.SellerFinancialDtos.InDto;
 
 namespace Services.Implementations
@@ -20,35 +23,110 @@ namespace Services.Implementations
             return _sfDAO.GetAllSellerFinancials();
         }
 
-        public async Task<Sellerfinancial?> GetById(int id)
+        public async Task<BaseResponseDto> GetById(int id)
         {
-            return await _sfDAO.GetById(id);
-        }
-
-        public async Task<Sellerfinancial?> GetBySellerId(int sellerId)
-        {
-            return await _sfDAO.GetBySellerId(sellerId);
-        }
-
-        public async Task Insert(InsertSellerFinancialInDto dto)
-        {
-            var entity = AutoMapperConfig.Mapper.Map<Sellerfinancial>(dto);
-            await _sfDAO.Insert(entity);
-        }
-
-        public async Task Update(UpdateSellerFinancialInDto dto)
-        {
-            var entity = AutoMapperConfig.Mapper.Map<Sellerfinancial>(dto);
-            await _sfDAO.Update(entity);
-        }
-
-        public async Task Delete(int id)
-        {
-            var entity = await _sfDAO.GetById(id);
-            if (entity != null)
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
             {
-                await _sfDAO.Delete(entity);
+                baseResponseDto.Data = await _sfDAO.GetById(id);
+                baseResponseDto.Result = baseResponseDto.Data == null ? ResultValue.NoData : ResultValue.Success;
             }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> GetBySellerId(int sellerId)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                baseResponseDto.Data = await _sfDAO.GetBySellerId(sellerId);
+                baseResponseDto.Result = baseResponseDto.Data == null ? ResultValue.NoData : ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> Insert(InsertSellerFinancialInDto dto)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            var entity = AutoMapperConfig.Mapper.Map<Sellerfinancial>(dto);
+            try
+            {
+                int affectedRow = await _sfDAO.Insert(entity);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> Update(UpdateSellerFinancialInDto dto)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            var entity = AutoMapperConfig.Mapper.Map<Sellerfinancial>(dto);
+            try
+            {
+                if (_sfDAO.GetById(entity.Id) == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+                int affectedRow = await _sfDAO.Update(entity);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> Delete(int id)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                var entity = await _sfDAO.GetById(id);
+                if (entity != null)
+                {
+                    int affectedRow = await _sfDAO.Delete(entity);
+                    baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                }
+                else
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
         }
     }
 }

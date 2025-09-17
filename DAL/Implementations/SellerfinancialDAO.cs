@@ -20,23 +20,23 @@ namespace DAL.Implementations
             return await dbContext.Sellerfinancials.FirstOrDefaultAsync(s => s.SellerId == sellerId);
         }
 
-        public async Task Insert(Sellerfinancial sf)
+        public async Task<int> Insert(Sellerfinancial sf)
         {
             dbContext.Add(sf);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task Update(Sellerfinancial sf)
+        public async Task<int> Update(Sellerfinancial sf)
         {
             dbContext.Attach(sf);
             dbContext.Entry(sf).State = EntityState.Modified;
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
 
-        public async Task Delete(Sellerfinancial sf)
+        public async Task<int> Delete(Sellerfinancial sf)
         {
             dbContext.Remove(sf);
-            await dbContext.SaveChangesAsync();
+            return await dbContext.SaveChangesAsync();
         }
     }
 }

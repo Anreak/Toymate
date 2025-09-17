@@ -1,7 +1,10 @@
 using DAL.Implementations;
 using DAL.Models;
+using Microsoft.EntityFrameworkCore;
 using Services.Interfaces;
 using Services.Utils;
+using Shared.Constants;
+using Shared.Dtos;
 using Shared.Dtos.ProductCollectionDtos.InDto;
 
 namespace Services.Implementations
@@ -20,9 +23,20 @@ namespace Services.Implementations
             return _collectionDAO.GetAllCollections();
         }
 
-        public async Task<Productcollection?> GetCollectionById(int id)
+        public async Task<BaseResponseDto> GetCollectionById(int id)
         {
-            return await _collectionDAO.GetCollectionById(id);
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                baseResponseDto.Data = await _collectionDAO.GetCollectionById(id);
+                baseResponseDto.Result = baseResponseDto.Data == null ? ResultValue.NoData : ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
         }
 
         public IQueryable<Productcollection> GetCollectionsBySellerId(int sellerId)
@@ -30,25 +44,78 @@ namespace Services.Implementations
             return _collectionDAO.GetCollectionsBySellerId(sellerId);
         }
 
-        public async Task InsertCollection(InsertProductCollectionInDto dto)
+        public async Task<BaseResponseDto> InsertCollection(InsertProductCollectionInDto dto)
         {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
             var entity = AutoMapperConfig.Mapper.Map<Productcollection>(dto);
-            await _collectionDAO.InsertCollection(entity);
-        }
-
-        public async Task UpdateCollection(UpdateProductCollectionInDto dto)
-        {
-            var entity = AutoMapperConfig.Mapper.Map<Productcollection>(dto);
-            await _collectionDAO.UpdateCollection(entity);
-        }
-
-        public async Task DeleteCollection(int id)
-        {
-            var entity = await _collectionDAO.GetCollectionById(id);
-            if (entity != null)
+            try
             {
-                await _collectionDAO.DeleteCollection(entity);
+                int affectedRow = await _collectionDAO.InsertCollection(entity);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> UpdateCollection(UpdateProductCollectionInDto dto)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            var entity = AutoMapperConfig.Mapper.Map<Productcollection>(dto);
+            try
+            {
+                if (_collectionDAO.GetCollectionById(entity.Id) == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+                int affectedRow = await _collectionDAO.UpdateCollection(entity);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> DeleteCollection(int id)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                var entity = await _collectionDAO.GetCollectionById(id);
+                if (entity != null)
+                {
+                    int affectedRow = await _collectionDAO.DeleteCollection(entity);
+                    baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                }
+                else
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
         }
     }
 }

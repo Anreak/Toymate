@@ -1,7 +1,10 @@
 using DAL.Implementations;
 using DAL.Models;
+using Microsoft.EntityFrameworkCore;
 using Services.Interfaces;
 using Services.Utils;
+using Shared.Constants;
+using Shared.Dtos;
 using Shared.Dtos.ProductDtos.InDto;
 
 namespace Services.Implementations
@@ -20,30 +23,94 @@ namespace Services.Implementations
             return _productDAO.GetAllProducts();
         }
 
-        public async Task<Product?> GetProductById(int productId)
+        public async Task<BaseResponseDto> GetProductById(int productId)
         {
-            return await _productDAO.GetProductById(productId);
-        }
-
-        public async Task UpdateProduct(UpdateProductInDto productDto)
-        {
-            var product = AutoMapperConfig.Mapper.Map<Product>(productDto);
-            await _productDAO.UpdateProduct(product);
-        }
-
-        public async Task InsertProduct(InsertProductInDto productDto)
-        {
-            var product = AutoMapperConfig.Mapper.Map<Product>(productDto);
-            await _productDAO.InsertProduct(product);
-        }
-
-        public async Task DeleteProduct(int productId)
-        {
-            var product = await _productDAO.GetProductById(productId);
-            if (product != null)
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
             {
-                await _productDAO.DeleteProduct(product);
+                baseResponseDto.Data = await _productDAO.GetProductById(productId);
+                baseResponseDto.Result = baseResponseDto.Data == null ? ResultValue.NoData : ResultValue.Success;
             }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> UpdateProduct(UpdateProductInDto productDto)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            var product = AutoMapperConfig.Mapper.Map<Product>(productDto);
+            try
+            {
+                if (_productDAO.GetProductById(product.Id) == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+                int affectedRow = await _productDAO.UpdateProduct(product);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> InsertProduct(InsertProductInDto productDto)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            var product = AutoMapperConfig.Mapper.Map<Product>(productDto);
+            try
+            {
+                int affectedRow = await _productDAO.InsertProduct(product);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> DeleteProduct(int productId)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                var product = await _productDAO.GetProductById(productId);
+                if (product != null)
+                {
+                    int affectedRow = await _productDAO.DeleteProduct(product);
+                    baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                }
+                else
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ex.Message;
+            }
+            return baseResponseDto;
         }
     }
 }
