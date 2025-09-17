@@ -31,7 +31,13 @@ public partial class User
 
     public virtual ICollection<Chatmessage> Chatmessages { get; set; } = new List<Chatmessage>();
 
+    public virtual ICollection<Customerpayment> Customerpayments { get; set; } = new List<Customerpayment>();
+
+    public virtual ICollection<Internalbankdeposit> Internalbankdeposits { get; set; } = new List<Internalbankdeposit>();
+
     public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
+
+    public virtual ICollection<Refund> Refunds { get; set; } = new List<Refund>();
 
     public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
 

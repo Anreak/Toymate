@@ -23,13 +23,17 @@ public partial class Order
 
     public decimal FinalAmount { get; set; }
 
-    public string? PaymentId { get; set; }
-
     public string? DiscountCodeApplied { get; set; }
 
     public decimal? DiscountAmountApplied { get; set; }
 
+    public virtual ICollection<Customerpayment> Customerpayments { get; set; } = new List<Customerpayment>();
+
     public virtual ICollection<Orderitem> Orderitems { get; set; } = new List<Orderitem>();
+
+    public virtual ICollection<Refund> Refunds { get; set; } = new List<Refund>();
+
+    public virtual Shipment? Shipment { get; set; }
 
     public virtual Useraddress ShippingAddress { get; set; } = null!;
 

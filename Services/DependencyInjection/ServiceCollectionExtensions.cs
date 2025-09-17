@@ -28,7 +28,6 @@ namespace Services.DependencyInjection
             services.AddScoped<IProductCollectionService, ProductCollectionService>();
             services.AddScoped<IProductImageService, ProductImageService>();
             services.AddScoped<IReviewService, ReviewService>();
-            services.AddScoped<ISellerFinancialService, SellerFinancialService>();
             services.AddScoped<IUserAddressService, UserAddressService>();
 
             return services;

@@ -13,11 +13,13 @@ public partial class Seller
 
     public string? Description { get; set; }
 
+    public string ReceiptEmail { get; set; } = null!;
+
     public string? TaxNumber { get; set; }
 
-    public string SellerType { get; set; } = null!;
+    public string? PinHash { get; set; }
 
-    public bool IsVerified { get; set; }
+    public string? PinSalt { get; set; }
 
     public DateTime CreatedAt { get; set; }
 
@@ -29,7 +31,11 @@ public partial class Seller
 
     public virtual ICollection<Product> Products { get; set; } = new List<Product>();
 
+    public virtual Sellerdetail? Sellerdetail { get; set; }
+
     public virtual Sellerfinancial? Sellerfinancial { get; set; }
+
+    public virtual Sellertaxstatus? Sellertaxstatus { get; set; }
 
     public virtual ICollection<Taxreport> Taxreports { get; set; } = new List<Taxreport>();
 
