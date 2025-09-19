@@ -12,12 +12,12 @@ namespace Services.Implementations
     public class ProductImageService : IProductImageService
     {
         private readonly ProductimageDAO _imageDAO;
-        private readonly MarketplaceDbContext _dbContext;
+        private readonly ValidationUtils _validator;
 
-        public ProductImageService(ProductimageDAO imageDAO, MarketplaceDbContext dbContext)
+        public ProductImageService(ProductimageDAO imageDAO, MarketplaceDbContext dbContext, ValidationUtils validator)
         {
             _imageDAO = imageDAO;
-            _dbContext = dbContext;
+            _validator = validator;
         }
 
         public IQueryable<Productimage> GetAllImages()
@@ -52,7 +52,7 @@ namespace Services.Implementations
             var entity = AutoMapperConfig.Mapper.Map<Productimage>(dto);
             try
             {
-                if (!await ValidateForeignKeys(entity, baseResponseDto)) return baseResponseDto;
+                if (!await _validator.EnsureProductExists(entity.ProductId, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _imageDAO.InsertImage(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
@@ -75,7 +75,7 @@ namespace Services.Implementations
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                 }
-                if (!await ValidateForeignKeys(entity, baseResponseDto)) return baseResponseDto;
+                if (!await _validator.EnsureProductExists(entity.ProductId, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _imageDAO.UpdateImage(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
@@ -122,17 +122,7 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
-        private async Task<bool> ValidateForeignKeys(Productimage image, BaseResponseDto baseResponseDto)
-        {
-            bool productExists = await _dbContext.Products.AnyAsync(p => p.Id == image.ProductId);
-            if (!productExists)
-            {
-                baseResponseDto.Result = ResultValue.NoData;
-                baseResponseDto.Message = ErrorMessage.ProductNotFound;
-                return false;
-            }
-            return true;
-        }
+        
     }
 }
 

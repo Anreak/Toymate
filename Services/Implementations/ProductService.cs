@@ -12,12 +12,12 @@ namespace Services.Implementations
     public class ProductService : IProductService
     {
         private readonly ProductDAO _productDAO;
-        private readonly MarketplaceDbContext _dbContext;
+        private readonly ValidationUtils _validator;
 
-        public ProductService(ProductDAO productDAO, MarketplaceDbContext dbContext)
+        public ProductService(ProductDAO productDAO, MarketplaceDbContext dbContext, ValidationUtils validator)
         {
             _productDAO = productDAO;
-            _dbContext = dbContext;
+            _validator = validator;
         }
 
         public IQueryable<Product> GetAllProducts()
@@ -54,7 +54,7 @@ namespace Services.Implementations
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                     return baseResponseDto;
                 }
-                if (!await ValidateForeignKeys(product, baseResponseDto)) return baseResponseDto;
+                if (!await _validator.EnsureCategoryAndSellerExist(product, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _productDAO.UpdateProduct(product);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
@@ -77,7 +77,7 @@ namespace Services.Implementations
             var product = AutoMapperConfig.Mapper.Map<Product>(productDto);
             try
             {
-                if (!await ValidateForeignKeys(product, baseResponseDto)) return baseResponseDto;
+                if (!await _validator.EnsureCategoryAndSellerExist(product, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _productDAO.InsertProduct(product);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
@@ -89,18 +89,7 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
-        private async Task<bool> ValidateForeignKeys(Product product, BaseResponseDto baseResponseDto)
-        {
-            bool categoryExists = await _dbContext.Categories.AnyAsync(c => c.Id == product.CategoryId);
-            bool sellerExists = await _dbContext.Sellers.AnyAsync(s => s.Id == product.SellerId);
-            if (!(categoryExists && sellerExists))
-            {
-                baseResponseDto.Result = ResultValue.NoData;
-                baseResponseDto.Message = ErrorMessage.ProductNotFound;
-                return false;
-            }
-            return true;
-        }
+        
 
         public async Task<BaseResponseDto> DeleteProduct(int productId)
         {

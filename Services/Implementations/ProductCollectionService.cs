@@ -12,12 +12,12 @@ namespace Services.Implementations
     public class ProductCollectionService : IProductCollectionService
     {
         private readonly ProductcollectionDAO _collectionDAO;
-        private readonly MarketplaceDbContext _dbContext;
+        private readonly ValidationUtils _validator;
 
-        public ProductCollectionService(ProductcollectionDAO collectionDAO, MarketplaceDbContext dbContext)
+        public ProductCollectionService(ProductcollectionDAO collectionDAO, MarketplaceDbContext dbContext, ValidationUtils validator)
         {
             _collectionDAO = collectionDAO;
-            _dbContext = dbContext;
+            _validator = validator;
         }
 
         public IQueryable<Productcollection> GetAllCollections()
@@ -52,7 +52,7 @@ namespace Services.Implementations
             var entity = AutoMapperConfig.Mapper.Map<Productcollection>(dto);
             try
             {
-                if (!await ValidateForeignKeys(entity, baseResponseDto)) return baseResponseDto;
+                if (!await _validator.EnsureSellerExists(entity.SellerId, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _collectionDAO.InsertCollection(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
@@ -75,7 +75,7 @@ namespace Services.Implementations
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                 }
-                if (!await ValidateForeignKeys(entity, baseResponseDto)) return baseResponseDto;
+                if (!await _validator.EnsureSellerExists(entity.SellerId, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _collectionDAO.UpdateCollection(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
@@ -92,17 +92,7 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
-        private async Task<bool> ValidateForeignKeys(Productcollection collection, BaseResponseDto baseResponseDto)
-        {
-            bool sellerExists = await _dbContext.Sellers.AnyAsync(s => s.Id == collection.SellerId);
-            if (!sellerExists)
-            {
-                baseResponseDto.Result = ResultValue.NoData;
-                baseResponseDto.Message = ErrorMessage.SellerNotFound;
-                return false;
-            }
-            return true;
-        }
+        
 
         public async Task<BaseResponseDto> DeleteCollection(int id)
         {

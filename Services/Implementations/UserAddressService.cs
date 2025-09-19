@@ -12,12 +12,12 @@ namespace Services.Implementations
     public class UserAddressService : IUserAddressService
     {
         private readonly UseraddressDAO _addressDAO;
-        private readonly MarketplaceDbContext _dbContext;
+        private readonly ValidationUtils _validator;
 
-        public UserAddressService(UseraddressDAO addressDAO, MarketplaceDbContext dbContext)
+        public UserAddressService(UseraddressDAO addressDAO, MarketplaceDbContext dbContext, ValidationUtils validator)
         {
             _addressDAO = addressDAO;
-            _dbContext = dbContext;
+            _validator = validator;
         }
 
         public IQueryable<Useraddress> GetAllAddresses()
@@ -52,7 +52,7 @@ namespace Services.Implementations
             var entity = AutoMapperConfig.Mapper.Map<Useraddress>(dto);
             try
             {
-                if (!await ValidateForeignKeys(entity, baseResponseDto)) return baseResponseDto;
+                if (!await _validator.EnsureUserExists(entity.UserId, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _addressDAO.Insert(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
@@ -75,7 +75,7 @@ namespace Services.Implementations
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                 }
-                if (!await ValidateForeignKeys(entity, baseResponseDto)) return baseResponseDto;
+                if (!await _validator.EnsureUserExists(entity.UserId, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _addressDAO.Update(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
@@ -92,17 +92,7 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
-        private async Task<bool> ValidateForeignKeys(Useraddress address, BaseResponseDto baseResponseDto)
-        {
-            bool userExists = await _dbContext.Users.AnyAsync(u => u.Id == address.UserId);
-            if (!userExists)
-            {
-                baseResponseDto.Result = ResultValue.NoData;
-                baseResponseDto.Message = ErrorMessage.UserNotFound;
-                return false;
-            }
-            return true;
-        }
+        
 
         public async Task<BaseResponseDto> Delete(int id)
         {

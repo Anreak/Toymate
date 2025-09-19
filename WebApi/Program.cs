@@ -31,6 +31,8 @@ namespace WebApi
             builder.Services.AddScoped<ReviewDAO>();
             builder.Services.AddScoped<SellerfinancialDAO>();
             builder.Services.AddScoped<UseraddressDAO>();
+            builder.Services.AddScoped<SellerDAO>();
+            builder.Services.AddScoped<UserDAO>();
             // Register the CartItemService, mapping the interface to the implementation
             builder.Services.AddScoped<ICartItemService, CartItemService>();
             builder.Services.AddScoped<IProductService, ProductService>();
