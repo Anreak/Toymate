@@ -12,10 +12,12 @@ namespace Services.Implementations
     public class ProductImageService : IProductImageService
     {
         private readonly ProductimageDAO _imageDAO;
+        private readonly ValidationUtils _validator;
 
-        public ProductImageService(ProductimageDAO imageDAO)
+        public ProductImageService(ProductimageDAO imageDAO, MarketplaceDbContext dbContext, ValidationUtils validator)
         {
             _imageDAO = imageDAO;
+            _validator = validator;
         }
 
         public IQueryable<Productimage> GetAllImages()
@@ -50,6 +52,7 @@ namespace Services.Implementations
             var entity = AutoMapperConfig.Mapper.Map<Productimage>(dto);
             try
             {
+                if (!await _validator.EnsureProductExists(entity.ProductId, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _imageDAO.InsertImage(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
@@ -67,11 +70,12 @@ namespace Services.Implementations
             var entity = AutoMapperConfig.Mapper.Map<Productimage>(dto);
             try
             {
-                if (_imageDAO.GetImageById(entity.Id) == null)
+                if (await _imageDAO.GetImageById(entity.Id) == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                 }
+                if (!await _validator.EnsureProductExists(entity.ProductId, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _imageDAO.UpdateImage(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
@@ -117,6 +121,8 @@ namespace Services.Implementations
             }
             return baseResponseDto;
         }
+
+        
     }
 }
 

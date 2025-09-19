@@ -12,10 +12,12 @@ namespace Services.Implementations
     public class UserAddressService : IUserAddressService
     {
         private readonly UseraddressDAO _addressDAO;
+        private readonly ValidationUtils _validator;
 
-        public UserAddressService(UseraddressDAO addressDAO)
+        public UserAddressService(UseraddressDAO addressDAO, MarketplaceDbContext dbContext, ValidationUtils validator)
         {
             _addressDAO = addressDAO;
+            _validator = validator;
         }
 
         public IQueryable<Useraddress> GetAllAddresses()
@@ -50,6 +52,7 @@ namespace Services.Implementations
             var entity = AutoMapperConfig.Mapper.Map<Useraddress>(dto);
             try
             {
+                if (!await _validator.EnsureUserExists(entity.UserId, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _addressDAO.Insert(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
@@ -67,11 +70,12 @@ namespace Services.Implementations
             var entity = AutoMapperConfig.Mapper.Map<Useraddress>(dto);
             try
             {
-                if (_addressDAO.GetById(entity.Id) == null)
+                if (await _addressDAO.GetById(entity.Id) == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                 }
+                if (!await _validator.EnsureUserExists(entity.UserId, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _addressDAO.Update(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
@@ -87,6 +91,8 @@ namespace Services.Implementations
             }
             return baseResponseDto;
         }
+
+        
 
         public async Task<BaseResponseDto> Delete(int id)
         {
