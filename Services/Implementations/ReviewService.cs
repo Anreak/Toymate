@@ -12,10 +12,12 @@ namespace Services.Implementations
     public class ReviewService : IReviewService
     {
         private readonly ReviewDAO _reviewDAO;
+        private readonly MarketplaceDbContext _dbContext;
 
-        public ReviewService(ReviewDAO reviewDAO)
+        public ReviewService(ReviewDAO reviewDAO, MarketplaceDbContext dbContext)
         {
             _reviewDAO = reviewDAO;
+            _dbContext = dbContext;
         }
 
         public IQueryable<Review> GetAllReviews()
@@ -55,6 +57,7 @@ namespace Services.Implementations
             var entity = AutoMapperConfig.Mapper.Map<Review>(dto);
             try
             {
+                if (!await ValidateForeignKeys(entity, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _reviewDAO.InsertReview(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
@@ -72,11 +75,12 @@ namespace Services.Implementations
             var entity = AutoMapperConfig.Mapper.Map<Review>(dto);
             try
             {
-                if (_reviewDAO.GetReviewById(entity.Id) == null)
+                if (await _reviewDAO.GetReviewById(entity.Id) == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                 }
+                if (!await ValidateForeignKeys(entity, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _reviewDAO.UpdateReview(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
@@ -91,6 +95,19 @@ namespace Services.Implementations
                 baseResponseDto.Message = ex.Message;
             }
             return baseResponseDto;
+        }
+
+        private async Task<bool> ValidateForeignKeys(Review review, BaseResponseDto baseResponseDto)
+        {
+            bool productExists = await _dbContext.Products.AnyAsync(p => p.Id == review.ProductId);
+            bool userExists = await _dbContext.Users.AnyAsync(u => u.Id == review.UserId);
+            if (!(productExists && userExists))
+            {
+                baseResponseDto.Result = ResultValue.NoData;
+                baseResponseDto.Message = !productExists ? ErrorMessage.ProductNotFound : ErrorMessage.UserNotFound;
+                return false;
+            }
+            return true;
         }
 
         public async Task<BaseResponseDto> DeleteReview(int id)
