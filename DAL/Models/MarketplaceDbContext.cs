@@ -741,12 +741,11 @@ public partial class MarketplaceDbContext : DbContext
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("datetime");
-            entity.Property(e => e.FirstName).HasMaxLength(100);
+            entity.Property(e => e.UserName).HasMaxLength(100);
             entity.Property(e => e.IsActive)
                 .IsRequired()
                 .HasDefaultValueSql("'1'");
             entity.Property(e => e.LastLogin).HasColumnType("datetime");
-            entity.Property(e => e.LastName).HasMaxLength(100);
             entity.Property(e => e.PasswordHash).HasMaxLength(255);
             entity.Property(e => e.PasswordSalt).HasMaxLength(255);
             entity.Property(e => e.PhoneNumber).HasMaxLength(20);
