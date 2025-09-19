@@ -35,10 +35,6 @@ namespace Services.Utils
                 cfg.CreateMap<UpdateProductImageInDto, Productimage>(MemberList.Source);
                 cfg.CreateMap<InsertReviewInDto, Review>(MemberList.Source);
                 cfg.CreateMap<UpdateReviewInDto, Review>(MemberList.Source);
-                cfg.CreateMap<InsertSellerFinancialInDto, Sellerfinancial>(MemberList.Source);
-                cfg.CreateMap<UpdateSellerFinancialInDto, Sellerfinancial>(MemberList.Source);
-                cfg.CreateMap<InsertUserAddressInDto, Useraddress>(MemberList.Source);
-                cfg.CreateMap<UpdateUserAddressInDto, Useraddress>(MemberList.Source);
 
                 // Or add mappings directly
                 // cfg.CreateMap<Source, Destination>();
