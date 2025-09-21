@@ -21,6 +21,7 @@ namespace Services.DependencyInjection
             services.AddScoped<UseraddressDAO>();
             services.AddScoped<SellerDAO>();
             services.AddScoped<UserDAO>();
+            services.AddScoped<VerificationTokenDAO>();
 
             // Register the business services
             services.AddScoped<ICartItemService, CartItemService>();
@@ -32,7 +33,9 @@ namespace Services.DependencyInjection
             services.AddScoped<IReviewService, ReviewService>();
             services.AddScoped<IUserAddressService, UserAddressService>();
 
-            services.AddScoped<ValidationUtils>();
+            services.AddScoped<IMailService, MailService>();
+            services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<ITokenService, TokenService>();
             return services;
         }
     }

@@ -7,7 +7,7 @@ public partial class Internalbankdeposit
 {
     public int Id { get; set; }
 
-    public int DepositedById { get; set; }
+    public Guid DepositedById { get; set; }
 
     public decimal Amount { get; set; }
 

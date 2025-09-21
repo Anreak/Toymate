@@ -9,7 +9,7 @@ namespace Services.Interfaces
         IQueryable<Review> GetAllReviews();
         Task<BaseResponseDto> GetReviewById(int id);
         IQueryable<Review> GetReviewsByProductId(int productId);
-        IQueryable<Review> GetReviewsByUserId(int userId);
+        IQueryable<Review> GetReviewsByUserId(Guid userId);
         Task<BaseResponseDto> InsertReview(InsertReviewInDto review);
         Task<BaseResponseDto> UpdateReview(UpdateReviewInDto review);
         Task<BaseResponseDto> DeleteReview(int id);

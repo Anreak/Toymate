@@ -15,7 +15,7 @@ namespace DAL.Implementations
             return await dbContext.Useraddresses.FirstOrDefaultAsync(a => a.Id == id);
         }
 
-        public IQueryable<Useraddress> GetByUserId(int userId)
+        public IQueryable<Useraddress> GetByUserId(Guid userId)
         {
             return dbContext.Useraddresses.Where(a => a.UserId == userId);
         }

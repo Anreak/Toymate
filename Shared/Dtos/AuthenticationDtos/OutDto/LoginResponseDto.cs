@@ -1,0 +1,7 @@
+﻿namespace Shared.Dtos.AuthenticationDtos.OutDto
+{
+    public class LoginResponseDto
+    {
+        public string Token { get; set; } = null!;
+    }
+}

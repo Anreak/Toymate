@@ -34,7 +34,7 @@ namespace Services.Implementations
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }
@@ -50,7 +50,7 @@ namespace Services.Implementations
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }
@@ -67,7 +67,7 @@ namespace Services.Implementations
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }
@@ -89,12 +89,12 @@ namespace Services.Implementations
             catch (DbUpdateException ex)
             {
                 baseResponseDto.Result = ResultValue.ModificationError;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }
@@ -119,12 +119,12 @@ namespace Services.Implementations
             catch (DbUpdateException ex)
             {
                 baseResponseDto.Result = ResultValue.ModificationError;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }

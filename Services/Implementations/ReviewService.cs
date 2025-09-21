@@ -12,12 +12,10 @@ namespace Services.Implementations
     public class ReviewService : IReviewService
     {
         private readonly ReviewDAO _reviewDAO;
-        private readonly ValidationUtils _validator;
 
-        public ReviewService(ReviewDAO reviewDAO, MarketplaceDbContext dbContext, ValidationUtils validator)
+        public ReviewService(ReviewDAO reviewDAO)
         {
             _reviewDAO = reviewDAO;
-            _validator = validator;
         }
 
         public IQueryable<Review> GetAllReviews()
@@ -36,7 +34,7 @@ namespace Services.Implementations
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }
@@ -46,7 +44,7 @@ namespace Services.Implementations
             return _reviewDAO.GetReviewsByProductId(productId);
         }
 
-        public IQueryable<Review> GetReviewsByUserId(int userId)
+        public IQueryable<Review> GetReviewsByUserId(Guid userId)
         {
             return _reviewDAO.GetReviewsByUserId(userId);
         }
@@ -57,15 +55,13 @@ namespace Services.Implementations
             var entity = AutoMapperConfig.Mapper.Map<Review>(dto);
             try
             {
-                if (!await _validator.EnsureProductExists(entity.ProductId, baseResponseDto)) return baseResponseDto;
-                if (!await _validator.EnsureUserExists(entity.UserId, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _reviewDAO.InsertReview(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }
@@ -81,20 +77,18 @@ namespace Services.Implementations
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                 }
-                if (!await _validator.EnsureProductExists(entity.ProductId, baseResponseDto)) return baseResponseDto;
-                if (!await _validator.EnsureUserExists(entity.UserId, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _reviewDAO.UpdateReview(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (DbUpdateException ex)
             {
                 baseResponseDto.Result = ResultValue.ModificationError;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }
@@ -121,12 +115,12 @@ namespace Services.Implementations
             catch (DbUpdateException ex)
             {
                 baseResponseDto.Result = ResultValue.ModificationError;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }

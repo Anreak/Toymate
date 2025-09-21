@@ -12,12 +12,10 @@ namespace Services.Implementations
     public class ProductImageService : IProductImageService
     {
         private readonly ProductimageDAO _imageDAO;
-        private readonly ValidationUtils _validator;
 
-        public ProductImageService(ProductimageDAO imageDAO, MarketplaceDbContext dbContext, ValidationUtils validator)
+        public ProductImageService(ProductimageDAO imageDAO)
         {
             _imageDAO = imageDAO;
-            _validator = validator;
         }
 
         public IQueryable<Productimage> GetAllImages()
@@ -36,7 +34,7 @@ namespace Services.Implementations
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }
@@ -52,14 +50,13 @@ namespace Services.Implementations
             var entity = AutoMapperConfig.Mapper.Map<Productimage>(dto);
             try
             {
-                if (!await _validator.EnsureProductExists(entity.ProductId, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _imageDAO.InsertImage(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }
@@ -75,19 +72,18 @@ namespace Services.Implementations
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                 }
-                if (!await _validator.EnsureProductExists(entity.ProductId, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _imageDAO.UpdateImage(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (DbUpdateException ex)
             {
                 baseResponseDto.Result = ResultValue.ModificationError;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }
@@ -112,12 +108,12 @@ namespace Services.Implementations
             catch (DbUpdateException ex)
             {
                 baseResponseDto.Result = ResultValue.ModificationError;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }

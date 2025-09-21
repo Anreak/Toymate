@@ -9,7 +9,7 @@ public partial class Chatmessage
 
     public int ConversationId { get; set; }
 
-    public int SenderId { get; set; }
+    public Guid SenderId { get; set; }
 
     public string Message { get; set; } = null!;
 

@@ -12,12 +12,10 @@ namespace Services.Implementations
     public class UserAddressService : IUserAddressService
     {
         private readonly UseraddressDAO _addressDAO;
-        private readonly ValidationUtils _validator;
 
-        public UserAddressService(UseraddressDAO addressDAO, MarketplaceDbContext dbContext, ValidationUtils validator)
+        public UserAddressService(UseraddressDAO addressDAO)
         {
             _addressDAO = addressDAO;
-            _validator = validator;
         }
 
         public IQueryable<Useraddress> GetAllAddresses()
@@ -36,12 +34,12 @@ namespace Services.Implementations
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }
 
-        public IQueryable<Useraddress> GetByUserId(int userId)
+        public IQueryable<Useraddress> GetByUserId(Guid userId)
         {
             return _addressDAO.GetByUserId(userId);
         }
@@ -52,14 +50,13 @@ namespace Services.Implementations
             var entity = AutoMapperConfig.Mapper.Map<Useraddress>(dto);
             try
             {
-                if (!await _validator.EnsureUserExists(entity.UserId, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _addressDAO.Insert(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }
@@ -75,19 +72,18 @@ namespace Services.Implementations
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                 }
-                if (!await _validator.EnsureUserExists(entity.UserId, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _addressDAO.Update(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (DbUpdateException ex)
             {
                 baseResponseDto.Result = ResultValue.ModificationError;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }
@@ -114,12 +110,12 @@ namespace Services.Implementations
             catch (DbUpdateException ex)
             {
                 baseResponseDto.Result = ResultValue.ModificationError;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }

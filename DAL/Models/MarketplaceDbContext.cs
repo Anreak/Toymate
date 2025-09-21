@@ -16,6 +16,8 @@ public partial class MarketplaceDbContext : DbContext
     {
     }
 
+    public virtual DbSet<Blacklistedentry> Blacklistedentries { get; set; }
+
     public virtual DbSet<Cartitem> Cartitems { get; set; }
 
     public virtual DbSet<Category> Categories { get; set; }
@@ -87,6 +89,21 @@ public partial class MarketplaceDbContext : DbContext
         modelBuilder
             .UseCollation("utf8mb4_0900_ai_ci")
             .HasCharSet("utf8mb4");
+
+        modelBuilder.Entity<Blacklistedentry>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("blacklistedentries");
+
+            entity.HasIndex(e => e.Value, "Value").IsUnique();
+
+            entity.Property(e => e.AddedAt)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                .HasColumnType("datetime");
+            entity.Property(e => e.EntryType).HasColumnType("enum('Email','PhoneNumber','AddressLine','IPAddress')");
+            entity.Property(e => e.Reason).HasColumnType("text");
+        });
 
         modelBuilder.Entity<Cartitem>(entity =>
         {
@@ -283,6 +300,7 @@ public partial class MarketplaceDbContext : DbContext
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("datetime");
             entity.Property(e => e.PlatformFee).HasPrecision(10, 2);
+            entity.Property(e => e.ReasonForCancelation).HasMaxLength(255);
             entity.Property(e => e.Status)
                 .HasMaxLength(50)
                 .HasDefaultValueSql("'Pending'");
@@ -741,15 +759,14 @@ public partial class MarketplaceDbContext : DbContext
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("datetime");
-            entity.Property(e => e.FirstName).HasMaxLength(100);
             entity.Property(e => e.IsActive)
                 .IsRequired()
                 .HasDefaultValueSql("'1'");
             entity.Property(e => e.LastLogin).HasColumnType("datetime");
-            entity.Property(e => e.LastName).HasMaxLength(100);
             entity.Property(e => e.PasswordHash).HasMaxLength(255);
             entity.Property(e => e.PasswordSalt).HasMaxLength(255);
             entity.Property(e => e.PhoneNumber).HasMaxLength(20);
+            entity.Property(e => e.UserName).HasMaxLength(100);
 
             entity.HasMany(d => d.Roles).WithMany(p => p.Users)
                 .UsingEntity<Dictionary<string, object>>(

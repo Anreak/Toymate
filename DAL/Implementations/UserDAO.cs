@@ -10,9 +10,32 @@ namespace DAL.Implementations
             return dbContext.Users;
         }
 
-        public async Task<User?> GetUserById(int id)
+        public async Task<User?> GetUserById(Guid id)
         {
             return await dbContext.Users.FirstOrDefaultAsync(u => u.Id == id);
+        }
+
+        public async Task<User?> GetUserByEmail(string email)
+        {
+            return await dbContext.Users.FirstOrDefaultAsync(u => u.Email == email);
+        }
+
+        public async Task AddUser(User user)
+        {
+            await dbContext.Users.AddAsync(user);
+            await dbContext.SaveChangesAsync();
+        }
+
+        public async Task UpdateUser(User user)
+        {
+            dbContext.Users.Update(user);
+            await dbContext.SaveChangesAsync();
+        }
+
+        public async Task DeleteUser(User user)
+        {
+            dbContext.Users.Remove(user);
+            await dbContext.SaveChangesAsync();
         }
     }
 }

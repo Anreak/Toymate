@@ -12,12 +12,10 @@ namespace Services.Implementations
     public class ProductService : IProductService
     {
         private readonly ProductDAO _productDAO;
-        private readonly ValidationUtils _validator;
 
-        public ProductService(ProductDAO productDAO, MarketplaceDbContext dbContext, ValidationUtils validator)
+        public ProductService(ProductDAO productDAO)
         {
             _productDAO = productDAO;
-            _validator = validator;
         }
 
         public IQueryable<Product> GetAllProducts()
@@ -36,7 +34,7 @@ namespace Services.Implementations
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }
@@ -54,19 +52,18 @@ namespace Services.Implementations
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                     return baseResponseDto;
                 }
-                if (!await _validator.EnsureCategoryAndSellerExist(product, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _productDAO.UpdateProduct(product);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (DbUpdateException ex)
             {
                 baseResponseDto.Result = ResultValue.ModificationError;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }
@@ -77,14 +74,13 @@ namespace Services.Implementations
             var product = AutoMapperConfig.Mapper.Map<Product>(productDto);
             try
             {
-                if (!await _validator.EnsureCategoryAndSellerExist(product, baseResponseDto)) return baseResponseDto;
                 int affectedRow = await _productDAO.InsertProduct(product);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }
@@ -111,12 +107,12 @@ namespace Services.Implementations
             catch (DbUpdateException ex)
             {
                 baseResponseDto.Result = ResultValue.ModificationError;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             catch (Exception ex)
             {
                 baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ex.Message;
+                baseResponseDto.Message = ErrorMessage.ServerError;
             }
             return baseResponseDto;
         }

@@ -7,7 +7,7 @@ public partial class Order
 {
     public int Id { get; set; }
 
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
     public int ShippingAddressId { get; set; }
 
@@ -26,6 +26,8 @@ public partial class Order
     public string? DiscountCodeApplied { get; set; }
 
     public decimal? DiscountAmountApplied { get; set; }
+
+    public string? ReasonForCancelation { get; set; }
 
     public virtual ICollection<Customerpayment> Customerpayments { get; set; } = new List<Customerpayment>();
 

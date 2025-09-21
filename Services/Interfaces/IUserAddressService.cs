@@ -8,7 +8,7 @@ namespace Services.Interfaces
     {
         IQueryable<Useraddress> GetAllAddresses();
         Task<BaseResponseDto> GetById(int id);
-        IQueryable<Useraddress> GetByUserId(int userId);
+        IQueryable<Useraddress> GetByUserId(Guid userId);
         Task<BaseResponseDto> Insert(InsertUserAddressInDto address);
         Task<BaseResponseDto> Update(UpdateUserAddressInDto address);
         Task<BaseResponseDto> Delete(int id);

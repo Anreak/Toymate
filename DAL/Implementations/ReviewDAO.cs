@@ -20,7 +20,7 @@ namespace DAL.Implementations
             return dbContext.Reviews.Where(r => r.ProductId == productId);
         }
 
-        public IQueryable<Review> GetReviewsByUserId(int userId)
+        public IQueryable<Review> GetReviewsByUserId(Guid userId)
         {
             return dbContext.Reviews.Where(r => r.UserId == userId);
         }

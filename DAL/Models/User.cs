@@ -5,11 +5,9 @@ namespace DAL.Models;
 
 public partial class User
 {
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
-    public string FirstName { get; set; } = null!;
-
-    public string LastName { get; set; } = null!;
+    public string UserName { get; set; } = null!;
 
     public string Email { get; set; } = null!;
 
@@ -24,6 +22,8 @@ public partial class User
     public DateTime? LastLogin { get; set; }
 
     public bool? IsActive { get; set; }
+
+    public bool IsBlacklisted { get; set; }
 
     public virtual ICollection<Chatconversation> ChatconversationUser1s { get; set; } = new List<Chatconversation>();
 

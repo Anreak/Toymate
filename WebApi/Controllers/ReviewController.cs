@@ -38,7 +38,7 @@ namespace WebApi.Controllers
         }
 
         [HttpGet("user/{userId}")]
-        public IActionResult GetByUser(int userId)
+        public IActionResult GetByUser(Guid userId)
         {
             return Ok(_service.GetReviewsByUserId(userId));
         }

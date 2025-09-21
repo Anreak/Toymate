@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
 using DAL.Models;
-using Shared.Dtos.CartItemInDtos.InDto;
 using Shared.Dtos.ProductDtos.InDto;
 using Shared.Dtos.CategoryDtos.InDto;
 using Shared.Dtos.DiscountDtos.InDto;
@@ -9,6 +8,7 @@ using Shared.Dtos.ProductImageDtos.InDto;
 using Shared.Dtos.ReviewDtos.InDto;
 using Shared.Dtos.SellerFinancialDtos.InDto;
 using Shared.Dtos.UserAddressDtos.InDto;
+using Shared.Dtos.CartItemInDtos.InDto;
 
 namespace Services.Utils
 {

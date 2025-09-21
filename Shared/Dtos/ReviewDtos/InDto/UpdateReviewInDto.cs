@@ -6,7 +6,7 @@ namespace Shared.Dtos.ReviewDtos.InDto
 
         public int ProductId { get; set; }
 
-        public int UserId { get; set; }
+        public Guid UserId { get; set; }
 
         public int Rating { get; set; }
 
