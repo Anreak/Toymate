@@ -6,6 +6,7 @@ using Services.Utils;
 using Shared.Constants;
 using Shared.Dtos;
 using Shared.Dtos.ProductDtos.InDto;
+using Shared.Dtos.ProductDtos.OutDto;
 
 namespace Services.Implementations
 {
@@ -18,9 +19,30 @@ namespace Services.Implementations
             _productDAO = productDAO;
         }
 
-        public IQueryable<Product> GetAllProducts()
+        public IQueryable<ProductViewOutDto> GetProducts(int? categoryId, int[]? collectionId)
         {
-            return _productDAO.GetAllProducts();
+            IQueryable<Product> prod = _productDAO.GetProducts();
+            if (categoryId != null) 
+            {
+                prod = prod.Where(a => a.CategoryId == categoryId);
+            }
+            if (collectionId != null && collectionId.Length > 0)
+            {
+                prod = prod.Where(p => p.Collections.Any(c => collectionId.Contains(c.Id)));
+            }
+            var res = prod.Select(a => new ProductViewOutDto
+            {
+                CategoryId = a.CategoryId,
+                CategoryName = a.Category.Name,
+                Description = a.Description,
+                Id = a.Id,
+                Price = a.Price,
+                Quantity = a.Quantity,
+                Name = a.Name,
+                SellerId = a.SellerId,
+                SellerName = a.Seller.ShopName
+            });
+            return res;
         }
 
         public async Task<BaseResponseDto> GetProductById(int productId)

@@ -1,30 +1,28 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OData.Query;
+using Microsoft.AspNetCore.OData.Routing.Controllers;
 using Services.Interfaces;
 using Shared.Dtos.ProductDtos.InDto;
+using Shared.Dtos.ProductDtos.OutDto;
 
 namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class ProductController : ControllerBase
+    public class ProductController(IProductService productService) : ODataController
     {
-        private readonly IProductService _productService;
-
-        // Use constructor injection to get the service instance
-        public ProductController(IProductService productService)
-        {
-            _productService = productService;
-        }
+        private readonly IProductService _productService = productService;
 
         [HttpGet]
-        public IActionResult GetAll()
+        [EnableQuery]
+        public IActionResult Get([FromQuery]int? categoryId, [FromQuery] int[]? collectionId)
         {
-            var products = _productService.GetAllProducts();
+            var products = _productService.GetProducts(categoryId,collectionId);
             return Ok(products);
         }
 
-        [HttpGet("{id}")]
-        public async Task<IActionResult> Get(int id)
+        [HttpGet("GetById/{id}")]
+        public async Task<IActionResult> GetById(int id)
         {
             var result = await _productService.GetProductById(id);
             if (result.Result == Shared.Constants.ResultValue.Success) return Ok(result);

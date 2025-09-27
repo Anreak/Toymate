@@ -19,6 +19,8 @@ public partial class Product
 
     public int SoldItem { get; set; }
 
+    public int Quantity { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public bool? IsAvailable { get; set; }

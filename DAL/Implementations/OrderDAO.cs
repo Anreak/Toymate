@@ -1,0 +1,39 @@
+using DAL.Models;
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace DAL.Implementations
+{
+    public class OrderDAO(MarketplaceDbContext dbContext)
+    {
+        public IQueryable<Order> GetAll()
+        {
+            return dbContext.Orders;
+        }
+
+        public async Task<Order?> GetById(int id)
+        {
+            return await dbContext.Orders.FirstOrDefaultAsync(e => e.Id == id);
+        }
+
+        public async Task<int> Update(Order entity)
+        {
+            dbContext.Attach(entity);
+            dbContext.Entry(entity).State = EntityState.Modified;
+            return await dbContext.SaveChangesAsync();
+        }
+
+        public async Task<int> Insert(Order entity)
+        {
+            dbContext.Add(entity);
+            return await dbContext.SaveChangesAsync();
+        }
+
+        public async Task<int> Delete(Order entity)
+        {
+            dbContext.Remove(entity);
+            return await dbContext.SaveChangesAsync();
+        }
+    }
+}

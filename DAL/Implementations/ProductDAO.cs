@@ -10,9 +10,9 @@ namespace DAL.Implementations
 {
     public class ProductDAO(MarketplaceDbContext dbContext)
     {
-        public IQueryable<Product> GetAllProducts()
+        public IQueryable<Product> GetProducts()
         {
-            return dbContext.Products;
+            return dbContext.Products.Include("Category").Include("Collections");
         }
 
         public async Task<Product?> GetProductById(int productId)
