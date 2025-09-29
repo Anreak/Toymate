@@ -1,5 +1,6 @@
 using DAL.Models;
 using Shared.Dtos;
+using Shared.Dtos.PayoutDtos;
 
 namespace Services.Interfaces
 {
@@ -7,8 +8,8 @@ namespace Services.Interfaces
     {
         IQueryable<Payout> GetAll();
         Task<BaseResponseDto> GetById(int id);
-        Task<BaseResponseDto> Insert(Payout entity);
-        Task<BaseResponseDto> Update(Payout entity);
+        Task<BaseResponseDto> Insert(PayoutInsertDto entity);
+        Task<BaseResponseDto> Update(PayoutUpdateDto entity);
         Task<BaseResponseDto> Delete(int id);
     }
 }

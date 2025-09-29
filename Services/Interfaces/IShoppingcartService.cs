@@ -1,5 +1,6 @@
 using DAL.Models;
 using Shared.Dtos;
+using Shared.Dtos.ShoppingcartDtos;
 
 namespace Services.Interfaces
 {
@@ -7,8 +8,8 @@ namespace Services.Interfaces
     {
         IQueryable<Shoppingcart> GetAll();
         Task<BaseResponseDto> GetById(int id);
-        Task<BaseResponseDto> Insert(Shoppingcart entity);
-        Task<BaseResponseDto> Update(Shoppingcart entity);
+        Task<BaseResponseDto> Insert(ShoppingcartInsertDto entity);
+        Task<BaseResponseDto> Update(ShoppingcartUpdateDto entity);
         Task<BaseResponseDto> Delete(int id);
     }
 }

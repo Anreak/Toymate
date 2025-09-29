@@ -1,5 +1,6 @@
 using DAL.Models;
 using Shared.Dtos;
+using Shared.Dtos.BlacklistedentryDtos;
 
 namespace Services.Interfaces
 {
@@ -7,8 +8,8 @@ namespace Services.Interfaces
     {
         IQueryable<Blacklistedentry> GetAll();
         Task<BaseResponseDto> GetById(int id);
-        Task<BaseResponseDto> Insert(Blacklistedentry entity);
-        Task<BaseResponseDto> Update(Blacklistedentry entity);
+        Task<BaseResponseDto> Insert(BlacklistedentryInsertDto entity);
+        Task<BaseResponseDto> Update(BlacklistedentryUpdateDto entity);
         Task<BaseResponseDto> Delete(int id);
     }
 }

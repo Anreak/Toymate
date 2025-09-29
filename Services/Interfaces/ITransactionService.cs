@@ -1,5 +1,7 @@
 using DAL.Models;
 using Shared.Dtos;
+using Shared.Dtos.InsertTransactionDtos;
+using Shared.Dtos.TransactionDtos;
 
 namespace Services.Interfaces
 {
@@ -7,8 +9,8 @@ namespace Services.Interfaces
     {
         IQueryable<Transaction> GetAll();
         Task<BaseResponseDto> GetById(int id);
-        Task<BaseResponseDto> Insert(Transaction entity);
-        Task<BaseResponseDto> Update(Transaction entity);
+        Task<BaseResponseDto> Insert(TransactionInsertDto entity);
+        Task<BaseResponseDto> Update(TransactionUpdateDto entity);
         Task<BaseResponseDto> Delete(int id);
     }
 }

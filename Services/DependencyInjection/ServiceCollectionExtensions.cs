@@ -45,35 +45,24 @@ namespace Services.DependencyInjection
             services.AddScoped<TransactionDAO>();
 
             // Register services
-            services.AddScoped<ICartItemService, CartItemService>();
             services.AddScoped<IProductService, ProductService>();
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<IDiscountService, DiscountService>();
             services.AddScoped<IProductCollectionService, ProductCollectionService>();
-            services.AddScoped<IProductImageService, ProductImageService>();
             services.AddScoped<IReviewService, ReviewService>();
-            services.AddScoped<IUserAddressService, UserAddressService>();
 
             // Add missing service registrations
             services.AddScoped<IBlacklistedentryService, BlacklistedentryService>();
-            services.AddScoped<IChatconversationService, ChatconversationService>();
             services.AddScoped<IChatmessageService, ChatmessageService>();
             services.AddScoped<ICustomerpaymentService, CustomerpaymentService>();
             services.AddScoped<IInternalbankdepositService, InternalbankdepositService>();
             services.AddScoped<IOrderService, OrderService>();
-            services.AddScoped<IOrderitemService, OrderitemService>();
             services.AddScoped<IPayoutService, PayoutService>();
             services.AddScoped<IRefundService, RefundService>();
-            services.AddScoped<ISellerdetailService, SellerdetailService>();
-            services.AddScoped<ISellertaxstatusService, SellertaxstatusService>();
             services.AddScoped<IShipmentService, ShipmentService>();
             services.AddScoped<IShoppingcartService, ShoppingcartService>();
             services.AddScoped<ISupportticketService, SupportticketService>();
-            services.AddScoped<ITaxreportService, TaxreportService>();
             services.AddScoped<ITransactionService, TransactionService>();
-            services.AddScoped<IWardService, WardService>();
-            services.AddScoped<IDistrictService, DistrictService>();
-            services.AddScoped<IProvinceService, ProvinceService>();
 
             services.AddScoped<IMailService, MailService>();
             services.AddScoped<IAuthService, AuthService>();

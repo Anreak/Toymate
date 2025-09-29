@@ -1,8 +1,10 @@
 using DAL.Implementations;
 using DAL.Models;
 using Services.Interfaces;
+using Services.Utils;
 using Shared.Constants;
 using Shared.Dtos;
+using Shared.Dtos.InternalbankdepositDtos;
 
 namespace Services.Implementations
 {
@@ -28,19 +30,15 @@ namespace Services.Implementations
             return response;
         }
 
-        public async Task<BaseResponseDto> Insert(Internalbankdeposit entity)
+        public async Task<BaseResponseDto> Insert(InternalbankdepositInsertDto entity)
         {
             var response = new BaseResponseDto();
-            response.Result = await _dao.Insert(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            var product = AutoMapperConfig.Mapper.Map<Internalbankdeposit>(entity);
+
+            response.Result = await _dao.Insert(product) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
             return response;
         }
 
-        public async Task<BaseResponseDto> Update(Internalbankdeposit entity)
-        {
-            var response = new BaseResponseDto();
-            response.Result = await _dao.Update(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
-            return response;
-        }
 
         public async Task<BaseResponseDto> Delete(int id)
         {

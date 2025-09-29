@@ -327,8 +327,6 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasIndex(e => e.ProductId, "ProductId");
 
-            entity.HasIndex(e => e.SellerId, "SellerId");
-
             entity.Property(e => e.PriceAtTime).HasPrecision(10, 2);
 
             entity.HasOne(d => d.Order).WithMany(p => p.Orderitems)
@@ -338,11 +336,6 @@ public partial class MarketplaceDbContext : DbContext
             entity.HasOne(d => d.Product).WithMany(p => p.Orderitems)
                 .HasForeignKey(d => d.ProductId)
                 .HasConstraintName("orderitems_ibfk_2");
-
-            entity.HasOne(d => d.Seller).WithMany(p => p.Orderitems)
-                .HasForeignKey(d => d.SellerId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("orderitems_ibfk_3");
         });
 
         modelBuilder.Entity<Payout>(entity =>

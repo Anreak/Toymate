@@ -1,5 +1,6 @@
 using DAL.Models;
 using Shared.Dtos;
+using Shared.Dtos.InternalbankdepositDtos;
 
 namespace Services.Interfaces
 {
@@ -7,8 +8,7 @@ namespace Services.Interfaces
     {
         IQueryable<Internalbankdeposit> GetAll();
         Task<BaseResponseDto> GetById(int id);
-        Task<BaseResponseDto> Insert(Internalbankdeposit entity);
-        Task<BaseResponseDto> Update(Internalbankdeposit entity);
+        Task<BaseResponseDto> Insert(InternalbankdepositInsertDto entity);
         Task<BaseResponseDto> Delete(int id);
     }
 }

@@ -1,8 +1,11 @@
 using DAL.Implementations;
 using DAL.Models;
+using Microsoft.EntityFrameworkCore;
 using Services.Interfaces;
+using Services.Utils;
 using Shared.Constants;
 using Shared.Dtos;
+using Shared.Dtos.BlacklistedentryDtos;
 
 namespace Services.Implementations
 {
@@ -28,18 +31,53 @@ namespace Services.Implementations
             return response;
         }
 
-        public async Task<BaseResponseDto> Insert(Blacklistedentry entity)
+        public async Task<BaseResponseDto> Insert(BlacklistedentryInsertDto entity)
         {
             var response = new BaseResponseDto();
-            response.Result = await _dao.Insert(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            var newE = new Blacklistedentry
+            {
+                Reason = entity.Reason,
+                EntryType = entity.EntryType,
+                AddedAt = DateTime.UtcNow,
+                Value = entity.Value
+            };
+            try
+            {
+                response.Result = await _dao.Insert(newE) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            }
+            catch (Exception)
+            {
+                response.Result = ResultValue.Failed;
+            }
             return response;
         }
 
-        public async Task<BaseResponseDto> Update(Blacklistedentry entity)
+        public async Task<BaseResponseDto> Update(BlacklistedentryUpdateDto entity)
         {
-            var response = new BaseResponseDto();
-            response.Result = await _dao.Update(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
-            return response;
+            var baseResponseDto = new BaseResponseDto();
+            var convertedEntity = AutoMapperConfig.Mapper.Map<Blacklistedentry>(entity);
+            try
+            {
+                var existing = await _dao.GetById(entity.Id);
+                if (existing == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                    return baseResponseDto;
+                }
+                baseResponseDto.Result = await _dao.Update(convertedEntity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            return baseResponseDto;
         }
 
         public async Task<BaseResponseDto> Delete(int id)

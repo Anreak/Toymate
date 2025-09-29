@@ -1,5 +1,6 @@
 using DAL.Models;
 using Shared.Dtos;
+using Shared.Dtos.RefundDtos;
 
 namespace Services.Interfaces
 {
@@ -7,8 +8,8 @@ namespace Services.Interfaces
     {
         IQueryable<Refund> GetAll();
         Task<BaseResponseDto> GetById(int id);
-        Task<BaseResponseDto> Insert(Refund entity);
-        Task<BaseResponseDto> Update(Refund entity);
+        Task<BaseResponseDto> Insert(RefundInsertDto entity);
+        Task<BaseResponseDto> Update(RefundUpdateDto entity);
         Task<BaseResponseDto> Delete(int id);
     }
 }

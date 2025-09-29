@@ -6,6 +6,7 @@ using Shared.Constants;
 using Shared.Dtos;
 using Shared.Dtos.AuthenticationDtos.InDto;
 using Shared.Dtos.AuthenticationDtos.OutDto;
+using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -18,8 +19,12 @@ namespace Services.Implementations
         private readonly VerificationTokenDAO _verificationTokenDao;
         private readonly IMailService _mailService;
         private readonly IConfiguration _configuration;
+        [Required]
         private readonly string _tokenHashSecret;
         private readonly string? _baseUrl;
+
+        private const int Iterations = 1000000;
+        private const int HashSize = 64;
         public AuthService(UserDAO userDao, ITokenService tokenService, VerificationTokenDAO verificationTokenDao, IMailService mailService, IConfiguration configuration)
         {
             _userDao = userDao;
@@ -28,7 +33,7 @@ namespace Services.Implementations
             _mailService = mailService;
             _configuration = configuration;
             var congfig = _configuration.GetSection("SystemSettings");
-            _tokenHashSecret = congfig["SecretKey"];
+            _tokenHashSecret = congfig["SecretKey"]??"";
             _baseUrl = congfig["BaseUrl"];
         }
 
@@ -194,17 +199,39 @@ namespace Services.Implementations
 
         private static void CreatePasswordHash(string password, out string passwordHash, out string passwordSalt)
         {
-            using var hmac = new HMACSHA512();
-            passwordSalt = Convert.ToBase64String(hmac.Key);
-            passwordHash = Convert.ToBase64String(hmac.ComputeHash(Encoding.UTF8.GetBytes(password)));
+            byte[] saltBytes = RandomNumberGenerator.GetBytes(16);
+            passwordSalt = Convert.ToBase64String(saltBytes);
+
+            using var pbkdf2 = new Rfc2898DeriveBytes(
+                password,
+                saltBytes,
+                Iterations,
+                HashAlgorithmName.SHA512 // Explicitly use SHA512 
+            );
+
+            // Compute the hash
+            byte[] hashBytes = pbkdf2.GetBytes(HashSize);
+
+            // Convert to Base64 strings for storage
+            passwordHash = Convert.ToBase64String(hashBytes);
         }
 
         private static bool VerifyHashedPassword(string password, string passwordHash, string passwordSalt)
         {
-            using var hmac = new HMACSHA512(Convert.FromBase64String(passwordSalt));
-            var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(password));
-            var storedHashBytes = Convert.FromBase64String(passwordHash);
-            return CryptographicOperations.FixedTimeEquals(computedHash, storedHashBytes);
+            byte[] saltBytes = Convert.FromBase64String(passwordSalt);
+            byte[] hashBytes = Convert.FromBase64String(passwordHash);
+
+            // Compute the hash with the provided salt and iterations
+            using var pbkdf2 = new Rfc2898DeriveBytes(
+                password,
+                saltBytes,
+                Iterations,
+                HashAlgorithmName.SHA512
+            );
+
+            byte[] testHash = pbkdf2.GetBytes(HashSize);
+
+            return CryptographicOperations.FixedTimeEquals(testHash, hashBytes);
         }
 
         private string CreateTokenHash(string token)

@@ -2,12 +2,13 @@ using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
 using Shared.Dtos.ReviewDtos.InDto;
 using Shared.Constants;
+using Microsoft.AspNetCore.OData.Routing.Controllers;
 
 namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class ReviewController : ControllerBase
+    public class ReviewController : ODataController
     {
         private readonly IReviewService _service;
 

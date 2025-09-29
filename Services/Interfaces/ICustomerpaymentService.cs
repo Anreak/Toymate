@@ -1,5 +1,6 @@
 using DAL.Models;
 using Shared.Dtos;
+using Shared.Dtos.CustomerpaymentDtos;
 
 namespace Services.Interfaces
 {
@@ -7,8 +8,9 @@ namespace Services.Interfaces
     {
         IQueryable<Customerpayment> GetAll();
         Task<BaseResponseDto> GetById(int id);
-        Task<BaseResponseDto> Insert(Customerpayment entity);
-        Task<BaseResponseDto> Update(Customerpayment entity);
+        //TODO
+        //Task<BaseResponseDto> Insert(CustomerpaymentInsertDto entity);
+        //Task<BaseResponseDto> Update(CustomerpaymentUpdateDto entity);
         Task<BaseResponseDto> Delete(int id);
     }
 }

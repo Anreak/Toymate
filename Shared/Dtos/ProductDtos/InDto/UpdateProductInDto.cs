@@ -1,20 +1,24 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Shared.Dtos.ProductDtos.InDto
 {
     public class UpdateProductInDto
     {
+        [Required]
         public int Id { get; set; }
-
+        [Required]
         public int SellerId { get; set; }
 
+        [Required]
         public int CategoryId { get; set; }
 
+        [Required]
         public string Name { get; set; } = null!;
 
         public string? Description { get; set; }
 
+        [Required]
         public decimal Price { get; set; }
-
-        public int SoldItem { get; set; }
 
         public bool? IsAvailable { get; set; }
     }

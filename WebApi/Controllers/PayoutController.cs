@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.OData.Query;
 using Microsoft.AspNetCore.OData.Routing.Controllers;
 using Services.Interfaces;
 using DAL.Models;
+using Shared.Dtos.PayoutDtos;
 
 namespace WebApi.Controllers
 {
@@ -31,7 +32,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Insert([FromBody] Payout entity)
+        public async Task<IActionResult> Insert([FromBody] PayoutInsertDto entity)
         {
             var result = await _service.Insert(entity);
             if (result.Result == Shared.Constants.ResultValue.Success)
@@ -42,7 +43,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPut]
-        public async Task<IActionResult> Update([FromBody] Payout entity)
+        public async Task<IActionResult> Update([FromBody] PayoutUpdateDto entity)
         {
             var result = await _service.Update(entity);
             if (result.Result == Shared.Constants.ResultValue.Success)

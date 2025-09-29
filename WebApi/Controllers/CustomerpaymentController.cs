@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.OData.Query;
 using Microsoft.AspNetCore.OData.Routing.Controllers;
 using Services.Interfaces;
 using DAL.Models;
+using Shared.Dtos.CustomerpaymentDtos;
 
 namespace WebApi.Controllers
 {
@@ -30,29 +31,29 @@ namespace WebApi.Controllers
             return BadRequest(result);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> Insert([FromBody] Customerpayment entity)
-        {
-            var result = await _service.Insert(entity);
-            if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
-            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
-                return NoContent();
-            return BadRequest(result);
-        }
+        //[HttpPost]
+        //public async Task<IActionResult> Insert([FromBody] CustomerpaymentInsertDto entity)
+        //{
+        //    var result = await _service.Insert(entity);
+        //    if (result.Result == Shared.Constants.ResultValue.Success)
+        //        return Ok();
+        //    if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
+        //        return NoContent();
+        //    return BadRequest(result);
+        //}
 
-        [HttpPut]
-        public async Task<IActionResult> Update([FromBody] Customerpayment entity)
-        {
-            var result = await _service.Update(entity);
-            if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
-            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
-                return NoContent();
-            if (result.Result == Shared.Constants.ResultValue.ModificationError)
-                return Conflict(result);
-            return BadRequest(result);
-        }
+        //[HttpPut]
+        //public async Task<IActionResult> Update([FromBody] CustomerpaymentUpdateDto entity)
+        //{
+        //    var result = await _service.Update(entity);
+        //    if (result.Result == Shared.Constants.ResultValue.Success)
+        //        return Ok();
+        //    if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
+        //        return NoContent();
+        //    if (result.Result == Shared.Constants.ResultValue.ModificationError)
+        //        return Conflict(result);
+        //    return BadRequest(result);
+        //}
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)

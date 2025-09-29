@@ -3,6 +3,7 @@ using DAL.Models;
 using Services.Interfaces;
 using Shared.Constants;
 using Shared.Dtos;
+using Shared.Dtos.CustomerpaymentDtos;
 
 namespace Services.Implementations
 {
@@ -27,19 +28,19 @@ namespace Services.Implementations
             response.Result = response.Data == null ? ResultValue.NoData : ResultValue.Success;
             return response;
         }
-
-        public async Task<BaseResponseDto> Insert(Customerpayment entity)
+        //TODO
+        public async Task<BaseResponseDto> Insert(CustomerpaymentInsertDto entity)
         {
-            var response = new BaseResponseDto();
-            response.Result = await _dao.Insert(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
-            return response;
+            //var response = new BaseResponseDto();
+            //response.Result = await _dao.Insert(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            return null;
         }
 
-        public async Task<BaseResponseDto> Update(Customerpayment entity)
+        public async Task<BaseResponseDto> Update(CustomerpaymentService entity)
         {
-            var response = new BaseResponseDto();
-            response.Result = await _dao.Update(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
-            return response;
+            //    var response = new BaseResponseDto();
+            //    response.Result = await _dao.Update(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            return null;
         }
 
         public async Task<BaseResponseDto> Delete(int id)

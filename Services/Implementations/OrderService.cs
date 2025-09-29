@@ -3,6 +3,7 @@ using DAL.Models;
 using Services.Interfaces;
 using Shared.Constants;
 using Shared.Dtos;
+using Shared.Dtos.OrderDtos;
 
 namespace Services.Implementations
 {
@@ -27,18 +28,19 @@ namespace Services.Implementations
             response.Result = response.Data == null ? ResultValue.NoData : ResultValue.Success;
             return response;
         }
-
-        public async Task<BaseResponseDto> Insert(Order entity)
+        //TODO: Implement mapping
+        public async Task<BaseResponseDto> Insert(OrderInsertDto entity)
         {
             var response = new BaseResponseDto();
-            response.Result = await _dao.Insert(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+
+            //response.Result = await _dao.Insert(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
             return response;
         }
 
-        public async Task<BaseResponseDto> Update(Order entity)
+        public async Task<BaseResponseDto> Update(OrderUpdateDto entity)
         {
             var response = new BaseResponseDto();
-            response.Result = await _dao.Update(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            //response.Result = await _dao.Update(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
             return response;
         }
 
