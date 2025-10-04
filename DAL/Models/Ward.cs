@@ -5,9 +5,9 @@ namespace DAL.Models;
 
 public partial class Ward
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
-    public int DistrictId { get; set; }
+    public uint DistrictId { get; set; }
 
     public string Name { get; set; } = null!;
 

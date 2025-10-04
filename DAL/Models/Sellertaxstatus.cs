@@ -5,9 +5,9 @@ namespace DAL.Models;
 
 public partial class Sellertaxstatus
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
-    public int SellerId { get; set; }
+    public uint SellerId { get; set; }
 
     /// <summary>
     /// Tổng doanh thu chịu thuế lũy kế trong năm dương lịch.

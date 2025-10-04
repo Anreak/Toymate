@@ -12,7 +12,7 @@ namespace DAL.Implementations
             return dbContext.Shipments;
         }
 
-        public async Task<Shipment?> GetById(int id)
+        public async Task<Shipment?> GetById(uint id)
         {
             return await dbContext.Shipments.FirstOrDefaultAsync(e => e.Id == id);
         }

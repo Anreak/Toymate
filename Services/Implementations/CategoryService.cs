@@ -23,7 +23,7 @@ namespace Services.Implementations
             return _categoryDAO.GetAllCategories();
         }
 
-        public async Task<BaseResponseDto> GetCategoryById(int categoryId)
+        public async Task<BaseResponseDto> GetCategoryById(uint categoryId)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
@@ -83,7 +83,7 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
-        public async Task<BaseResponseDto> DeleteCategory(int categoryId)
+        public async Task<BaseResponseDto> DeleteCategory(uint categoryId)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try

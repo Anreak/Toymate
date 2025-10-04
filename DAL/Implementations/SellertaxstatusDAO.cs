@@ -12,7 +12,7 @@ namespace DAL.Implementations
             return dbContext.Sellertaxstatuses;
         }
 
-        public async Task<Sellertaxstatus?> GetById(int id)
+        public async Task<Sellertaxstatus?> GetById(uint id)
         {
             return await dbContext.Sellertaxstatuses.FirstOrDefaultAsync(e => e.Id == id);
         }

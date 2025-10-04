@@ -15,14 +15,14 @@ namespace WebApi.Controllers
 
         [HttpGet]
         [EnableQuery]
-        public IActionResult Get([FromQuery]int? categoryId, [FromQuery] int[]? collectionId)
+        public IActionResult Get([FromQuery] uint? categoryId, [FromQuery] uint[]? collectionId)
         {
             var products = _productService.GetProducts(categoryId,collectionId);
             return Ok(products);
         }
 
         [HttpGet("GetById/{id}")]
-        public async Task<IActionResult> GetById(int id)
+        public async Task<IActionResult> GetById(uint id)
         {
             var result = await _productService.GetProductById(id);
             if (result.Result == Shared.Constants.ResultValue.Success) return Ok(result);
@@ -50,7 +50,7 @@ namespace WebApi.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(uint id)
         {
             var result = await _productService.DeleteProduct(id);
             if (result.Result == Shared.Constants.ResultValue.Success) return Ok();

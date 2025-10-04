@@ -11,10 +11,12 @@ namespace Services.Implementations
     public class ChatmessageService : IChatmessageService
     {
         private readonly ChatmessageDAO _dao;
+        private readonly ChatconversationDAO _daoConversation;
 
-        public ChatmessageService(ChatmessageDAO dao)
+        public ChatmessageService(ChatmessageDAO dao, ChatconversationDAO daoConversation)
         {
             _dao = dao;
+            _daoConversation = daoConversation;
         }
 
         public IQueryable<Chatmessage> GetAll()
@@ -22,41 +24,104 @@ namespace Services.Implementations
             return _dao.GetAll();
         }
 
-        public async Task<BaseResponseDto> GetById(int id)
+        public async Task<BaseResponseDto> GetById(uint id)
         {
             var response = new BaseResponseDto();
             response.Data = await _dao.GetById(id);
             response.Result = response.Data == null ? ResultValue.NoData : ResultValue.Success;
             return response;
         }
-
+        public async Task<BaseResponseDto> Initialize(ChatconversationInsertDto entity)
+        {
+            var baseResponseDto = new BaseResponseDto();
+            var product = AutoMapperConfig.Mapper.Map<Chatconversation>(entity);
+            try
+            {
+                product.CreatedAt = DateTime.Now;
+                product.LastUpdated = DateTime.Now;
+                int affectedRow = await _daoConversation.Insert(product);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            return baseResponseDto;
+        }
         public async Task<BaseResponseDto> Insert(ChatmessageInsertDto entity)
         {
-            var response = new BaseResponseDto();
+            var baseResponseDto = new BaseResponseDto();
             var product = AutoMapperConfig.Mapper.Map<Chatmessage>(entity);
-            response.Result = await _dao.Insert(product) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
-            return response;
+            try
+            {
+                var conversa =await _daoConversation.GetById(product.ConversationId);
+                if (conversa != null)
+                {
+                    conversa.LastUpdated = DateTime.Now;
+                    await _daoConversation.Update(conversa);
+                    product.SentAt = DateTime.Now;
+                    int affectedRow = await _dao.Insert(product);
+                    baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                }
+                else
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            return baseResponseDto;
         }
 
         public async Task<BaseResponseDto> Update(ChatmessageUpdateDto entity)
         {
-            var response = new BaseResponseDto();
+            var baseResponseDto = new BaseResponseDto();
             var product = AutoMapperConfig.Mapper.Map<Chatmessage>(entity);
-
-            response.Result = await _dao.Update(product) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
-            return response;
+            try
+            {
+                var conversa = await _daoConversation.GetById(product.ConversationId);
+                if (conversa != null)
+                {
+                    var existing = await _dao.GetById(product.Id);
+                    if (existing != null)
+                    {
+                        conversa.LastUpdated = DateTime.Now;
+                        await _daoConversation.Update(conversa);
+                        product.SentAt = DateTime.Now;
+                        product.SentAt = existing.SentAt;
+                        int affectedRow = await _dao.Update(product);
+                        baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                    }
+                }
+                else
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            return baseResponseDto;
         }
 
-        public async Task<BaseResponseDto> Delete(int id)
+        public async Task<BaseResponseDto> Delete(uint id)
         {
             var response = new BaseResponseDto();
-            var entity = await _dao.GetById(id);
+            var entity = await _daoConversation.GetById(id);
             if (entity == null)
             {
                 response.Result = ResultValue.NoData;
                 return response;
             }
-            response.Result = await _dao.Delete(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            response.Result = await _daoConversation.Delete(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
             return response;
         }
     }

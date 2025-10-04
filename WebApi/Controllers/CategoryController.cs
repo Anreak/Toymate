@@ -24,7 +24,7 @@ namespace WebApi.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> Get(int id)
+        public async Task<IActionResult> Get(uint id)
         {
             var result = await _categoryService.GetCategoryById(id);
             if (result.Result == Shared.Constants.ResultValue.Success) return Ok(result);
@@ -52,7 +52,7 @@ namespace WebApi.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(uint id)
         {
             var result = await _categoryService.DeleteCategory(id);
             if (result.Result == Shared.Constants.ResultValue.Success) return Ok();

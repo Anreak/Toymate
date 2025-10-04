@@ -13,7 +13,7 @@ public partial class User
 
     public string PasswordHash { get; set; } = null!;
 
-    public string PasswordSalt { get; set; } = null!;
+    public string? PasswordSalt { get; set; }
 
     public string? PhoneNumber { get; set; }
 

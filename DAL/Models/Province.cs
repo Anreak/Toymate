@@ -5,7 +5,7 @@ namespace DAL.Models;
 
 public partial class Province
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
     public string Name { get; set; } = null!;
 

@@ -23,7 +23,7 @@ namespace Services.Implementations
             return _collectionDAO.GetAllCollections();
         }
 
-        public async Task<BaseResponseDto> GetCollectionById(int id)
+        public async Task<BaseResponseDto> GetCollectionById(uint id)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
@@ -90,7 +90,7 @@ namespace Services.Implementations
 
         
 
-        public async Task<BaseResponseDto> DeleteCollection(int id)
+        public async Task<BaseResponseDto> DeleteCollection(uint id)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try

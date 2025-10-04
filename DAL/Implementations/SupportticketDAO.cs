@@ -12,7 +12,7 @@ namespace DAL.Implementations
             return dbContext.Supporttickets;
         }
 
-        public async Task<Supportticket?> GetById(int id)
+        public async Task<Supportticket?> GetById(uint id)
         {
             return await dbContext.Supporttickets.FirstOrDefaultAsync(e => e.Id == id);
         }

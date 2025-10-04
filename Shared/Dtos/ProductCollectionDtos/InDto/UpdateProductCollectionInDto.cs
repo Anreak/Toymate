@@ -5,7 +5,7 @@ namespace Shared.Dtos.ProductCollectionDtos.InDto
     public class UpdateProductCollectionInDto
     {
         [Required]
-        public int Id { get; set; }
+        public uint Id { get; set; }
 
         [Required]
         public int SellerId { get; set; }

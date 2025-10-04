@@ -5,7 +5,7 @@ namespace Shared.Dtos.CategoryDtos.InDto
     public class UpdateCategoryInDto
     {
         [Required]
-        public int Id { get; set; }
+        public uint Id { get; set; }
 
         [Required]
         public string Name { get; set; } = null!;

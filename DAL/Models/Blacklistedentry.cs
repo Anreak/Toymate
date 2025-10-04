@@ -5,7 +5,7 @@ namespace DAL.Models;
 
 public partial class Blacklistedentry
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
     public string EntryType { get; set; } = null!;
 

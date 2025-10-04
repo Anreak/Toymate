@@ -5,9 +5,9 @@ namespace DAL.Models;
 
 public partial class District
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
-    public int ProvinceId { get; set; }
+    public uint ProvinceId { get; set; }
 
     public string Name { get; set; } = null!;
 

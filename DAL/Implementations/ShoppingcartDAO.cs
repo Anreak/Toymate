@@ -12,7 +12,7 @@ namespace DAL.Implementations
             return dbContext.Shoppingcarts;
         }
 
-        public async Task<Shoppingcart?> GetById(int id)
+        public async Task<Shoppingcart?> GetById(uint id)
         {
             return await dbContext.Shoppingcarts.FirstOrDefaultAsync(e => e.Id == id);
         }

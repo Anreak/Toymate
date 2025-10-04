@@ -5,13 +5,13 @@ namespace DAL.Models;
 
 public partial class Sellerdetail
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
-    public int SellerId { get; set; }
+    public uint SellerId { get; set; }
 
     public string SellerType { get; set; } = null!;
 
-    public int BusinessAddressId { get; set; }
+    public uint BusinessAddressId { get; set; }
 
     public string CitizenIdNumber { get; set; } = null!;
 

@@ -7,12 +7,12 @@ namespace Services.Interfaces
     public interface IReviewService
     {
         IQueryable<Review> GetAllReviews();
-        Task<BaseResponseDto> GetReviewById(int id);
-        IQueryable<Review> GetReviewsByProductId(int productId);
+        Task<BaseResponseDto> GetReviewById(uint id);
+        IQueryable<Review> GetReviewsByProductId(uint productId);
         IQueryable<Review> GetReviewsByUserId(Guid userId);
         Task<BaseResponseDto> InsertReview(InsertReviewInDto review);
         Task<BaseResponseDto> UpdateReview(UpdateReviewInDto review);
-        Task<BaseResponseDto> DeleteReview(int id);
+        Task<BaseResponseDto> DeleteReview(uint id);
     }
 }
 

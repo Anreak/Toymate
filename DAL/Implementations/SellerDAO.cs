@@ -10,7 +10,7 @@ namespace DAL.Implementations
             return dbContext.Sellers;
         }
 
-        public async Task<Seller?> GetSellerById(int id)
+        public async Task<Seller?> GetById(uint id)
         {
             return await dbContext.Sellers.FirstOrDefaultAsync(s => s.Id == id);
         }

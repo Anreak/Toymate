@@ -12,7 +12,14 @@ namespace DAL.Implementations
             return dbContext.Districts;
         }
 
-        public async Task<District?> GetById(int id)
+        public async Task<List<District>> GetDistrictsByProvinceIdAsync(uint provinceId)
+        {
+            return await dbContext.Districts
+                .Where(d => d.ProvinceId == provinceId)
+                .ToListAsync();
+        }
+
+        public async Task<District?> GetById(uint id)
         {
             return await dbContext.Districts.FirstOrDefaultAsync(e => e.Id == id);
         }

@@ -4,47 +4,325 @@ using Services.Interfaces;
 using Shared.Constants;
 using Shared.Dtos;
 using Shared.Dtos.OrderDtos;
+using System.Collections;
+using System.Numerics;
 
 namespace Services.Implementations
 {
-    public class OrderService : IOrderService
+    public class OrderService(OrderDAO dao, IGhtkShippingService ghtkService, OrderitemDAO orderitemDAO,
+        UseraddressDAO useraddressDAO, ProductDAO productDAO, DiscountDAO discountDAO, SellerorderDAO sellerorderDAO,
+        SellerDAO sellerDAO) : IOrderService
     {
-        private readonly OrderDAO _dao;
-
-        public OrderService(OrderDAO dao)
-        {
-            _dao = dao;
-        }
+        private readonly OrderDAO _dao = dao;
+        private readonly OrderitemDAO _itemDao = orderitemDAO;
+        private readonly UseraddressDAO _addressDao = useraddressDAO;
+        private readonly ProductDAO _productDao = productDAO;
+        private readonly DiscountDAO _discountDAO = discountDAO;
+        private readonly IGhtkShippingService _ghtkService = ghtkService;
+        private readonly SellerorderDAO _sellerOrderDao = sellerorderDAO;
+        private readonly SellerDAO _sellerDao = sellerDAO;
 
         public IQueryable<Order> GetAll()
         {
             return _dao.GetAll();
         }
 
-        public async Task<BaseResponseDto> GetById(int id)
+        public async Task<BaseResponseDto> GetById(uint id)
         {
             var response = new BaseResponseDto();
             response.Data = await _dao.GetById(id);
             response.Result = response.Data == null ? ResultValue.NoData : ResultValue.Success;
             return response;
         }
-        //TODO: Implement mapping
+
+        public async Task<BaseResponseDto> GetCost (OrderInsertDto entity)
+        {
+            var response = new BaseResponseDto();
+            OrderCostOutDto orderCostOutDto = new OrderCostOutDto();
+            response.Data = orderCostOutDto;
+            try
+            {
+                var address = await _addressDao.GetById(entity.ShippingAddressId);
+                SellerOrderCostOutDto sellerOrderCostOutDto = new SellerOrderCostOutDto();
+                if (address == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Address not found";
+                    return response;
+                }
+
+                // Cache products to avoid duplicate DB calls
+                var productCache = new Dictionary<uint, Product>();
+                foreach (var item in entity.OrderItems)
+                {
+                    var product = await _productDao.GetProductById(item.ProductId);
+                    if (product == null)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = "Products not found";
+                        return response;
+                    }
+                    productCache[item.ProductId] = product;
+                }
+
+                // Group items by seller
+                var sellerOrderDict = new Dictionary<uint, SellerOrderCostOutDto>();
+                foreach (var item in entity.OrderItems)
+                {
+                    var product = productCache[item.ProductId];
+                    if (!sellerOrderDict.TryGetValue(product.SellerId, out var sellerOrder))
+                    {
+                        sellerOrder = new SellerOrderCostOutDto
+                        {
+                            SellerOrderItems = new List<OrderItemsDto>()
+                        };
+                        sellerOrderDict[product.SellerId] = sellerOrder;
+                    }
+                    sellerOrder.SellerOrderItems.Add(item);
+                    sellerOrder.Price += product.Price * item.Quantity;
+                    orderCostOutDto.Price += product.Price * item.Quantity;
+                }
+
+                // Calculate shipping and seller info
+                foreach (var kvp in sellerOrderDict)
+                {
+                    var sellerId = kvp.Key;
+                    var sellerOrder = kvp.Value;
+                    sellerOrder.SellerId = sellerId;
+                    sellerOrder.SellerName = (await _sellerDao.GetById(sellerId))?.ShopName;
+                    sellerOrder.ShippingFees = await _ghtkService.CalculateShippingFeeAsync(
+                        address,
+                        sellerOrder.SellerOrderItems,
+                        sellerOrder.Price
+                    );
+                    orderCostOutDto.ShippingFees += sellerOrder.ShippingFees;
+                    orderCostOutDto.OrderSeller.Add(sellerOrder);
+                }
+
+                // Discount logic
+                if (!string.IsNullOrEmpty(entity.DiscountCodeApplied))
+                {
+                    var discount = await _discountDAO.GetDiscountByCode(entity.DiscountCodeApplied);
+                    if (discount == null)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = "Discount not found";
+                        return response;
+                    }
+                    if (discount.EndDate < DateTime.UtcNow)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = "Discount expired";
+                        return response;
+                    }
+                    if (discount.StartDate > DateTime.UtcNow)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = "Discount not started yet";
+                        return response;
+                    }
+                    if (discount.MinimumOrderAmount > orderCostOutDto.Price)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = "Order value not enough for this discount";
+                        return response;
+                    }
+                    orderCostOutDto.DiscountedPrice = discount.DiscountType switch
+                    {
+                        "Percentage" => Math.Round(orderCostOutDto.Price * (discount.Value / 100), 2),
+                        "FixedAmount" => discount.Value,
+                        "FreeShipping" => Math.Min(discount.Value, orderCostOutDto.ShippingFees),
+                        _ => 0
+                    };
+                    if (orderCostOutDto.DiscountedPrice == 0 && discount.DiscountType != "FreeShipping")
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = "Invalid discount type";
+                        return response;
+                    }
+                }
+                orderCostOutDto.FinalPrice = orderCostOutDto.Price + orderCostOutDto.ShippingFees - orderCostOutDto.DiscountedPrice;
+                response.Result = ResultValue.Success;
+
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+            return response;
+        }   
+
         public async Task<BaseResponseDto> Insert(OrderInsertDto entity)
         {
             var response = new BaseResponseDto();
 
-            //response.Result = await _dao.Insert(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            try
+            {
+                // Validate address
+                var address = await _addressDao.GetById(entity.ShippingAddressId);
+                if (address == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Address not found";
+                    return response;
+                }
+
+                // Cache products to avoid duplicate DB calls
+                var productCache = new Dictionary<uint, Product>();
+                foreach (var item in entity.OrderItems)
+                {
+                    var product = await _productDao.GetProductById(item.ProductId);
+                    if (product == null)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = "Products not found";
+                        return response;
+                    }
+                    productCache[item.ProductId] = product;
+                }
+
+                // Group items by seller
+                var sellerOrderItems = new Dictionary<uint, List<OrderItemsDto>>();
+                decimal subtotal = 0;
+                foreach (var item in entity.OrderItems)
+                {
+                    var product = productCache[item.ProductId];
+                    if (!sellerOrderItems.ContainsKey(product.SellerId))
+                        sellerOrderItems[product.SellerId] = new List<OrderItemsDto>();
+                    sellerOrderItems[product.SellerId].Add(item);
+                    subtotal += product.Price * item.Quantity;
+                }
+
+                // Create main order
+                var newOrder = new Order
+                {
+                    UserId = entity.UserId,
+                    DiscountCodeApplied = entity.DiscountCodeApplied,
+                    ShippingAddressId = entity.ShippingAddressId,
+                    OrderDate = DateTime.UtcNow,
+                    SubtotalAmount = subtotal
+                };
+
+                // Platform fee
+                newOrder.PlatformFee = Math.Round(subtotal * FeeConstant.PlatFormFee, 2);
+
+                // Shipping fee (sum of all seller shipping fees)
+                decimal totalShippingFee = 0;
+                foreach (var seller in sellerOrderItems)
+                {
+                    var sellerItems = seller.Value;
+                    decimal sellerSubtotal = sellerItems.Sum(i => productCache[i.ProductId].Price * i.Quantity);
+                    var sellerShipping = await _ghtkService.CalculateShippingFeeAsync(address, sellerItems, sellerSubtotal);
+                    totalShippingFee += sellerShipping;
+                }
+                newOrder.TotalShippingFee = totalShippingFee;
+
+                // Discount logic
+                if (!string.IsNullOrEmpty(entity.DiscountCodeApplied))
+                {
+                    var discount = await _discountDAO.GetDiscountByCode(entity.DiscountCodeApplied);
+                    if (discount == null)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = "Discount not found";
+                        return response;
+                    }
+                    if (discount.EndDate < DateTime.UtcNow)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = "Discount expired";
+                        return response;
+                    }
+                    if (discount.StartDate > DateTime.UtcNow)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = "Discount not started yet";
+                        return response;
+                    }
+                    if (discount.MinimumOrderAmount > subtotal)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = "Order value not enough for this discount";
+                        return response;
+                    }
+                    newOrder.DiscountAmountApplied = discount.DiscountType switch
+                    {
+                        "Percentage" => Math.Round(subtotal * (discount.Value / 100), 2),
+                        "FixedAmount" => discount.Value,
+                        "FreeShipping" => Math.Min(discount.Value, newOrder.TotalShippingFee),
+                        _ => 0
+                    };
+                    if (newOrder.DiscountAmountApplied == 0 && discount.DiscountType != "FreeShipping")
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = "Invalid discount type";
+                        return response;
+                    }
+                }
+
+                newOrder.FinalAmount = subtotal  + newOrder.TotalShippingFee - (newOrder.DiscountAmountApplied ?? 0);
+
+                // Insert main order
+                var orderInsertResult = await _dao.Insert(newOrder);
+                if (orderInsertResult == 0)
+                {
+                    response.Result = ResultValue.NoColumnChanged;
+                    response.Message = ErrorMessage.ServerError;
+                    return response;
+                }
+
+                // Insert Sellerorders and Orderitems
+                foreach (var seller in sellerOrderItems)
+                {
+                    var sellerId = seller.Key;
+                    var sellerItems = seller.Value;
+
+                    var sellerOrder = new Sellerorder
+                    {
+                        ParentOrderId = newOrder.Id,
+                        SellerId = sellerId,
+                        SellerOrderStatus = OrderStatusConstant.Pending // or your default status
+                    };
+                    await _sellerOrderDao.Insert(sellerOrder);
+
+                    // Retrieve the inserted Sellerorder's Id (assuming it's set after insert)
+                    // If not, you may need to fetch it by ParentOrderId and SellerId
+
+                    foreach (var item in sellerItems)
+                    {
+                        var product = productCache[item.ProductId];
+                        var orderItem = new Orderitem
+                        {
+                            SellerOrderId = sellerOrder.Id,
+                            ProductId = item.ProductId,
+                            SellerId = sellerId,
+                            Quantity = item.Quantity,
+                            PriceAtTime = product.Price
+                        };
+                        await _itemDao.Insert(orderItem);
+                    }
+                }
+
+                response.Result = ResultValue.Success;
+                response.Data = newOrder.Id;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
             return response;
         }
 
         public async Task<BaseResponseDto> Update(OrderUpdateDto entity)
         {
             var response = new BaseResponseDto();
-            //response.Result = await _dao.Update(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+
             return response;
         }
 
-        public async Task<BaseResponseDto> Delete(int id)
+        public async Task<BaseResponseDto> Delete(uint id)
         {
             var response = new BaseResponseDto();
             var entity = await _dao.GetById(id);

@@ -12,7 +12,7 @@ namespace DAL.Implementations
             return dbContext.Internalbankdeposits;
         }
 
-        public async Task<Internalbankdeposit?> GetById(int id)
+        public async Task<Internalbankdeposit?> GetById(uint id)
         {
             return await dbContext.Internalbankdeposits.FirstOrDefaultAsync(e => e.Id == id);
         }

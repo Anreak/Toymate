@@ -10,7 +10,7 @@ namespace DAL.Implementations
             return dbContext.Categories;
         }
 
-        public async Task<Category?> GetCategoryById(int categoryId)
+        public async Task<Category?> GetCategoryById(uint categoryId)
         {
             return await dbContext.Categories.FirstOrDefaultAsync(c => c.Id == categoryId);
         }

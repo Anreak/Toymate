@@ -23,7 +23,7 @@ namespace Services.Implementations
             return _dao.GetAll();
         }
 
-        public async Task<BaseResponseDto> GetById(int id)
+        public async Task<BaseResponseDto> GetById(uint id)
         {
             var response = new BaseResponseDto();
             response.Data = await _dao.GetById(id);
@@ -48,6 +48,7 @@ namespace Services.Implementations
             catch (Exception)
             {
                 response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
             }
             return response;
         }
@@ -65,6 +66,7 @@ namespace Services.Implementations
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                     return baseResponseDto;
                 }
+                convertedEntity.AddedAt = existing.AddedAt;
                 baseResponseDto.Result = await _dao.Update(convertedEntity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
             }
             catch (DbUpdateException ex)
@@ -80,17 +82,34 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
-        public async Task<BaseResponseDto> Delete(int id)
+        public async Task<BaseResponseDto> Delete(uint id)
         {
-            var response = new BaseResponseDto();
-            var entity = await _dao.GetById(id);
-            if (entity == null)
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
             {
-                response.Result = ResultValue.NoData;
-                return response;
+                var category = await _dao.GetById(id);
+                if (category != null)
+                {
+                    int affectedRow = await _dao.Delete(category);
+                    baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                }
+                else
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
             }
-            response.Result = await _dao.Delete(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
-            return response;
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            return baseResponseDto;
         }
     }
 }

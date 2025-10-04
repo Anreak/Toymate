@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Shared.Dtos;
+using Shared.Dtos.UserDtos;
 
 namespace Services.Interfaces
 {
-    internal interface IUserService
+    public interface IUserService
     {
+        public List<UserAddressOutDto> GetUserAddress(Guid userId);
+        public Task<BaseResponseDto> AddUserAddress(UserAddressDto userAddressInDto);
+        public Task<BaseResponseDto> UpdateUserAddress(UserAddressUpdateDto userAddressInDto);
+        public Task<BaseResponseDto> DeleteUserAddress(uint userAddressId);
     }
 }

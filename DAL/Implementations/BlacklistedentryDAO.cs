@@ -1,7 +1,5 @@
 using DAL.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace DAL.Implementations
 {
@@ -12,7 +10,7 @@ namespace DAL.Implementations
             return dbContext.Blacklistedentries;
         }
 
-        public async Task<Blacklistedentry?> GetById(int id)
+        public async Task<Blacklistedentry?> GetById(uint id)
         {
             return await dbContext.Blacklistedentries.FirstOrDefaultAsync(e => e.Id == id);
         }

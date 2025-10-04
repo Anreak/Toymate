@@ -12,7 +12,7 @@ namespace DAL.Implementations
             return dbContext.Payouts;
         }
 
-        public async Task<Payout?> GetById(int id)
+        public async Task<Payout?> GetById(uint id)
         {
             return await dbContext.Payouts.FirstOrDefaultAsync(e => e.Id == id);
         }

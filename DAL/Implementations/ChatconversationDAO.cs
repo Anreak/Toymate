@@ -12,7 +12,7 @@ namespace DAL.Implementations
             return dbContext.Chatconversations;
         }
 
-        public async Task<Chatconversation?> GetById(int id)
+        public async Task<Chatconversation?> GetById(uint id)
         {
             return await dbContext.Chatconversations.FirstOrDefaultAsync(e => e.Id == id);
         }

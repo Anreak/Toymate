@@ -1,0 +1,37 @@
+﻿using DAL.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace DAL.Implementations
+{
+    public class SellerorderDAO(MarketplaceDbContext dbContext)
+    {
+        public IQueryable<Sellerorder> GetAll()
+        {
+            return dbContext.Sellerorders;
+        }
+
+        public async Task<Sellerorder?> GetById(uint id)
+        {
+            return await dbContext.Sellerorders.FirstOrDefaultAsync(e => e.Id == id);
+        }
+
+        public async Task<int> Update(Sellerorder entity)
+        {
+            dbContext.Attach(entity);
+            dbContext.Entry(entity).State = EntityState.Modified;
+            return await dbContext.SaveChangesAsync();
+        }
+
+        public async Task<int> Insert(Sellerorder entity)
+        {
+            dbContext.Add(entity);
+            return await dbContext.SaveChangesAsync();
+        }
+
+        public async Task<int> Delete(Sellerorder entity)
+        {
+            dbContext.Remove(entity);
+            return await dbContext.SaveChangesAsync();
+        }
+    }
+}

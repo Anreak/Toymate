@@ -15,7 +15,7 @@ namespace DAL.Implementations
             return await dbContext.Productimages.FirstOrDefaultAsync(i => i.Id == id);
         }
 
-        public IQueryable<Productimage> GetImagesByProductId(int productId)
+        public IQueryable<Productimage> GetImagesByProductId(uint productId)
         {
             return dbContext.Productimages.Where(i => i.ProductId == productId);
         }

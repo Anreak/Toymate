@@ -5,7 +5,7 @@ namespace DAL.Models;
 
 public partial class Discount
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
     public string Code { get; set; } = null!;
 
@@ -21,9 +21,9 @@ public partial class Discount
 
     public decimal? MinimumOrderAmount { get; set; }
 
-    public int? MaximumUses { get; set; }
+    public uint? MaximumUses { get; set; }
 
-    public int CurrentUses { get; set; }
+    public uint CurrentUses { get; set; }
 
     public bool? IsActive { get; set; }
 }

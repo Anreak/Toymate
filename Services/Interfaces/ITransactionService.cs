@@ -8,9 +8,9 @@ namespace Services.Interfaces
     public interface ITransactionService
     {
         IQueryable<Transaction> GetAll();
-        Task<BaseResponseDto> GetById(int id);
+        Task<BaseResponseDto> GetById(uint id);
         Task<BaseResponseDto> Insert(TransactionInsertDto entity);
         Task<BaseResponseDto> Update(TransactionUpdateDto entity);
-        Task<BaseResponseDto> Delete(int id);
+        Task<BaseResponseDto> Delete(uint id);
     }
 }

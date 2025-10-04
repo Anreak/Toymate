@@ -5,9 +5,9 @@ namespace DAL.Models;
 
 public partial class Review
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
-    public int ProductId { get; set; }
+    public uint ProductId { get; set; }
 
     public Guid UserId { get; set; }
 

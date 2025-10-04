@@ -15,7 +15,7 @@ namespace DAL.Implementations
             return dbContext.Products.Include("Category").Include("Collections");
         }
 
-        public async Task<Product?> GetProductById(int productId)
+        public async Task<Product?> GetProductById(uint productId)
         {
             return await dbContext.Products.FirstOrDefaultAsync(product => product.Id == productId);
         }

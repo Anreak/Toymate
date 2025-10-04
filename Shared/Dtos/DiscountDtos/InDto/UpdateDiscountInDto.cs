@@ -5,7 +5,7 @@ namespace Shared.Dtos.DiscountDtos.InDto
     public class UpdateDiscountInDto
     {
         [Required]
-        public int Id { get; set; }
+        public uint Id { get; set; }
 
         [Required]
         public string Code { get; set; } = null!;

@@ -5,7 +5,7 @@ namespace Shared.Dtos.TransactionDtos
     public class TransactionUpdateDto
     {
         [Required]
-        public int Id { get; set; }
+        public uint Id { get; set; }
         [Required]
         public int OrderId { get; set; }
         [Required]

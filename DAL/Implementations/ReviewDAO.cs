@@ -10,12 +10,12 @@ namespace DAL.Implementations
             return dbContext.Reviews;
         }
 
-        public async Task<Review?> GetReviewById(int id)
+        public async Task<Review?> GetReviewById(uint id)
         {
             return await dbContext.Reviews.FirstOrDefaultAsync(r => r.Id == id);
         }
 
-        public IQueryable<Review> GetReviewsByProductId(int productId)
+        public IQueryable<Review> GetReviewsByProductId(uint productId)
         {
             return dbContext.Reviews.Where(r => r.ProductId == productId);
         }

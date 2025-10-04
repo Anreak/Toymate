@@ -60,6 +60,8 @@ public partial class MarketplaceDbContext : DbContext
 
     public virtual DbSet<Sellerfinancial> Sellerfinancials { get; set; }
 
+    public virtual DbSet<Sellerorder> Sellerorders { get; set; }
+
     public virtual DbSet<Sellertaxstatus> Sellertaxstatuses { get; set; }
 
     public virtual DbSet<Shipment> Shipments { get; set; }
@@ -111,22 +113,22 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("cartitems");
 
-            entity.HasIndex(e => e.CartId, "CartId");
+            entity.HasIndex(e => e.CartId, "IX_CartItems_CartId");
 
-            entity.HasIndex(e => e.ProductId, "ProductId");
+            entity.HasIndex(e => e.ProductId, "IX_CartItems_ProductId");
 
             entity.Property(e => e.AddedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("datetime");
-            entity.Property(e => e.PriceAtTime).HasPrecision(10, 2);
+            entity.Property(e => e.PriceAtTime).HasPrecision(12, 2);
 
             entity.HasOne(d => d.Cart).WithMany(p => p.Cartitems)
                 .HasForeignKey(d => d.CartId)
-                .HasConstraintName("cartitems_ibfk_1");
+                .HasConstraintName("FK_CartItems_Carts");
 
             entity.HasOne(d => d.Product).WithMany(p => p.Cartitems)
                 .HasForeignKey(d => d.ProductId)
-                .HasConstraintName("cartitems_ibfk_2");
+                .HasConstraintName("FK_CartItems_Products");
         });
 
         modelBuilder.Entity<Category>(entity =>
@@ -147,9 +149,9 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("chatconversations");
 
-            entity.HasIndex(e => e.User1Id, "User1Id");
+            entity.HasIndex(e => e.User1Id, "IX_ChatConversations_User1Id");
 
-            entity.HasIndex(e => e.User2Id, "User2Id");
+            entity.HasIndex(e => e.User2Id, "IX_ChatConversations_User2Id");
 
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
@@ -161,11 +163,11 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasOne(d => d.User1).WithMany(p => p.ChatconversationUser1s)
                 .HasForeignKey(d => d.User1Id)
-                .HasConstraintName("chatconversations_ibfk_1");
+                .HasConstraintName("FK_ChatConversations_User1");
 
             entity.HasOne(d => d.User2).WithMany(p => p.ChatconversationUser2s)
                 .HasForeignKey(d => d.User2Id)
-                .HasConstraintName("chatconversations_ibfk_2");
+                .HasConstraintName("FK_ChatConversations_User2");
         });
 
         modelBuilder.Entity<Chatmessage>(entity =>
@@ -174,9 +176,9 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("chatmessages");
 
-            entity.HasIndex(e => e.ConversationId, "ConversationId");
+            entity.HasIndex(e => e.ConversationId, "IX_ChatMessages_ConversationId");
 
-            entity.HasIndex(e => e.SenderId, "SenderId");
+            entity.HasIndex(e => e.SenderId, "IX_ChatMessages_SenderId");
 
             entity.Property(e => e.Message).HasColumnType("text");
             entity.Property(e => e.SentAt)
@@ -185,11 +187,11 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasOne(d => d.Conversation).WithMany(p => p.Chatmessages)
                 .HasForeignKey(d => d.ConversationId)
-                .HasConstraintName("chatmessages_ibfk_1");
+                .HasConstraintName("FK_ChatMessages_Conversations");
 
             entity.HasOne(d => d.Sender).WithMany(p => p.Chatmessages)
                 .HasForeignKey(d => d.SenderId)
-                .HasConstraintName("chatmessages_ibfk_2");
+                .HasConstraintName("FK_ChatMessages_Sender");
         });
 
         modelBuilder.Entity<Customerpayment>(entity =>
@@ -198,9 +200,9 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("customerpayments");
 
-            entity.HasIndex(e => e.OrderId, "OrderId");
+            entity.HasIndex(e => e.OrderId, "IX_CustomerPayments_OrderId");
 
-            entity.HasIndex(e => e.UserId, "UserId");
+            entity.HasIndex(e => e.UserId, "IX_CustomerPayments_UserId");
 
             entity.Property(e => e.Amount).HasPrecision(15, 2);
             entity.Property(e => e.CreatedAt)
@@ -216,12 +218,12 @@ public partial class MarketplaceDbContext : DbContext
             entity.HasOne(d => d.Order).WithMany(p => p.Customerpayments)
                 .HasForeignKey(d => d.OrderId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("customerpayments_ibfk_2");
+                .HasConstraintName("FK_CustomerPayments_Orders");
 
             entity.HasOne(d => d.User).WithMany(p => p.Customerpayments)
                 .HasForeignKey(d => d.UserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("customerpayments_ibfk_1");
+                .HasConstraintName("FK_CustomerPayments_Users");
         });
 
         modelBuilder.Entity<Discount>(entity =>
@@ -239,9 +241,9 @@ public partial class MarketplaceDbContext : DbContext
             entity.Property(e => e.IsActive)
                 .IsRequired()
                 .HasDefaultValueSql("'1'");
-            entity.Property(e => e.MinimumOrderAmount).HasPrecision(10, 2);
+            entity.Property(e => e.MinimumOrderAmount).HasPrecision(12, 2);
             entity.Property(e => e.StartDate).HasColumnType("datetime");
-            entity.Property(e => e.Value).HasPrecision(10, 2);
+            entity.Property(e => e.Value).HasPrecision(12, 2);
         });
 
         modelBuilder.Entity<District>(entity =>
@@ -250,14 +252,14 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("districts");
 
-            entity.HasIndex(e => e.ProvinceId, "ProvinceId");
+            entity.HasIndex(e => e.ProvinceId, "IX_Districts_ProvinceId");
 
             entity.Property(e => e.Name).HasMaxLength(255);
 
             entity.HasOne(d => d.Province).WithMany(p => p.Districts)
                 .HasForeignKey(d => d.ProvinceId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("districts_ibfk_1");
+                .HasConstraintName("FK_Districts_Provinces");
         });
 
         modelBuilder.Entity<Internalbankdeposit>(entity =>
@@ -266,7 +268,7 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("internalbankdeposits");
 
-            entity.HasIndex(e => e.DepositedById, "DepositedById");
+            entity.HasIndex(e => e.DepositedById, "IX_InternalBankDeposits_UserId");
 
             entity.Property(e => e.Amount).HasPrecision(15, 2);
             entity.Property(e => e.BankReference).HasMaxLength(255);
@@ -280,7 +282,7 @@ public partial class MarketplaceDbContext : DbContext
             entity.HasOne(d => d.DepositedBy).WithMany(p => p.Internalbankdeposits)
                 .HasForeignKey(d => d.DepositedById)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("internalbankdeposits_ibfk_1");
+                .HasConstraintName("FK_InternalBankDeposits_Users");
         });
 
         modelBuilder.Entity<Order>(entity =>
@@ -289,32 +291,32 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("orders");
 
-            entity.HasIndex(e => e.ShippingAddressId, "ShippingAddressId");
+            entity.HasIndex(e => e.ShippingAddressId, "IX_Orders_ShippingAddressId");
 
-            entity.HasIndex(e => e.UserId, "UserId");
+            entity.HasIndex(e => e.UserId, "IX_Orders_UserId");
 
-            entity.Property(e => e.DiscountAmountApplied).HasPrecision(10, 2);
+            entity.Property(e => e.DiscountAmountApplied).HasPrecision(12, 2);
             entity.Property(e => e.DiscountCodeApplied).HasMaxLength(50);
-            entity.Property(e => e.FinalAmount).HasPrecision(10, 2);
+            entity.Property(e => e.FinalAmount).HasPrecision(12, 2);
             entity.Property(e => e.OrderDate)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("datetime");
-            entity.Property(e => e.PlatformFee).HasPrecision(10, 2);
+            entity.Property(e => e.PlatformFee).HasPrecision(12, 2);
             entity.Property(e => e.ReasonForCancelation).HasMaxLength(255);
             entity.Property(e => e.Status)
                 .HasMaxLength(50)
                 .HasDefaultValueSql("'Pending'");
-            entity.Property(e => e.SubtotalAmount).HasPrecision(10, 2);
-            entity.Property(e => e.TaxAmount).HasPrecision(10, 2);
+            entity.Property(e => e.SubtotalAmount).HasPrecision(12, 2);
+            entity.Property(e => e.TotalShippingFee).HasPrecision(12, 2);
 
             entity.HasOne(d => d.ShippingAddress).WithMany(p => p.Orders)
                 .HasForeignKey(d => d.ShippingAddressId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("orders_ibfk_2");
+                .HasConstraintName("FK_Orders_UserAddresses");
 
             entity.HasOne(d => d.User).WithMany(p => p.Orders)
                 .HasForeignKey(d => d.UserId)
-                .HasConstraintName("orders_ibfk_1");
+                .HasConstraintName("FK_Orders_Users");
         });
 
         modelBuilder.Entity<Orderitem>(entity =>
@@ -323,19 +325,27 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("orderitems");
 
-            entity.HasIndex(e => e.OrderId, "OrderId");
+            entity.HasIndex(e => e.SellerOrderId, "IX_OrderItems_OrderId");
 
-            entity.HasIndex(e => e.ProductId, "ProductId");
+            entity.HasIndex(e => e.ProductId, "IX_OrderItems_ProductId");
 
-            entity.Property(e => e.PriceAtTime).HasPrecision(10, 2);
+            entity.HasIndex(e => e.SellerId, "IX_OrderItems_SellerId");
 
-            entity.HasOne(d => d.Order).WithMany(p => p.Orderitems)
-                .HasForeignKey(d => d.OrderId)
-                .HasConstraintName("orderitems_ibfk_1");
+            entity.Property(e => e.PriceAtTime).HasPrecision(12, 2);
 
             entity.HasOne(d => d.Product).WithMany(p => p.Orderitems)
                 .HasForeignKey(d => d.ProductId)
-                .HasConstraintName("orderitems_ibfk_2");
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_OrderItems_Products");
+
+            entity.HasOne(d => d.Seller).WithMany(p => p.Orderitems)
+                .HasForeignKey(d => d.SellerId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_OrderItems_Sellers");
+
+            entity.HasOne(d => d.SellerOrder).WithMany(p => p.Orderitems)
+                .HasForeignKey(d => d.SellerOrderId)
+                .HasConstraintName("FK_OrderItems_Orders");
         });
 
         modelBuilder.Entity<Payout>(entity =>
@@ -344,7 +354,7 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("payouts");
 
-            entity.HasIndex(e => e.SellerId, "SellerId");
+            entity.HasIndex(e => e.SellerId, "IX_Payouts_SellerId");
 
             entity.Property(e => e.Amount).HasPrecision(15, 2);
             entity.Property(e => e.CompletionDate).HasColumnType("datetime");
@@ -358,7 +368,7 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasOne(d => d.Seller).WithMany(p => p.Payouts)
                 .HasForeignKey(d => d.SellerId)
-                .HasConstraintName("payouts_ibfk_1");
+                .HasConstraintName("FK_Payouts_Sellers");
         });
 
         modelBuilder.Entity<Product>(entity =>
@@ -367,9 +377,9 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("products");
 
-            entity.HasIndex(e => e.CategoryId, "CategoryId");
+            entity.HasIndex(e => e.CategoryId, "IX_Products_CategoryId");
 
-            entity.HasIndex(e => e.SellerId, "SellerId");
+            entity.HasIndex(e => e.SellerId, "IX_Products_SellerId");
 
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
@@ -379,16 +389,17 @@ public partial class MarketplaceDbContext : DbContext
                 .IsRequired()
                 .HasDefaultValueSql("'1'");
             entity.Property(e => e.Name).HasMaxLength(255);
-            entity.Property(e => e.Price).HasPrecision(10, 2);
+            entity.Property(e => e.Price).HasPrecision(12, 2);
+            entity.Property(e => e.Weight).HasPrecision(12, 2);
 
             entity.HasOne(d => d.Category).WithMany(p => p.Products)
                 .HasForeignKey(d => d.CategoryId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("products_ibfk_2");
+                .HasConstraintName("FK_Products_Categories");
 
             entity.HasOne(d => d.Seller).WithMany(p => p.Products)
                 .HasForeignKey(d => d.SellerId)
-                .HasConstraintName("products_ibfk_1");
+                .HasConstraintName("FK_Products_Sellers");
         });
 
         modelBuilder.Entity<Productcollection>(entity =>
@@ -397,7 +408,7 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("productcollections");
 
-            entity.HasIndex(e => e.SellerId, "SellerId");
+            entity.HasIndex(e => e.SellerId, "IX_ProductCollections_SellerId");
 
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
@@ -407,24 +418,24 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasOne(d => d.Seller).WithMany(p => p.Productcollections)
                 .HasForeignKey(d => d.SellerId)
-                .HasConstraintName("productcollections_ibfk_1");
+                .HasConstraintName("FK_ProductCollections_Sellers");
 
             entity.HasMany(d => d.Products).WithMany(p => p.Collections)
                 .UsingEntity<Dictionary<string, object>>(
                     "Productcollectionitem",
                     r => r.HasOne<Product>().WithMany()
                         .HasForeignKey("ProductId")
-                        .HasConstraintName("productcollectionitems_ibfk_2"),
+                        .HasConstraintName("FK_ProductCollectionItems_Products"),
                     l => l.HasOne<Productcollection>().WithMany()
                         .HasForeignKey("CollectionId")
-                        .HasConstraintName("productcollectionitems_ibfk_1"),
+                        .HasConstraintName("FK_ProductCollectionItems_Collections"),
                     j =>
                     {
                         j.HasKey("CollectionId", "ProductId")
                             .HasName("PRIMARY")
                             .HasAnnotation("MySql:IndexPrefixLength", new[] { 0, 0 });
                         j.ToTable("productcollectionitems");
-                        j.HasIndex(new[] { "ProductId" }, "ProductId");
+                        j.HasIndex(new[] { "ProductId" }, "IX_ProductCollectionItems_ProductId");
                     });
         });
 
@@ -434,13 +445,13 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("productimages");
 
-            entity.HasIndex(e => e.ProductId, "ProductId");
+            entity.HasIndex(e => e.ProductId, "IX_ProductImages_ProductId");
 
             entity.Property(e => e.ImageUrl).HasMaxLength(255);
 
             entity.HasOne(d => d.Product).WithMany(p => p.Productimages)
                 .HasForeignKey(d => d.ProductId)
-                .HasConstraintName("productimages_ibfk_1");
+                .HasConstraintName("FK_ProductImages_Products");
         });
 
         modelBuilder.Entity<Province>(entity =>
@@ -458,9 +469,9 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("refunds");
 
-            entity.HasIndex(e => e.OrderId, "OrderId");
+            entity.HasIndex(e => e.OrderId, "IX_Refunds_OrderId");
 
-            entity.HasIndex(e => e.UserId, "UserId");
+            entity.HasIndex(e => e.UserId, "IX_Refunds_UserId");
 
             entity.Property(e => e.Amount).HasPrecision(15, 2);
             entity.Property(e => e.CompletionDate).HasColumnType("datetime");
@@ -476,12 +487,12 @@ public partial class MarketplaceDbContext : DbContext
             entity.HasOne(d => d.Order).WithMany(p => p.Refunds)
                 .HasForeignKey(d => d.OrderId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("refunds_ibfk_1");
+                .HasConstraintName("FK_Refunds_Orders");
 
             entity.HasOne(d => d.User).WithMany(p => p.Refunds)
                 .HasForeignKey(d => d.UserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("refunds_ibfk_2");
+                .HasConstraintName("FK_Refunds_Users");
         });
 
         modelBuilder.Entity<Review>(entity =>
@@ -490,9 +501,9 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("reviews");
 
-            entity.HasIndex(e => new { e.ProductId, e.UserId }, "ProductId").IsUnique();
+            entity.HasIndex(e => e.UserId, "IX_Reviews_UserId");
 
-            entity.HasIndex(e => e.UserId, "UserId");
+            entity.HasIndex(e => new { e.ProductId, e.UserId }, "UK_Reviews_Product_User").IsUnique();
 
             entity.Property(e => e.Comment).HasColumnType("text");
             entity.Property(e => e.CreatedAt)
@@ -501,11 +512,11 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasOne(d => d.Product).WithMany(p => p.Reviews)
                 .HasForeignKey(d => d.ProductId)
-                .HasConstraintName("reviews_ibfk_1");
+                .HasConstraintName("FK_Reviews_Products");
 
             entity.HasOne(d => d.User).WithMany(p => p.Reviews)
                 .HasForeignKey(d => d.UserId)
-                .HasConstraintName("reviews_ibfk_2");
+                .HasConstraintName("FK_Reviews_Users");
         });
 
         modelBuilder.Entity<Role>(entity =>
@@ -525,9 +536,9 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("sellers");
 
-            entity.HasIndex(e => e.ShopName, "ShopName").IsUnique();
+            entity.HasIndex(e => e.UserId, "IX_Sellers_UserId").IsUnique();
 
-            entity.HasIndex(e => e.UserId, "UserId").IsUnique();
+            entity.HasIndex(e => e.ShopName, "ShopName").IsUnique();
 
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
@@ -540,7 +551,7 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasOne(d => d.User).WithOne(p => p.Seller)
                 .HasForeignKey<Seller>(d => d.UserId)
-                .HasConstraintName("sellers_ibfk_1");
+                .HasConstraintName("FK_Sellers_Users");
         });
 
         modelBuilder.Entity<Sellerdetail>(entity =>
@@ -569,11 +580,11 @@ public partial class MarketplaceDbContext : DbContext
             entity.HasOne(d => d.BusinessAddress).WithOne(p => p.Sellerdetail)
                 .HasForeignKey<Sellerdetail>(d => d.BusinessAddressId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("sellerdetails_ibfk_2");
+                .HasConstraintName("FK_SellerDetails_UserAddresses");
 
             entity.HasOne(d => d.Seller).WithOne(p => p.Sellerdetail)
                 .HasForeignKey<Sellerdetail>(d => d.SellerId)
-                .HasConstraintName("sellerdetails_ibfk_1");
+                .HasConstraintName("FK_SellerDetails_Sellers");
         });
 
         modelBuilder.Entity<Sellerfinancial>(entity =>
@@ -595,7 +606,39 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasOne(d => d.Seller).WithOne(p => p.Sellerfinancial)
                 .HasForeignKey<Sellerfinancial>(d => d.SellerId)
-                .HasConstraintName("sellerfinancials_ibfk_1");
+                .HasConstraintName("FK_SellerFinancials_Sellers");
+        });
+
+        modelBuilder.Entity<Sellerorder>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("sellerorders");
+
+            entity.HasIndex(e => e.ParentOrderId, "ParentOrderId");
+
+            entity.HasIndex(e => e.SellerId, "SellerId");
+
+            entity.Property(e => e.ConfirmedAt).HasColumnType("datetime");
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                .HasColumnType("datetime");
+            entity.Property(e => e.NetPayoutAmount).HasPrecision(10, 2);
+            entity.Property(e => e.SellerOrderStatus)
+                .HasMaxLength(50)
+                .HasDefaultValueSql("'PendingConfirmation'");
+            entity.Property(e => e.ShippingFee).HasPrecision(10, 2);
+            entity.Property(e => e.TaxAmount).HasPrecision(12, 2);
+            entity.Property(e => e.TotalSellerAmount).HasPrecision(10, 2);
+
+            entity.HasOne(d => d.ParentOrder).WithMany(p => p.Sellerorders)
+                .HasForeignKey(d => d.ParentOrderId)
+                .HasConstraintName("sellerorders_ibfk_1");
+
+            entity.HasOne(d => d.Seller).WithMany(p => p.Sellerorders)
+                .HasForeignKey(d => d.SellerId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("sellerorders_ibfk_2");
         });
 
         modelBuilder.Entity<Sellertaxstatus>(entity =>
@@ -618,7 +661,7 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasOne(d => d.Seller).WithOne(p => p.Sellertaxstatus)
                 .HasForeignKey<Sellertaxstatus>(d => d.SellerId)
-                .HasConstraintName("sellertaxstatus_ibfk_1");
+                .HasConstraintName("FK_SellerTaxStatus_Sellers");
         });
 
         modelBuilder.Entity<Shipment>(entity =>
@@ -627,7 +670,7 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("shipments");
 
-            entity.HasIndex(e => e.OrderId, "OrderId").IsUnique();
+            entity.HasIndex(e => e.SellerOrderId, "IX_Shipments_OrderId").IsUnique();
 
             entity.HasIndex(e => e.TrackingCode, "TrackingCode").IsUnique();
 
@@ -641,8 +684,8 @@ public partial class MarketplaceDbContext : DbContext
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("datetime");
 
-            entity.HasOne(d => d.Order).WithOne(p => p.Shipment)
-                .HasForeignKey<Shipment>(d => d.OrderId)
+            entity.HasOne(d => d.SellerOrder).WithOne(p => p.Shipment)
+                .HasForeignKey<Shipment>(d => d.SellerOrderId)
                 .HasConstraintName("shipments_ibfk_1");
         });
 
@@ -652,7 +695,7 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("shoppingcarts");
 
-            entity.HasIndex(e => e.UserId, "UserId").IsUnique();
+            entity.HasIndex(e => e.UserId, "IX_ShoppingCarts_UserId").IsUnique();
 
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
@@ -664,7 +707,7 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasOne(d => d.User).WithOne(p => p.Shoppingcart)
                 .HasForeignKey<Shoppingcart>(d => d.UserId)
-                .HasConstraintName("shoppingcarts_ibfk_1");
+                .HasConstraintName("FK_ShoppingCarts_Users");
         });
 
         modelBuilder.Entity<Supportticket>(entity =>
@@ -673,7 +716,7 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("supporttickets");
 
-            entity.HasIndex(e => e.UserId, "UserId");
+            entity.HasIndex(e => e.UserId, "IX_SupportTickets_UserId");
 
             entity.Property(e => e.ClosedAt).HasColumnType("datetime");
             entity.Property(e => e.CreatedAt)
@@ -687,7 +730,7 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasOne(d => d.User).WithMany(p => p.Supporttickets)
                 .HasForeignKey(d => d.UserId)
-                .HasConstraintName("supporttickets_ibfk_1");
+                .HasConstraintName("FK_SupportTickets_Users");
         });
 
         modelBuilder.Entity<Taxreport>(entity =>
@@ -696,7 +739,7 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("taxreports");
 
-            entity.HasIndex(e => e.SellerId, "SellerId");
+            entity.HasIndex(e => e.SellerId, "IX_TaxReports_SellerId");
 
             entity.Property(e => e.GrossRevenue).HasPrecision(15, 2);
             entity.Property(e => e.ReportDate)
@@ -708,7 +751,7 @@ public partial class MarketplaceDbContext : DbContext
             entity.HasOne(d => d.Seller).WithMany(p => p.Taxreports)
                 .HasForeignKey(d => d.SellerId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("taxreports_ibfk_1");
+                .HasConstraintName("FK_TaxReports_Sellers");
         });
 
         modelBuilder.Entity<Transaction>(entity =>
@@ -717,9 +760,9 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("transactions");
 
-            entity.HasIndex(e => e.OrderId, "OrderId");
+            entity.HasIndex(e => e.OrderId, "IX_Transactions_OrderId");
 
-            entity.HasIndex(e => e.SellerId, "SellerId");
+            entity.HasIndex(e => e.SellerId, "IX_Transactions_SellerId");
 
             entity.Property(e => e.Amount).HasPrecision(15, 2);
             entity.Property(e => e.CreatedAt)
@@ -733,12 +776,12 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasOne(d => d.Order).WithMany(p => p.Transactions)
                 .HasForeignKey(d => d.OrderId)
-                .HasConstraintName("transactions_ibfk_1");
+                .HasConstraintName("FK_Transactions_Orders");
 
             entity.HasOne(d => d.Seller).WithMany(p => p.Transactions)
                 .HasForeignKey(d => d.SellerId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("transactions_ibfk_2");
+                .HasConstraintName("FK_Transactions_Sellers");
         });
 
         modelBuilder.Entity<User>(entity =>
@@ -766,17 +809,17 @@ public partial class MarketplaceDbContext : DbContext
                     "Userrole",
                     r => r.HasOne<Role>().WithMany()
                         .HasForeignKey("RoleId")
-                        .HasConstraintName("userroles_ibfk_2"),
+                        .HasConstraintName("FK_UserRoles_Roles"),
                     l => l.HasOne<User>().WithMany()
                         .HasForeignKey("UserId")
-                        .HasConstraintName("userroles_ibfk_1"),
+                        .HasConstraintName("FK_UserRoles_Users"),
                     j =>
                     {
                         j.HasKey("UserId", "RoleId")
                             .HasName("PRIMARY")
                             .HasAnnotation("MySql:IndexPrefixLength", new[] { 0, 0 });
                         j.ToTable("userroles");
-                        j.HasIndex(new[] { "RoleId" }, "RoleId");
+                        j.HasIndex(new[] { "RoleId" }, "IX_UserRoles_RoleId");
                     });
         });
 
@@ -786,13 +829,13 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("useraddresses");
 
-            entity.HasIndex(e => e.DistrictId, "DistrictId");
+            entity.HasIndex(e => e.DistrictId, "FK_UserAddresses_Districts");
 
-            entity.HasIndex(e => e.ProvinceId, "ProvinceId");
+            entity.HasIndex(e => e.WardId, "FK_UserAddresses_Wards");
 
-            entity.HasIndex(e => e.UserId, "UserId");
+            entity.HasIndex(e => new { e.ProvinceId, e.DistrictId, e.WardId }, "IX_UserAddresses_Region");
 
-            entity.HasIndex(e => e.WardId, "WardId");
+            entity.HasIndex(e => e.UserId, "IX_UserAddresses_UserId");
 
             entity.Property(e => e.AddressLine).HasMaxLength(255);
             entity.Property(e => e.AddressType)
@@ -804,21 +847,21 @@ public partial class MarketplaceDbContext : DbContext
             entity.HasOne(d => d.District).WithMany(p => p.Useraddresses)
                 .HasForeignKey(d => d.DistrictId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("useraddresses_ibfk_3");
+                .HasConstraintName("FK_UserAddresses_Districts");
 
             entity.HasOne(d => d.Province).WithMany(p => p.Useraddresses)
                 .HasForeignKey(d => d.ProvinceId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("useraddresses_ibfk_2");
+                .HasConstraintName("FK_UserAddresses_Provinces");
 
             entity.HasOne(d => d.User).WithMany(p => p.Useraddresses)
                 .HasForeignKey(d => d.UserId)
-                .HasConstraintName("useraddresses_ibfk_1");
+                .HasConstraintName("FK_UserAddresses_Users");
 
             entity.HasOne(d => d.Ward).WithMany(p => p.Useraddresses)
                 .HasForeignKey(d => d.WardId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("useraddresses_ibfk_4");
+                .HasConstraintName("FK_UserAddresses_Wards");
         });
 
         modelBuilder.Entity<Verificationtoken>(entity =>
@@ -827,9 +870,9 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("verificationtokens");
 
-            entity.HasIndex(e => e.Token, "Token").IsUnique();
+            entity.HasIndex(e => e.UserId, "IX_VerificationTokens_UserId");
 
-            entity.HasIndex(e => e.UserId, "UserId");
+            entity.HasIndex(e => e.Token, "UK_VerificationTokens_Token").IsUnique();
 
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
@@ -839,7 +882,7 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasOne(d => d.User).WithMany(p => p.Verificationtokens)
                 .HasForeignKey(d => d.UserId)
-                .HasConstraintName("verificationtokens_ibfk_1");
+                .HasConstraintName("FK_VerificationTokens_Users");
         });
 
         modelBuilder.Entity<Ward>(entity =>
@@ -848,14 +891,14 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("wards");
 
-            entity.HasIndex(e => e.DistrictId, "DistrictId");
+            entity.HasIndex(e => e.DistrictId, "IX_Wards_DistrictId");
 
             entity.Property(e => e.Name).HasMaxLength(255);
 
             entity.HasOne(d => d.District).WithMany(p => p.Wards)
                 .HasForeignKey(d => d.DistrictId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("wards_ibfk_1");
+                .HasConstraintName("FK_Wards_Districts");
         });
 
         OnModelCreatingPartial(modelBuilder);

@@ -25,7 +25,7 @@ namespace Services.Implementations
             return _dao.GetAll();
         }
 
-        public async Task<BaseResponseDto> GetById(int id)
+        public async Task<BaseResponseDto> GetById(uint id)
         {
             var response = new BaseResponseDto();
             response.Data = await _dao.GetById(id);
@@ -74,17 +74,17 @@ namespace Services.Implementations
         {
 
             BaseResponseDto baseResponseDto = new BaseResponseDto();
-            var product = AutoMapperConfig.Mapper.Map<Shoppingcart>(entity);
             try
             {
-                var existing = await _dao.GetById(product.Id);
+                var existing = await _dao.GetById(entity.Id);
                 if (existing == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                     return baseResponseDto;
                 }
-                int affectedRow = await _dao.Update(product);
+                AutoMapperConfig.Mapper.Map(entity,existing);
+                int affectedRow = await _dao.Update(existing);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (DbUpdateException ex)
@@ -100,7 +100,7 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
-        public async Task<BaseResponseDto> Delete(int id)
+        public async Task<BaseResponseDto> Delete(uint id)
         {
             var response = new BaseResponseDto();
             var entity = await _dao.GetById(id);

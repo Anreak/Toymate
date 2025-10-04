@@ -5,9 +5,9 @@ namespace DAL.Models;
 
 public partial class Sellerfinancial
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
-    public int SellerId { get; set; }
+    public uint SellerId { get; set; }
 
     public decimal CurrentBalance { get; set; }
 

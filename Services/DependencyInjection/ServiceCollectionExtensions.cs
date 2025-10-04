@@ -43,9 +43,13 @@ namespace Services.DependencyInjection
             services.AddScoped<SupportticketDAO>();
             services.AddScoped<TaxreportDAO>();
             services.AddScoped<TransactionDAO>();
+            services.AddScoped<SellerorderDAO>();
+            services.AddScoped<UseraddressDAO>();
 
             // Register services
             services.AddScoped<IProductService, ProductService>();
+            services.AddScoped<IAddressService, AddressService>();
+            services.AddScoped<IUserService, UserService>();
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<IDiscountService, DiscountService>();
             services.AddScoped<IProductCollectionService, ProductCollectionService>();

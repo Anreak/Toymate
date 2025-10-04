@@ -7,9 +7,9 @@ namespace Services.Interfaces
     public interface IRefundService
     {
         IQueryable<Refund> GetAll();
-        Task<BaseResponseDto> GetById(int id);
+        Task<BaseResponseDto> GetById(uint id);
         Task<BaseResponseDto> Insert(RefundInsertDto entity);
         Task<BaseResponseDto> Update(RefundUpdateDto entity);
-        Task<BaseResponseDto> Delete(int id);
+        Task<BaseResponseDto> Delete(uint id);
     }
 }

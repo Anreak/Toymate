@@ -23,7 +23,7 @@ namespace Services.Implementations
             return _discountDAO.GetAllDiscounts();
         }
 
-        public async Task<BaseResponseDto> GetDiscountById(int discountId)
+        public async Task<BaseResponseDto> GetDiscountById(uint discountId)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
@@ -99,7 +99,7 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
-        public async Task<BaseResponseDto> DeleteDiscount(int discountId)
+        public async Task<BaseResponseDto> DeleteDiscount(uint discountId)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try

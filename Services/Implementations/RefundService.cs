@@ -22,7 +22,7 @@ namespace Services.Implementations
             return _dao.GetAll();
         }
 
-        public async Task<BaseResponseDto> GetById(int id)
+        public async Task<BaseResponseDto> GetById(uint id)
         {
             var response = new BaseResponseDto();
             response.Data = await _dao.GetById(id);
@@ -48,7 +48,7 @@ namespace Services.Implementations
             return response;
         }
 
-        public async Task<BaseResponseDto> Delete(int id)
+        public async Task<BaseResponseDto> Delete(uint id)
         {
             var response = new BaseResponseDto();
             var entity = await _dao.GetById(id);

@@ -5,11 +5,11 @@ namespace DAL.Models;
 
 public partial class Customerpayment
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
     public Guid UserId { get; set; }
 
-    public int OrderId { get; set; }
+    public uint OrderId { get; set; }
 
     public string PaymentMethod { get; set; } = null!;
 

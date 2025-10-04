@@ -10,9 +10,9 @@ namespace DAL.Implementations
             return dbContext.Useraddresses;
         }
 
-        public async Task<Useraddress?> GetById(int id)
+        public async Task<Useraddress?> GetById(uint id)
         {
-            return await dbContext.Useraddresses.FirstOrDefaultAsync(a => a.Id == id);
+            return await dbContext.Useraddresses.Include("Province").Include("District").Include("Ward").FirstOrDefaultAsync(a => a.Id == id);
         }
 
         public IQueryable<Useraddress> GetByUserId(Guid userId)

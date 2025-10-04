@@ -5,9 +5,9 @@ namespace DAL.Models;
 
 public partial class Payout
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
-    public int SellerId { get; set; }
+    public uint SellerId { get; set; }
 
     public decimal Amount { get; set; }
 

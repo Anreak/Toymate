@@ -2,11 +2,11 @@
 {
     public class ProductViewOutDto
     {
-        public int Id { get; set; }
+        public uint Id { get; set; }
 
-        public int SellerId { get; set; }
+        public uint SellerId { get; set; }
         public string? SellerName { get; set; }
-        public int CategoryId { get; set; }
+        public uint CategoryId { get; set; }
         public string? CategoryName { get; set; }
 
         public string Name { get; set; } = null!;
@@ -17,6 +17,6 @@
 
         public int SoldItem { get; set; }
 
-        public int Quantity { get; set; }
+        public uint Quantity { get; set; }
     }
 }

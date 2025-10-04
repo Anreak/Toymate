@@ -11,16 +11,10 @@ namespace WebApi.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class AuthController : ControllerBase
+    public class AuthController(IAuthService authService, IAuthGoogleService authGoogleService) : ControllerBase
     {
-        private readonly IAuthService _authService;
-        private readonly IAuthGoogleService _authGoogleService;
-
-        public AuthController(IAuthService authService, IAuthGoogleService authGoogleService)
-        {
-            _authService = authService;
-            _authGoogleService = authGoogleService;
-        }
+        private readonly IAuthService _authService = authService;
+        private readonly IAuthGoogleService _authGoogleService = authGoogleService;
 
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterDto registerDto)

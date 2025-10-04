@@ -5,7 +5,7 @@ namespace DAL.Models;
 
 public partial class Seller
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
     public Guid UserId { get; set; }
 
@@ -34,6 +34,8 @@ public partial class Seller
     public virtual Sellerdetail? Sellerdetail { get; set; }
 
     public virtual Sellerfinancial? Sellerfinancial { get; set; }
+
+    public virtual ICollection<Sellerorder> Sellerorders { get; set; } = new List<Sellerorder>();
 
     public virtual Sellertaxstatus? Sellertaxstatus { get; set; }
 

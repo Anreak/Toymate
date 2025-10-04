@@ -5,7 +5,7 @@ namespace DAL.Models;
 
 public partial class Internalbankdeposit
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
     public Guid DepositedById { get; set; }
 

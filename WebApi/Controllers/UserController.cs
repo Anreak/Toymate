@@ -1,0 +1,45 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Services.Interfaces;
+using Shared.Dtos.UserDtos;
+using Shared.Constants;
+
+namespace WebApi.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class UserController(IUserService userService) : ControllerBase
+    {
+        private readonly IUserService _userService = userService;
+        [HttpGet("addresses/{userId}")]
+        public IActionResult GetUserAddresses(Guid userId)
+        {
+            var addresses = _userService.GetUserAddress(userId);
+            return Ok(addresses);
+        }
+        [HttpPost("addresses")]
+        public async Task<IActionResult> AddUserAddress([FromBody] UserAddressDto userAddressDto)
+        {
+            var result = await _userService.AddUserAddress(userAddressDto);
+            if (result.Result == ResultValue.Success) return Ok(result);
+            if (result.Result == ResultValue.NoColumnChanged) return NoContent();
+            return BadRequest(result);
+        }
+        [HttpPut("addresses")]
+        public async Task<IActionResult> UpdateUserAddress([FromBody] UserAddressUpdateDto userAddressDto)
+        {
+            var result = await _userService.UpdateUserAddress(userAddressDto);
+            if (result.Result == ResultValue.Success) return Ok(result);
+            if (result.Result == ResultValue.NoColumnChanged) return NoContent();
+            return BadRequest(result);
+        }
+        [HttpDelete("addresses/{addressId}")]
+        public async Task<IActionResult> DeleteUserAddress(uint addressId)
+        {
+            var result = await _userService.DeleteUserAddress(addressId);
+            if (result.Result == ResultValue.Success) return Ok(result);
+            if (result.Result == ResultValue.NoColumnChanged) return NoContent();
+            return BadRequest(result);
+        }
+    }
+}

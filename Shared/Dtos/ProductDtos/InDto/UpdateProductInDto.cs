@@ -5,7 +5,7 @@ namespace Shared.Dtos.ProductDtos.InDto
     public class UpdateProductInDto
     {
         [Required]
-        public int Id { get; set; }
+        public uint Id { get; set; }
         [Required]
         public int SellerId { get; set; }
 
@@ -20,6 +20,8 @@ namespace Shared.Dtos.ProductDtos.InDto
         [Required]
         public decimal Price { get; set; }
 
+        [Required]
+        public decimal Weight { get; set; }
         public bool? IsAvailable { get; set; }
     }
 }

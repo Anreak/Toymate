@@ -10,7 +10,7 @@ namespace Shared.Dtos.PayoutDtos
     public class PayoutUpdateDto
     {
         [Required]
-        public int Id { get; set; }
+        public uint Id { get; set; }
         [Required]
         public int SellerId { get; set; }
 

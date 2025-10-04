@@ -7,11 +7,11 @@ namespace Services.Interfaces
     public interface IProductCollectionService
     {
         IQueryable<Productcollection> GetAllCollections();
-        Task<BaseResponseDto> GetCollectionById(int id);
+        Task<BaseResponseDto> GetCollectionById(uint id);
         IQueryable<Productcollection> GetCollectionsBySellerId(int sellerId);
         Task<BaseResponseDto> InsertCollection(InsertProductCollectionInDto collection);
         Task<BaseResponseDto> UpdateCollection(UpdateProductCollectionInDto collection);
-        Task<BaseResponseDto> DeleteCollection(int id);
+        Task<BaseResponseDto> DeleteCollection(uint id);
     }
 }
 

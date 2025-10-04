@@ -5,7 +5,7 @@ namespace Shared.Dtos.ReviewDtos.InDto
     public class UpdateReviewInDto
     {
         [Required]
-        public int Id { get; set; }
+        public uint Id { get; set; }
 
         [Required]
         public int ProductId { get; set; }

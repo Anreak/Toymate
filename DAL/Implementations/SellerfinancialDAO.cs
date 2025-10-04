@@ -10,12 +10,12 @@ namespace DAL.Implementations
             return dbContext.Sellerfinancials;
         }
 
-        public async Task<Sellerfinancial?> GetById(int id)
+        public async Task<Sellerfinancial?> GetById(uint id)
         {
             return await dbContext.Sellerfinancials.FirstOrDefaultAsync(s => s.Id == id);
         }
 
-        public async Task<Sellerfinancial?> GetBySellerId(int sellerId)
+        public async Task<Sellerfinancial?> GetBySellerId(uint sellerId)
         {
             return await dbContext.Sellerfinancials.FirstOrDefaultAsync(s => s.SellerId == sellerId);
         }

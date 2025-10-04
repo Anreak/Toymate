@@ -5,9 +5,9 @@ namespace DAL.Models;
 
 public partial class Refund
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
-    public int OrderId { get; set; }
+    public uint OrderId { get; set; }
 
     public Guid UserId { get; set; }
 

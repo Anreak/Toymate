@@ -7,11 +7,11 @@ namespace Services.Interfaces
     public interface IDiscountService
     {
         IQueryable<Discount> GetAllDiscounts();
-        Task<BaseResponseDto> GetDiscountById(int discountId);
+        Task<BaseResponseDto> GetDiscountById(uint discountId);
         Task<BaseResponseDto> GetDiscountByCode(string code);
         Task<BaseResponseDto> InsertDiscount(InsertDiscountInDto discount);
         Task<BaseResponseDto> UpdateDiscount(UpdateDiscountInDto discount);
-        Task<BaseResponseDto> DeleteDiscount(int discountId);
+        Task<BaseResponseDto> DeleteDiscount(uint discountId);
     }
 }
 

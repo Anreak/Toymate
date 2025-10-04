@@ -11,7 +11,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Dtos\UserDtos\" />
     <Folder Include="Dtos\SupportticketDtos\" />
     <Folder Include="Dtos\ShipmentDtos\" />
     <Folder Include="Dtos\SellerDtos\" />

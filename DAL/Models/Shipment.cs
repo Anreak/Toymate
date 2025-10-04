@@ -5,9 +5,9 @@ namespace DAL.Models;
 
 public partial class Shipment
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
-    public int OrderId { get; set; }
+    public uint SellerOrderId { get; set; }
 
     /// <summary>
     /// Tên đơn vị vận chuyển
@@ -22,5 +22,5 @@ public partial class Shipment
 
     public string? Notes { get; set; }
 
-    public virtual Order Order { get; set; } = null!;
+    public virtual Sellerorder SellerOrder { get; set; } = null!;
 }

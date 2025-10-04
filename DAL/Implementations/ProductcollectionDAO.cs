@@ -10,7 +10,7 @@ namespace DAL.Implementations
             return dbContext.Productcollections;
         }
 
-        public async Task<Productcollection?> GetCollectionById(int id)
+        public async Task<Productcollection?> GetCollectionById(uint id)
         {
             return await dbContext.Productcollections.FirstOrDefaultAsync(c => c.Id == id);
         }

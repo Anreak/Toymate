@@ -5,13 +5,13 @@ namespace DAL.Models;
 
 public partial class Cartitem
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
-    public int CartId { get; set; }
+    public uint CartId { get; set; }
 
-    public int ProductId { get; set; }
+    public uint ProductId { get; set; }
 
-    public int Quantity { get; set; }
+    public uint Quantity { get; set; }
 
     public decimal PriceAtTime { get; set; }
 

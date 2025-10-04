@@ -12,7 +12,7 @@ namespace DAL.Implementations
             return dbContext.Taxreports;
         }
 
-        public async Task<Taxreport?> GetById(int id)
+        public async Task<Taxreport?> GetById(uint id)
         {
             return await dbContext.Taxreports.FirstOrDefaultAsync(e => e.Id == id);
         }

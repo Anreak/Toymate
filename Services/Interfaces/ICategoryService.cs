@@ -7,10 +7,10 @@ namespace Services.Interfaces
     public interface ICategoryService
     {
         IQueryable<Category> GetAllCategories();
-        Task<BaseResponseDto> GetCategoryById(int categoryId);
+        Task<BaseResponseDto> GetCategoryById(uint categoryId);
         Task<BaseResponseDto> InsertCategory(InsertCategoryInDto category);
         Task<BaseResponseDto> UpdateCategory(UpdateCategoryInDto category);
-        Task<BaseResponseDto> DeleteCategory(int categoryId);
+        Task<BaseResponseDto> DeleteCategory(uint categoryId);
     }
 }
 

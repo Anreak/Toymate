@@ -5,7 +5,7 @@ namespace DAL.Models;
 
 public partial class Useraddress
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
     public Guid UserId { get; set; }
 
@@ -13,11 +13,11 @@ public partial class Useraddress
 
     public string AddressLine { get; set; } = null!;
 
-    public int ProvinceId { get; set; }
+    public uint ProvinceId { get; set; }
 
-    public int DistrictId { get; set; }
+    public uint DistrictId { get; set; }
 
-    public int WardId { get; set; }
+    public uint WardId { get; set; }
 
     public string? RecipientName { get; set; }
 

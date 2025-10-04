@@ -10,7 +10,7 @@ namespace Shared.Dtos.RefundDtos
     public class RefundUpdateDto
     {
         [Required]
-        public int Id { get; set; }
+        public uint Id { get; set; }
         [Required]
         public int OrderId { get; set; }
 

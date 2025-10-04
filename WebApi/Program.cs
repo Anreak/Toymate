@@ -38,7 +38,9 @@ namespace WebApi
                 googleOptions.ClientId = builder.Configuration["Authentication:Google:ClientId"];
                 googleOptions.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
                 googleOptions.CallbackPath = "/signin-google";
-            });
+            }); 
+            builder.Services.AddHttpClient<IGhtkShippingService, GhtkShippingService>();
+
             builder.Services.AddDbContext<MarketplaceDbContext>(options =>
             options.UseMySql(builder.Configuration.GetConnectionString("DefaultConnection"),
             new MySqlServerVersion(new Version(8, 0, 43))));

@@ -19,8 +19,8 @@ namespace Shared.Dtos.ShoppingcartDtos
     public class CartItemDto
     {
         [Required]
-        public int ProductId { get; set; }
+        public uint ProductId { get; set; }
         [Required]
-        public int Quantity { get; set; }
+        public uint Quantity { get; set; }
     }
 }

@@ -5,9 +5,9 @@ namespace DAL.Models;
 
 public partial class Chatmessage
 {
-    public int Id { get; set; }
+    public uint Id { get; set; }
 
-    public int ConversationId { get; set; }
+    public uint ConversationId { get; set; }
 
     public Guid SenderId { get; set; }
 

@@ -23,7 +23,7 @@ namespace Services.Implementations
             return _reviewDAO.GetAllReviews();
         }
 
-        public async Task<BaseResponseDto> GetReviewById(int id)
+        public async Task<BaseResponseDto> GetReviewById(uint id)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
@@ -39,7 +39,7 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
-        public IQueryable<Review> GetReviewsByProductId(int productId)
+        public IQueryable<Review> GetReviewsByProductId(uint productId)
         {
             return _reviewDAO.GetReviewsByProductId(productId);
         }
@@ -69,15 +69,16 @@ namespace Services.Implementations
         public async Task<BaseResponseDto> UpdateReview(UpdateReviewInDto dto)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
-            var entity = AutoMapperConfig.Mapper.Map<Review>(dto);
             try
             {
-                if (await _reviewDAO.GetReviewById(entity.Id) == null)
+                var existingReview = await _reviewDAO.GetReviewById(dto.Id);
+                if (existingReview == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                 }
-                int affectedRow = await _reviewDAO.UpdateReview(entity);
+                AutoMapperConfig.Mapper.Map(dto,existingReview);
+                int affectedRow = await _reviewDAO.UpdateReview(existingReview);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (DbUpdateException ex)
@@ -95,7 +96,7 @@ namespace Services.Implementations
 
         
 
-        public async Task<BaseResponseDto> DeleteReview(int id)
+        public async Task<BaseResponseDto> DeleteReview(uint id)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try

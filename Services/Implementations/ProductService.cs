@@ -19,7 +19,7 @@ namespace Services.Implementations
             _productDAO = productDAO;
         }
 
-        public IQueryable<ProductViewOutDto> GetProducts(int? categoryId, int[]? collectionId)
+        public IQueryable<ProductViewOutDto> GetProducts(uint? categoryId, uint[]? collectionId)
         {
             IQueryable<Product> prod = _productDAO.GetProducts();
             if (categoryId != null) 
@@ -45,7 +45,7 @@ namespace Services.Implementations
             return res;
         }
 
-        public async Task<BaseResponseDto> GetProductById(int productId)
+        public async Task<BaseResponseDto> GetProductById(uint productId)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
@@ -64,17 +64,17 @@ namespace Services.Implementations
         public async Task<BaseResponseDto> UpdateProduct(UpdateProductInDto productDto)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
-            var product = AutoMapperConfig.Mapper.Map<Product>(productDto);
             try
             {
-                var existing = await _productDAO.GetProductById(product.Id);
+                var existing = await _productDAO.GetProductById(productDto.Id);
                 if (existing == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                     return baseResponseDto;
                 }
-                int affectedRow = await _productDAO.UpdateProduct(product);
+                AutoMapperConfig.Mapper.Map(productDto, existing);
+                int affectedRow = await _productDAO.UpdateProduct(existing);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (DbUpdateException ex)
@@ -109,7 +109,7 @@ namespace Services.Implementations
 
         
 
-        public async Task<BaseResponseDto> DeleteProduct(int productId)
+        public async Task<BaseResponseDto> DeleteProduct(uint productId)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try

@@ -15,7 +15,7 @@ namespace DAL.Implementations
             return dbContext.Cartitems;
         }
 
-        public async Task<Cartitem?> GetCartById(int cartId)
+        public async Task<Cartitem?> GetCartById(uint cartId)
         {
             return await dbContext.Cartitems.FirstOrDefaultAsync(cart => cart.Id == cartId);
         }

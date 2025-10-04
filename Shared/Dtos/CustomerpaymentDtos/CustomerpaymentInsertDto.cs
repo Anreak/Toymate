@@ -9,7 +9,7 @@ namespace Shared.Dtos.CustomerpaymentDtos
     //TODO Not clear BR
     public class CustomerpaymentInsertDto
     {
-        public int Id { get; set; }
+        public uint Id { get; set; }
 
         public Guid UserId { get; set; }
 

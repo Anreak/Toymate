@@ -7,9 +7,10 @@ namespace Services.Interfaces
     public interface IOrderService
     {
         IQueryable<Order> GetAll();
-        Task<BaseResponseDto> GetById(int id);
+        Task<BaseResponseDto> GetById(uint id);
+        Task<BaseResponseDto> GetCost(OrderInsertDto entity);
         Task<BaseResponseDto> Insert(OrderInsertDto entity);
         Task<BaseResponseDto> Update(OrderUpdateDto entity);
-        Task<BaseResponseDto> Delete(int id);
+        Task<BaseResponseDto> Delete(uint id);
     }
 }

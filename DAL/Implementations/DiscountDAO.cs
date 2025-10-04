@@ -10,7 +10,7 @@ namespace DAL.Implementations
             return dbContext.Discounts;
         }
 
-        public async Task<Discount?> GetDiscountById(int discountId)
+        public async Task<Discount?> GetDiscountById(uint discountId)
         {
             return await dbContext.Discounts.FirstOrDefaultAsync(d => d.Id == discountId);
         }

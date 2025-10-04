@@ -5,7 +5,7 @@ namespace Shared.Dtos.BlacklistedentryDtos
     public class BlacklistedentryUpdateDto
     {
         [Required]
-        public int Id { get; set; }
+        public uint Id { get; set; }
 
         [Required]
         public string EntryType { get; set; } = null!;

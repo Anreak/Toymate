@@ -24,7 +24,7 @@ namespace WebApi.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> Get(int id)
+        public async Task<IActionResult> Get(uint id)
         {
             var result = await _service.GetReviewById(id);
             if (result.Result == ResultValue.Success) return Ok(result);
@@ -33,7 +33,7 @@ namespace WebApi.Controllers
         }
 
         [HttpGet("product/{productId}")]
-        public IActionResult GetByProduct(int productId)
+        public IActionResult GetByProduct(uint productId)
         {
             return Ok(_service.GetReviewsByProductId(productId));
         }
@@ -64,7 +64,7 @@ namespace WebApi.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(uint id)
         {
             var result = await _service.DeleteReview(id);
             if (result.Result == ResultValue.Success) return Ok();
