@@ -25,7 +25,7 @@ namespace Services.Implementations
         private const string PartnerCode = "S23008121"; // Mã đối tác
 
 
-        public GhtkShippingService(HttpClient httpClient, ProductDAO context, UseraddressDAO addressContext)
+        public GhtkShippingService(HttpClient httpClient, ProductDAO context, UseraddressDAO addressContext, SellerdetailDAO sellerDAO)
         {
             _httpClient = httpClient;
             _productContext = context;
@@ -35,6 +35,7 @@ namespace Services.Implementations
             _httpClient.DefaultRequestHeaders.Add("X-Client-Source", PartnerCode);
             _httpClient.BaseAddress = new Uri(BaseUrl);
             _addressContext = addressContext;
+            _sellerContext = sellerDAO;
         }
 
         public async Task<decimal> CalculateShippingFeeAsync(
@@ -139,7 +140,7 @@ namespace Services.Implementations
         private async Task<Useraddress?> GetSellerPickupAddress(uint sellerId)
         {
             // Tìm SellerDetail
-            var sellerDetail = await _sellerContext.GetById(sellerId);
+            var sellerDetail = await _sellerContext.GetBySellerId(sellerId);
             if (sellerDetail == null) return null;
 
             // Load thông tin địa chỉ đầy đủ (Province, District, Ward)

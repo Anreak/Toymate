@@ -17,6 +17,11 @@ namespace DAL.Implementations
             return await dbContext.Sellerdetails.FirstOrDefaultAsync(e => e.Id == id);
         }
 
+        public async Task<Sellerdetail?> GetBySellerId(uint id)
+        {
+            return await dbContext.Sellerdetails.FirstOrDefaultAsync(e => e.SellerId == id);
+        }
+
         public async Task<int> Update(Sellerdetail entity)
         {
             dbContext.Attach(entity);
