@@ -2,6 +2,7 @@ using DAL.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.OData;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OData.Edm;
 using Microsoft.OData.ModelBuilder;
@@ -38,7 +39,7 @@ namespace WebApi
                 googleOptions.ClientId = builder.Configuration["Authentication:Google:ClientId"];
                 googleOptions.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
                 googleOptions.CallbackPath = "/signin-google";
-            }); 
+            });
             builder.Services.AddHttpClient<IGhtkShippingService, GhtkShippingService>();
 
             builder.Services.AddDbContext<MarketplaceDbContext>(options =>
@@ -46,7 +47,7 @@ namespace WebApi
             new MySqlServerVersion(new Version(8, 0, 43))));
             builder.Services.AddControllers().AddOData(o =>
             o.Select().Filter().OrderBy().Expand().Count().SetMaxTop(10).AddRouteComponents("odata", GetEdmModel()));
- 
+
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(c =>
             {
@@ -65,6 +66,14 @@ namespace WebApi
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
+            var fileProviderPath = Path.Combine(app.Environment.ContentRootPath, "ProductFiles");
+
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider(fileProviderPath),
+
+                RequestPath = "/ProductImages" // The URL path to access these files
+            });
 
             app.UseHttpsRedirection();
 

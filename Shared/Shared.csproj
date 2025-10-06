@@ -13,7 +13,6 @@
   <ItemGroup>
     <Folder Include="Dtos\SupportticketDtos\" />
     <Folder Include="Dtos\ShipmentDtos\" />
-    <Folder Include="Dtos\SellerDtos\" />
     <Folder Include="Dtos\RoleDtos\" />
   </ItemGroup>
 

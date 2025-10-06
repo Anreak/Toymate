@@ -10,7 +10,12 @@ namespace DAL.Implementations
             return dbContext.Productimages;
         }
 
-        public async Task<Productimage?> GetImageById(int id)
+        public Task<uint> GetMaxOrders(uint productId)
+        {
+            return dbContext.Productimages.Where(p=>p.ProductId== productId).MaxAsync(a=>a.DisplayOrder);
+        }
+
+        public async Task<Productimage?> GetImageById(uint id)
         {
             return await dbContext.Productimages.FirstOrDefaultAsync(i => i.Id == id);
         }

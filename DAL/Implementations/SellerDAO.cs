@@ -14,6 +14,30 @@ namespace DAL.Implementations
         {
             return await dbContext.Sellers.FirstOrDefaultAsync(s => s.Id == id);
         }
+
+        public async Task<Seller?> GetByUserId(Guid userId)
+        {
+            return await dbContext.Sellers.FirstOrDefaultAsync(s => s.UserId == userId);
+        }
+
+        public async Task<int> Insert(Seller seller)
+        {
+            dbContext.Add(seller);
+            return await dbContext.SaveChangesAsync();
+        }
+
+        public async Task<int> Update(Seller seller)
+        {
+            dbContext.Attach(seller);
+            dbContext.Entry(seller).State = EntityState.Modified;
+            return await dbContext.SaveChangesAsync();
+        }
+
+        public async Task<int> Delete(Seller seller)
+        {
+            dbContext.Remove(seller);
+            return await dbContext.SaveChangesAsync();
+        }
     }
 }
 

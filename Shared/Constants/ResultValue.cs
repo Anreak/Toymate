@@ -7,5 +7,6 @@
         Failed = 2,
         ModificationError = 3,
         NoColumnChanged = 4,
+        Unauthorized = 5,
     }
 }

@@ -10,13 +10,23 @@ namespace DAL.Implementations
             return dbContext.Users;
         }
 
-        public async Task<User?> GetUserById(Guid id)
+        public async Task<User?> GetUserById(Guid id, bool getSeller = false)
         {
+            if (getSeller)
+            {
+                return await dbContext.Users.Include("Seller")
+                                            .FirstOrDefaultAsync(u => u.Id == id);
+            }
             return await dbContext.Users.FirstOrDefaultAsync(u => u.Id == id);
         }
 
-        public async Task<User?> GetUserByEmail(string email)
+        public async Task<User?> GetUserByEmail(string email, bool getSeller = false)
         {
+            if(getSeller)
+            {
+                return await dbContext.Users.Include("Seller")
+                                            .FirstOrDefaultAsync(u => u.Email == email);
+            }
             return await dbContext.Users.FirstOrDefaultAsync(u => u.Email == email);
         }
 

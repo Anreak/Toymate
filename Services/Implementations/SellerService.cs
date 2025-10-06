@@ -1,12 +1,224 @@
-﻿using System;
+﻿using DAL.Models;
+using Services.Interfaces;
+using Services.Utils;
+using Shared.Constants;
+using Shared.Dtos.UserDtos;
+using Shared.Dtos;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using DAL.Implementations;
+using Shared.Dtos.SellerDtos;
 
 namespace Services.Implementations
 {
-    public class SellerService
+    public class SellerService(UseraddressDAO useraddressDAO, ProvinceDAO provinceDAO,
+        DistrictDAO districtDAO, WardDAO wardDAO, UserDAO userDAO, SellerDAO sellerDAO,
+        ProductDAO productDAO) : ISellerService
     {
+
+        private readonly UseraddressDAO _useraddressDAO = useraddressDAO;
+        private readonly ProvinceDAO _provinceDAO = provinceDAO;
+        private readonly DistrictDAO _districtDAO = districtDAO;
+        private readonly WardDAO _wardDAO = wardDAO;
+        private readonly UserDAO _userDAO = userDAO;
+        private readonly SellerDAO _sellerDao = sellerDAO;
+        private readonly ProductDAO _productDAO = productDAO;
+
+        public Task<BaseResponseDto> GetSeller(string sellerId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<BaseResponseDto> GetSellerDetail(string sellerId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<BaseResponseDto> GetSellerFinancial(string sellerId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<BaseResponseDto> InsertSeller(InsertSellerDto insertSellerDto)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<BaseResponseDto> InsertSellerDetails(InsertSellerDetailDto insertSellerDetailDto)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<BaseResponseDto> UpdateShopInformation(UpdateShopInformationDto dto)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<BaseResponseDto> UpdateShopDetail(UpdateShopDetailDto dto)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<BaseResponseDto> UpdateSellerFinancial(UpdateSellerFinancialDto dto)
+        {
+            throw new NotImplementedException();
+        }
+
+        public async Task<BaseResponseDto> CreateNewShop(string userId)
+        {
+            var response = new BaseResponseDto();
+
+            if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out Guid id))
+            {
+                response = new BaseResponseDto()
+                {
+                    Result = ResultValue.Unauthorized,
+                    Message = "Invalid user ID"
+                };
+                return response;
+            }
+
+            try
+            {
+                var user = await _userDAO.GetUserById(id, true);
+                if (user == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "User not found";
+                    return response;
+                }
+                if (user.Seller != null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "User is already a seller";
+                    return response;
+                }
+                var newSeller = new Seller()
+                {
+                    UserId = id,
+                    ShopName = "New Shop",
+                    CreatedAt = DateTime.UtcNow                };
+                var insertResult = _sellerDao.Insert(newSeller).Result;
+                if (insertResult == 0)
+                {
+                    response.Result = ResultValue.NoColumnChanged;
+                    response.Message = "No column changed";
+                    return response;
+                }
+                response.Result = ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+
+            return response;
+
+        }
+
+        public BaseResponseDto GetAllProductsForSeller(string sellerId)
+        {
+            var response = new BaseResponseDto();
+
+            if (string.IsNullOrEmpty(sellerId) || !uint.TryParse(sellerId, out uint sellerIdNum))
+            {
+                response.Result = ResultValue.Unauthorized;
+                response.Message = "Invalid seller ID";
+                return response;
+            }
+
+            try
+            {
+                if (_sellerDao.GetById(sellerIdNum) == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller not found";
+                    return response;
+                }
+                var prods = _productDAO.GetProducts(sellerIdNum);
+                response.Result = prods == null ? ResultValue.NoData : ResultValue.Success;
+                response.Data = prods;
+
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+
+            return response;
+        }
+
+        public async Task<BaseResponseDto> AddSellerAddress(UserAddressDto userAddressInDto)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                if (!await ValidateUserAddress(baseResponseDto, userAddressInDto.UserId,
+                    userAddressInDto.ProvinceId, userAddressInDto.DistrictId, userAddressInDto.WardId))
+                {
+                    return baseResponseDto;
+                }
+                if (userAddressInDto == null)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = ErrorMessage.InvalidInput;
+                    return baseResponseDto;
+                }
+                var entity = AutoMapperConfig.Mapper.Map<Useraddress>(userAddressInDto);
+                entity.AddressType = AddressType.Business;
+                int affectedRow = await _useraddressDAO.Insert(entity);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            return baseResponseDto;
+        }
+
+
+        private async Task<bool> ValidateUserAddress(BaseResponseDto baseResponseDto, Guid userId, uint provinceId,
+            uint districtId, uint wardId)
+        {
+            // Validate UserId
+            if (await _userDAO.GetUserById(userId) == null)
+            {
+                baseResponseDto.Result = ResultValue.NoData;
+                baseResponseDto.Message = "User not found.";
+                return false;
+            }
+
+            // Validate ProvinceId
+            if (await _provinceDAO.GetById(provinceId) == null)
+            {
+                baseResponseDto.Result = ResultValue.NoData;
+                baseResponseDto.Message = "Province not found.";
+                return false;
+            }
+
+            // Validate DistrictId
+            if (await _districtDAO.GetById(districtId) == null)
+            {
+                baseResponseDto.Result = ResultValue.NoData;
+                baseResponseDto.Message = "District not found.";
+                return false;
+            }
+
+            // Validate WardId
+            if (await _wardDAO.GetById(wardId) == null)
+            {
+                baseResponseDto.Result = ResultValue.NoData;
+                baseResponseDto.Message = "Ward not found.";
+                return false;
+            }
+            return true;
+        }
+
     }
 }

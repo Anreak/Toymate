@@ -8,7 +8,7 @@ namespace Shared.Dtos.ChatmessageDtos
         public uint Id { get; set; }
 
         [Required]
-        public int ConversationId { get; set; }
+        public uint ConversationId { get; set; }
 
         [Required]
         public Guid SenderId { get; set; }

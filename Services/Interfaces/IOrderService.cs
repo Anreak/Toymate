@@ -11,6 +11,7 @@ namespace Services.Interfaces
         Task<BaseResponseDto> GetCost(OrderInsertDto entity);
         Task<BaseResponseDto> Insert(OrderInsertDto entity);
         Task<BaseResponseDto> Update(OrderUpdateDto entity);
+        Task<BaseResponseDto> GetOrders(string sellerId);
         Task<BaseResponseDto> Delete(uint id);
     }
 }

@@ -4,6 +4,7 @@ using Services.Interfaces;
 using Shared.Constants;
 using Shared.Dtos;
 using Shared.Dtos.OrderDtos;
+using System.Security.Claims;
 using System.Collections;
 using System.Numerics;
 
@@ -318,6 +319,39 @@ namespace Services.Implementations
         public async Task<BaseResponseDto> Update(OrderUpdateDto entity)
         {
             var response = new BaseResponseDto();
+
+            return response;
+        }
+
+        public async Task<BaseResponseDto> GetOrders(string sellerId)
+        {
+            var response = new BaseResponseDto();
+            
+            if (string.IsNullOrEmpty(sellerId) || !uint.TryParse(sellerId, out uint sellerIdNum))
+            {
+                response.Result = ResultValue.Unauthorized;
+                response.Message = "Invalid seller ID";
+                return response;
+            }
+
+            try
+            {
+                if(_sellerDao.GetById(sellerIdNum) == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller not found";
+                    return response;
+                }
+                var orders = await _sellerOrderDao.GetBySellerId(sellerIdNum); 
+                response.Result = orders == null ? ResultValue.NoData : ResultValue.Success;
+                response.Data = orders;
+
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
 
             return response;
         }

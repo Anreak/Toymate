@@ -23,10 +23,12 @@ namespace Services.Implementations
 
         public string CreateToken(User user)
         {
+            var sellerId = user.Seller != null ? user.Seller.Id.ToString() : string.Empty;
             var claims = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Email, user.Email)
+            new Claim(ClaimTypes.Email, user.Email),
+            new Claim(ClaimTypes.Name, sellerId)
             // Add roles if the user has any
         };
 

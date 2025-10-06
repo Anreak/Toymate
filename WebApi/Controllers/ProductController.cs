@@ -9,9 +9,10 @@ namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class ProductController(IProductService productService) : ODataController
+    public class ProductController(IProductService productService, IImageService imageService) : ODataController
     {
         private readonly IProductService _productService = productService;
+        private readonly IImageService _imageService = imageService;
 
         [HttpGet]
         [EnableQuery]
@@ -57,6 +58,60 @@ namespace WebApi.Controllers
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
             if (result.Result == Shared.Constants.ResultValue.ModificationError) return Conflict(result);
             return BadRequest(result);
+        }
+
+        [HttpGet("GetImagesById/{id}")]
+        public IActionResult GetImagesById(uint id)
+        {
+            var result = _imageService.GetProductImages(id);
+            if (result.Result == Shared.Constants.ResultValue.Success) return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData) return NoContent();
+            return BadRequest(result);
+        }
+
+        [HttpPost("upload/{productId}")]
+        public async Task<IActionResult> UploadProductImage(uint productId, IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest("No file uploaded.");
+            }
+
+            // **The crucial step: Convert IFormFile to the required parameters**
+            using (var fileStream = file.OpenReadStream())
+            {
+                if (fileStream.Length > 2 * 1024 * 1024) // 5MB limit
+                {
+                    return BadRequest("File size exceeds the 5MB limit.");
+                }
+                var fileName = file.FileName;
+                var contentType = file.ContentType;
+
+                var res = await _imageService.SaveImageAsync(
+                    productId,
+                    fileStream,
+                    fileName,
+                    contentType
+                );
+
+                if(res.Result != Shared.Constants.ResultValue.Success)
+                {
+                    return BadRequest(res);
+                }
+
+                return Ok(res);
+            }
+        }
+
+        [HttpDelete("upload/{id}")]
+        public async Task<IActionResult> DeleteProductImage(uint id)
+        {
+            var res = await _imageService.DeleteImagesByImageId(id);
+            if (res.Result != Shared.Constants.ResultValue.Success)
+            {
+                return BadRequest(res);
+            }
+            return Ok(res);
         }
     }
 }

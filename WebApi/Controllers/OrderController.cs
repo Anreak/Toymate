@@ -31,6 +31,22 @@ namespace WebApi.Controllers
             return BadRequest(result);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetOrders()
+        {
+            var sellerId = User?.Identity?.Name;
+            var result = await _service.GetOrders(sellerId);
+            if(result == null)
+                return BadRequest();
+            if(result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            return BadRequest(result);
+        }
+
         [HttpPost("GetCost")]
         public async Task<IActionResult> GetCost([FromBody] OrderInsertDto entity)
         {

@@ -59,6 +59,7 @@ namespace Services.Implementations
                     return baseResponseDto;
                 }
                 var entity = AutoMapperConfig.Mapper.Map<Useraddress>(userAddressInDto);
+                entity.AddressType = AddressType.Shipping;
                 int affectedRow = await _useraddressDAO.Insert(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }

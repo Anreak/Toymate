@@ -1,0 +1,18 @@
+﻿using DAL.Models;
+using Shared.Dtos;
+
+namespace Services.Interfaces
+{
+    public  interface IImageService
+    {
+        public BaseResponseDto GetProductImages(uint productId);
+        Task<BaseResponseDto> SaveImageAsync(
+            uint productId,
+            Stream fileStream,
+            string fileName,
+            string contentType // Optional, but good practice
+        );
+        bool DeletePhysicalFile(string relativePath);
+        Task<BaseResponseDto> DeleteImagesByImageId(uint id);
+    }
+}

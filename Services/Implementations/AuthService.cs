@@ -40,7 +40,7 @@ namespace Services.Implementations
         public async Task<BaseResponseDto> LoginAsync(LoginDto loginDto)
         {
             var baseResponse = new BaseResponseDto();
-            var user = await _userDao.GetUserByEmail(loginDto.Email);
+            var user = await _userDao.GetUserByEmail(loginDto.Email,true);
             if (user == null || !VerifyHashedPassword(loginDto.Password, user.PasswordHash, user.PasswordSalt))
             {
                 baseResponse.Result = ResultValue.Failed;
