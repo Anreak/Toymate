@@ -13,11 +13,8 @@ namespace Services.Interfaces
     {
         public Task<BaseResponseDto> CreateNewShop(InsertSellerDto dto, string userId);
         public Task<BaseResponseDto> GetSeller(string sellerId);
-        public Task<BaseResponseDto> GetSellerDetail(string sellerId);
         public Task<BaseResponseDto> GetSellerFinancial(string sellerId);
-        public Task<BaseResponseDto> UpdateShopInformation(UpdateShopInformationDto dto);
-        public Task<BaseResponseDto> UpdateShopDetail(UpdateShopDetailDto dto);
-        public Task<BaseResponseDto> UpdateSellerFinancial(UpdateSellerFinancialDto dto);
+        public Task<BaseResponseDto> UpdateShopInformation(UpdateShopInformationDto dto,string userId);
         public BaseResponseDto GetAllProductsForSeller(string sellerId);
         public Task<BaseResponseDto> AddSellerAddress(UserAddressDto userAddressInDto);
     }

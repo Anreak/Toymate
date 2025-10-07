@@ -16,7 +16,7 @@ namespace Services.Implementations
 {
     public class SellerService(UseraddressDAO useraddressDAO, ProvinceDAO provinceDAO,
         DistrictDAO districtDAO, WardDAO wardDAO, UserDAO userDAO, SellerDAO sellerDAO,
-        ProductDAO productDAO, SellerdetailDAO sellerdetailDAO , SellerfinancialDAO sellerfinancialDAO) : ISellerService
+        ProductDAO productDAO, SellerdetailDAO sellerdetailDAO, SellerfinancialDAO sellerfinancialDAO) : ISellerService
     {
 
         private readonly UseraddressDAO _useraddressDAO = useraddressDAO;
@@ -29,45 +29,108 @@ namespace Services.Implementations
         private readonly SellerdetailDAO _sellerdetailDAO = sellerdetailDAO;
         private readonly SellerfinancialDAO _sellerfinancialDAO = sellerfinancialDAO;
 
-        public Task<BaseResponseDto> GetSeller(string sellerId)
+        public async Task<BaseResponseDto> GetSeller(string userId)
         {
-            throw new NotImplementedException();
+            var response = new BaseResponseDto();
+
+            if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out Guid id))
+            {
+                response = new BaseResponseDto()
+                {
+                    Result = ResultValue.Unauthorized,
+                    Message = "Invalid user ID"
+                };
+                return response;
+            }
+            try
+            {
+                if (await _userDAO.GetUserById(id, true) == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "User not found";
+                    return response;
+                }
+                var entity = await _sellerDao.GetByUserId(id,true);
+                if (entity == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller not found";
+                    return response;
+                }
+                var result = new SellerOutDto
+                {
+                    Description = entity.Description,
+                    Id = entity.Id,
+                    IsVerified = entity.Sellerdetail?.IsVerified ?? false,
+                    ReceiptEmail = entity.ReceiptEmail,
+                    ShopName = entity.ShopName
+                };
+                response.Data = result;
+                response.Result = ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+
+            return response;
         }
 
-        public Task<BaseResponseDto> GetSellerDetail(string sellerId)
-        {
-            throw new NotImplementedException();
-        }
 
         public Task<BaseResponseDto> GetSellerFinancial(string sellerId)
         {
             throw new NotImplementedException();
         }
-
-        public Task<BaseResponseDto> InsertSeller(InsertSellerDto insertSellerDto)
+        public async Task<BaseResponseDto> UpdateShopInformation(UpdateShopInformationDto dto, string userId)
         {
-            throw new NotImplementedException();
+            var response = new BaseResponseDto();
+
+            if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out Guid id))
+            {
+                response = new BaseResponseDto()
+                {
+                    Result = ResultValue.Unauthorized,
+                    Message = "Invalid user ID"
+                };
+                return response;
+            }
+            try
+            {
+                if (await _userDAO.GetUserById(id, true) == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "User not found";
+                    return response;
+                }
+                var entity = await _sellerDao.GetByUserId(id, true);
+                if (entity == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller not found";
+                    return response;
+                }
+                entity.Description = dto.Description ?? entity.Description;
+                entity.ShopName = dto.ShopName ?? entity.ShopName;
+                entity.ReceiptEmail = dto.ReceiptEmail ?? entity.ReceiptEmail;
+                var result = await _sellerDao.Update(entity);
+                if(result == 0)
+                {
+                    response.Result = ResultValue.NoColumnChanged;
+                    response.Message = "No column changed";
+                    return response;
+                }
+                response.Result = ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+
+            return response;
         }
 
-        public Task<BaseResponseDto> InsertSellerDetails(InsertSellerDetailDto insertSellerDetailDto)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<BaseResponseDto> UpdateShopInformation(UpdateShopInformationDto dto)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<BaseResponseDto> UpdateShopDetail(UpdateShopDetailDto dto)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<BaseResponseDto> UpdateSellerFinancial(UpdateSellerFinancialDto dto)
-        {
-            throw new NotImplementedException();
-        }
 
         public async Task<BaseResponseDto> CreateNewShop(InsertSellerDto entity, string userId)
         {
@@ -98,13 +161,41 @@ namespace Services.Implementations
                     response.Message = "User is already a seller";
                     return response;
                 }
+                if (entity.ReceiptEmail == null) entity.ReceiptEmail = user.Email;
                 var newSeller = new Seller()
                 {
                     UserId = id,
-                    ShopName = "New Shop",
-                    CreatedAt = DateTime.UtcNow                };
-                var insertResult = _sellerDao.Insert(newSeller).Result;
-                if (insertResult == 0)
+                    ShopName = entity.ShopName,
+                    CreatedAt = DateTime.UtcNow,
+                    Description = entity.Description,
+                    ReceiptEmail = entity.ReceiptEmail,
+                };
+                if (await _sellerDao.Insert(newSeller) == 0)
+                {
+                    response.Result = ResultValue.NoColumnChanged;
+                    response.Message = "No column changed";
+                    return response;
+                }
+                var newDetail = new Sellerdetail()
+                {
+                    SellerId = newSeller.Id,
+                    SellerType = SellerTypes.INDIVIDUAL,
+                    IsVerified = false,
+                };
+                if (await _sellerdetailDAO.Insert(newDetail) == 0)
+                {
+                    response.Result = ResultValue.NoColumnChanged;
+                    response.Message = "No column changed";
+                    return response;
+                }
+                var newFinancial = new Sellerfinancial()
+                {
+                    SellerId = newSeller.Id,
+                    CurrentBalance = 0,
+                    YtdRevenue = 0,
+                    LastUpdated = DateTime.Now
+                };
+                if (await _sellerfinancialDAO.Insert(newFinancial) == 0)
                 {
                     response.Result = ResultValue.NoColumnChanged;
                     response.Message = "No column changed";
@@ -189,7 +280,7 @@ namespace Services.Implementations
                 entity.AddressType = AddressType.Business;
                 var detail = seller.Sellerdetail;
                 int affectedRow = await _useraddressDAO.Insert(entity);
-                if (affectedRow == 0) 
+                if (affectedRow == 0)
                 {
                     baseResponseDto.Result = ResultValue.NoColumnChanged;
                     baseResponseDto.Message = "System have problem";
@@ -222,6 +313,13 @@ namespace Services.Implementations
             {
                 baseResponseDto.Result = ResultValue.NoData;
                 baseResponseDto.Message = "User not found.";
+                return false;
+            }
+
+            if (await _sellerDao.GetByUserId(userId) == null)
+            {
+                baseResponseDto.Result = ResultValue.NoData;
+                baseResponseDto.Message = "User is not a seller.";
                 return false;
             }
 

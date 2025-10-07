@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.OData.Query;
 using Microsoft.AspNetCore.OData.Routing.Controllers;
 using Services.Interfaces;
-using DAL.Models;
 using Shared.Dtos.ShoppingcartDtos;
 
 namespace WebApi.Controllers
@@ -14,16 +12,13 @@ namespace WebApi.Controllers
         private readonly IShoppingcartService _service = service;
 
         [HttpGet]
-        [EnableQuery]
-        public IActionResult Get()
+        public async Task<IActionResult> Get()
         {
-            return Ok(_service.GetAll());
-        }
-
-        [HttpGet("{id}")]
-        public async Task<IActionResult> Get(uint id)
-        {
-            var result = await _service.GetById(id);
+            if (!Guid.TryParse(User?.Identity?.Name, out Guid sellerId))
+            {
+                return Unauthorized();
+            }
+            var result = await _service.GetByUserId(sellerId);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoData)
@@ -34,7 +29,11 @@ namespace WebApi.Controllers
         [HttpPost]
         public async Task<IActionResult> Insert([FromBody] ShoppingcartInsertDto entity)
         {
-            var result = await _service.Insert(entity);
+            if (!Guid.TryParse(User?.Identity?.Name, out Guid sellerId))
+            {
+                return Unauthorized();
+            }
+            var result = await _service.Insert(entity, sellerId);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok();
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
@@ -45,7 +44,11 @@ namespace WebApi.Controllers
         [HttpPut]
         public async Task<IActionResult> Update([FromBody] ShoppingcartUpdateDto entity)
         {
-            var result = await _service.Update(entity);
+            if (!Guid.TryParse(User?.Identity?.Name, out Guid sellerId))
+            {
+                return Unauthorized();
+            }
+            var result = await _service.Update(entity, sellerId);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok();
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
@@ -55,10 +58,14 @@ namespace WebApi.Controllers
             return BadRequest(result);
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(uint id)
+        [HttpDelete]
+        public async Task<IActionResult> Delete()
         {
-            var result = await _service.Delete(id);
+            if (!Guid.TryParse(User?.Identity?.Name, out Guid sellerId))
+            {
+                return Unauthorized();
+            }
+            var result = await _service.Delete(sellerId);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok();
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)

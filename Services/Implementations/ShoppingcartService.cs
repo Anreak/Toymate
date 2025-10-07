@@ -20,31 +20,43 @@ namespace Services.Implementations
             _cartDao = cartDao;
         }
 
-        public IQueryable<Shoppingcart> GetAll()
-        {
-            return _dao.GetAll();
-        }
-
-        public async Task<BaseResponseDto> GetById(uint id)
+        public async Task<BaseResponseDto> GetByUserId(Guid sellerId)
         {
             var response = new BaseResponseDto();
-            response.Data = await _dao.GetById(id);
+            if(await _dao.GetByUserId(sellerId, true) == null)
+            {
+                response.Result = ResultValue.NoData;
+                return response;
+            }
+            response.Data = (await _dao.GetByUserId(sellerId)).Cartitems.Select(x=>
+                new ShoppingCartOutDto
+                {
+                    ProductId = x.ProductId,
+                    Quantity = x.Quantity,
+                });
+
             response.Result = response.Data == null ? ResultValue.NoData : ResultValue.Success;
             return response;
         }
 
-        public async Task<BaseResponseDto> Insert(ShoppingcartInsertDto entity)
+        public async Task<BaseResponseDto> Insert(ShoppingcartInsertDto entity, Guid UserId)
         {
             var response = new BaseResponseDto();
-            var newE = new Shoppingcart
-            {
-                UserId = entity.UserId,
-                CreatedAt = DateTime.UtcNow,
-                LastUpdated = DateTime.UtcNow
-            };
 
             try
             {
+                if(await _dao.GetByUserId(UserId) != null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "User already has a shopping cart.";
+                    return response;
+                }
+                var newE = new Shoppingcart
+                {
+                    UserId = UserId,
+                    CreatedAt = DateTime.UtcNow,
+                    LastUpdated = DateTime.UtcNow
+                };
                 int affectedRow = await _dao.Insert(newE);
                 response.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
                 if (response.Result == ResultValue.Success && entity.CartItems != null && entity.CartItems.Count > 0)
@@ -70,46 +82,97 @@ namespace Services.Implementations
             return response;
         }
 
-        public async Task<BaseResponseDto> Update(ShoppingcartUpdateDto entity)
-        {
-
-            BaseResponseDto baseResponseDto = new BaseResponseDto();
-            try
-            {
-                var existing = await _dao.GetById(entity.Id);
-                if (existing == null)
-                {
-                    baseResponseDto.Result = ResultValue.NoData;
-                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
-                    return baseResponseDto;
-                }
-                AutoMapperConfig.Mapper.Map(entity,existing);
-                int affectedRow = await _dao.Update(existing);
-                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
-            }
-            catch (DbUpdateException ex)
-            {
-                baseResponseDto.Result = ResultValue.ModificationError;
-                baseResponseDto.Message = ErrorMessage.ServerError;
-            }
-            catch (Exception ex)
-            {
-                baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ErrorMessage.ServerError;
-            }
-            return baseResponseDto;
-        }
-
-        public async Task<BaseResponseDto> Delete(uint id)
+        public async Task<BaseResponseDto> Update(ShoppingcartUpdateDto entity, Guid userId)
         {
             var response = new BaseResponseDto();
-            var entity = await _dao.GetById(id);
+            try
+            {
+                var existingCart = await _dao.GetByUserId(userId);
+                if (existingCart == null)
+                {
+                    response.Result = ResultValue.NoData;
+                    response.Message = ErrorMessage.ItemNotFound;
+                    return response;
+                }
+
+                // Update cart's LastUpdated timestamp
+                existingCart.LastUpdated = DateTime.UtcNow;
+                int affectedRow = await _dao.Update(existingCart);
+
+                // Get existing cart items
+                var existingItems = _cartDao.GetAllCart().Where(x => x.CartId == existingCart.Id).ToList();
+
+                // Map for quick lookup
+                var existingItemsDict = existingItems.ToDictionary(x => x.ProductId);
+
+                // Track productIds in DTO for removal detection
+                var dtoProductIds = entity.CartItems?.Select(ci => ci.ProductId).ToHashSet() ?? new HashSet<uint>();
+
+                // Update or add items
+                if (entity.CartItems != null && entity.CartItems.Count > 0)
+                {
+                    foreach (var item in entity.CartItems)
+                    {
+                        if (existingItemsDict.TryGetValue(item.ProductId, out var existingItem))
+                        {
+                            // Update quantity if changed
+                            if (existingItem.Quantity != item.Quantity)
+                            {
+                                existingItem.Quantity = item.Quantity;
+                                existingItem.AddedAt = DateTime.UtcNow;
+                                await _cartDao.UpdateCart(existingItem);
+                            }
+                        }
+                        else
+                        {
+                            // Add new item
+                            var cartItem = new Cartitem
+                            {
+                                CartId = existingCart.Id,
+                                ProductId = item.ProductId,
+                                Quantity = item.Quantity,
+                                AddedAt = DateTime.UtcNow
+                            };
+                            await _cartDao.InsertCart(cartItem);
+                        }
+                    }
+                }
+
+                // Remove items not in DTO
+                foreach (var existingItem in existingItems)
+                {
+                    if (!dtoProductIds.Contains(existingItem.ProductId))
+                    {
+                        await _cartDao.DeleteCart(existingItem);
+                    }
+                }
+
+                response.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+            }
+            catch (DbUpdateException)
+            {
+                response.Result = ResultValue.ModificationError;
+                response.Message = ErrorMessage.ServerError;
+            }
+            catch (Exception)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+            return response;
+        }
+
+        public async Task<BaseResponseDto> Delete(Guid guid)
+        {
+            var response = new BaseResponseDto();
+            var entity = await _dao.GetByUserId(guid);
             if (entity == null)
             {
                 response.Result = ResultValue.NoData;
                 return response;
             }
-            response.Result = await _dao.Delete(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            var list = _cartDao.GetAllCart().Where(x => x.CartId == entity.Id);
+            response.Result = await _dao.Clear(list.ToList()) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
             return response;
         }
     }

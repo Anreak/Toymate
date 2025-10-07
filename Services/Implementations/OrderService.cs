@@ -36,6 +36,45 @@ namespace Services.Implementations
             return response;
         }
 
+        public async Task<BaseResponseDto> GetUserSellerOrders(Guid userId)
+        {
+            var response = new BaseResponseDto();
+            try
+            {
+                var orders = await _dao.GetByUserId(userId);
+                if(orders == null)
+                {
+                    response.Result = ResultValue.NoData;
+                    return response;
+                }
+                //TODO: Get state from ghtk
+                response.Data = orders.Sellerorders.Select(async a => new SellerOrderByUserOutDtos
+                {
+                    ConfirmedAt = a.ConfirmedAt,
+                    CreatedAt = a.CreatedAt,
+                    ShippingFee = a.ShippingFee,
+                    Id = a.Id,
+                    TotalSellerAmount = a.TotalSellerAmount,
+                    SellerId = a.SellerId,
+                    OrderItems = [.. a.Orderitems.Select(oi => new OrderItemBySellerOrderOutDtos
+                    {
+                        Id = oi.Product.Id,
+                        Price = oi.Product.Price,
+                        ProductName = oi.Product.Name,
+                        Quantity = oi.Quantity,
+                        TotalPrice = oi.PriceAtTime * oi.Quantity
+                    })],
+                });
+                response.Result = ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+            return response;
+        }
+
         public async Task<BaseResponseDto> GetCost (OrderInsertDto entity)
         {
             var response = new BaseResponseDto();

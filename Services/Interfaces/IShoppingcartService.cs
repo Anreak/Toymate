@@ -6,10 +6,9 @@ namespace Services.Interfaces
 {
     public interface IShoppingcartService
     {
-        IQueryable<Shoppingcart> GetAll();
-        Task<BaseResponseDto> GetById(uint id);
-        Task<BaseResponseDto> Insert(ShoppingcartInsertDto entity);
-        Task<BaseResponseDto> Update(ShoppingcartUpdateDto entity);
-        Task<BaseResponseDto> Delete(uint id);
+        Task<BaseResponseDto> GetByUserId(Guid sellerId);
+        Task<BaseResponseDto> Insert(ShoppingcartInsertDto entity, Guid sellerId);
+        Task<BaseResponseDto> Update(ShoppingcartUpdateDto entity, Guid sellerId);
+        Task<BaseResponseDto> Delete(Guid sellerId);
     }
 }

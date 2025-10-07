@@ -8,6 +8,7 @@ namespace Services.Interfaces
     {
         IQueryable<Order> GetAll();
         Task<BaseResponseDto> GetById(uint id);
+        Task<BaseResponseDto> GetUserSellerOrders(Guid id);
         Task<BaseResponseDto> GetCost(OrderInsertDto entity);
         Task<BaseResponseDto> Insert(OrderInsertDto entity);
         Task<BaseResponseDto> Update(OrderUpdateDto entity);

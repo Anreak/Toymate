@@ -9,8 +9,6 @@ namespace Shared.Dtos.ShoppingcartDtos
 {
     public class ShoppingcartInsertDto
     {
-        [Required]
-        public Guid UserId { get; set; }
 
         [Required]
         public List<CartItemDto> CartItems { get; set; }
