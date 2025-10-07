@@ -9,10 +9,20 @@ namespace Shared.Dtos.ShoppingcartDtos
 {
     public class ShoppingcartUpdateDto
     {
-        public uint Id { get; set; }
 
-        [Required]  
-        public Guid UserId { get; set; }
+        [Required]
+        public List<CartItemUpdateDto> CartItems { get; set; }
 
+    }
+
+
+    public class CartItemUpdateDto
+    {
+        [Required]
+        public int Id { get; set; }
+        [Required]
+        public uint ProductId { get; set; }
+        [Required]
+        public uint Quantity { get; set; }
     }
 }

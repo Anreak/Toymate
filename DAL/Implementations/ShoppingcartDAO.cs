@@ -1,7 +1,5 @@
 using DAL.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace DAL.Implementations
 {
@@ -17,6 +15,17 @@ namespace DAL.Implementations
             return await dbContext.Shoppingcarts.FirstOrDefaultAsync(e => e.Id == id);
         }
 
+        public async Task<Shoppingcart?> GetByUserId(Guid id, bool getCartItems = false)
+        {
+            if (getCartItems)
+            {
+                return await dbContext.Shoppingcarts
+                    .Include(c => c.Cartitems)
+                    .FirstOrDefaultAsync(e => e.UserId == id);
+            }
+            return await dbContext.Shoppingcarts.FirstOrDefaultAsync(e => e.UserId == id);
+        }
+
         public async Task<int> Update(Shoppingcart entity)
         {
             dbContext.Attach(entity);
@@ -30,10 +39,19 @@ namespace DAL.Implementations
             return await dbContext.SaveChangesAsync();
         }
 
-        public async Task<int> Delete(Shoppingcart entity)
+        public async Task<int> Clear(List<Cartitem> entity)
         {
-            dbContext.Remove(entity);
-            return await dbContext.SaveChangesAsync();
+            List<uint> itemIds = entity.Select(item => item.Id).ToList();
+
+            int affectedRows = await dbContext.Cartitems
+                .Where(item => itemIds.Contains(item.Id))
+                .ExecuteDeleteAsync();
+            foreach (var item in entity)
+            {
+                dbContext.Entry(item).State = Microsoft.EntityFrameworkCore.EntityState.Detached;
+            }
+
+            return affectedRows;
         }
     }
 }

@@ -49,11 +49,45 @@ namespace WebApi
             o.Select().Filter().OrderBy().Expand().Count().SetMaxTop(10).AddRouteComponents("odata", GetEdmModel()));
 
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen(c =>
-            {
-                c.SwaggerDoc("v1", new OpenApiInfo { Title = "My WebApi", Version = "v1" });
+            // Use AddSwaggerGenWithOData instead of AddSwaggerGen
+            // You might need to check the specific extension method name for the package version you use, 
+            // but often it's still AddSwaggerGen once the OData package is installed and configured.
 
-                c.ResolveConflictingActions(apiDescriptions => apiDescriptions.First());
+            builder.Services.AddSwaggerGen(options => // Keep using AddSwaggerGen, the package should provide an internal fix
+            {
+                options.SwaggerDoc("v1", new OpenApiInfo { Title = "My Web API", Version = "v1" });
+
+                // The OData package often makes this ResolveConflictingActions unnecessary, 
+                // but you can keep it as a fallback if you still hit issues.
+                options.ResolveConflictingActions(apiDescriptions => apiDescriptions.First()); // KEEP THIS LINE!
+
+                // Add your JWT Bearer Authentication configuration back in
+                // --------------------------------------------------------------------------
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    In = ParameterLocation.Header,
+                    Description = "Please enter a valid JWT in the format: Bearer <token>",
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    BearerFormat = "JWT",
+                    Scheme = "Bearer"
+                });
+
+                options.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "Bearer"
+                            }
+                        },
+                        Array.Empty<string>()
+                    }
+                });
+                // --------------------------------------------------------------------------
             });
             builder.Services.AddServices();
 

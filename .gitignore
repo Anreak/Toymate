@@ -14,3 +14,7 @@
 
 # App configuration
 appsettings.json
+
+# Image folder
+WebApi/ProductFiles/
+

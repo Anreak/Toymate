@@ -1,0 +1,29 @@
+﻿namespace Shared.Dtos.OrderDtos
+{
+    public class SellerOrderByUserOutDtos
+    {
+        public uint Id { get; set; }
+
+        public uint SellerId { get; set; }
+
+        public decimal ShippingFee { get; set; }
+
+        public string SellerOrderStatus { get; set; } = null!;
+
+        public decimal TotalSellerAmount { get; set; }
+
+        public DateTime CreatedAt { get; set; }
+
+        public DateTime? ConfirmedAt { get; set; }
+        public List<OrderItemBySellerOrderOutDtos> OrderItems { get; set; } = new List<OrderItemBySellerOrderOutDtos>();
+    }
+
+    public class OrderItemBySellerOrderOutDtos
+    {
+        public uint Id { get; set; }
+        public string ProductName { get; set; } = null!;
+        public decimal Price { get; set; }
+        public uint Quantity { get; set; }
+        public decimal TotalPrice { get; set; }
+    }
+}
