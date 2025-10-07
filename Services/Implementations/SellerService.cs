@@ -16,7 +16,7 @@ namespace Services.Implementations
 {
     public class SellerService(UseraddressDAO useraddressDAO, ProvinceDAO provinceDAO,
         DistrictDAO districtDAO, WardDAO wardDAO, UserDAO userDAO, SellerDAO sellerDAO,
-        ProductDAO productDAO) : ISellerService
+        ProductDAO productDAO, SellerdetailDAO sellerdetailDAO , SellerfinancialDAO sellerfinancialDAO) : ISellerService
     {
 
         private readonly UseraddressDAO _useraddressDAO = useraddressDAO;
@@ -26,6 +26,8 @@ namespace Services.Implementations
         private readonly UserDAO _userDAO = userDAO;
         private readonly SellerDAO _sellerDao = sellerDAO;
         private readonly ProductDAO _productDAO = productDAO;
+        private readonly SellerdetailDAO _sellerdetailDAO = sellerdetailDAO;
+        private readonly SellerfinancialDAO _sellerfinancialDAO = sellerfinancialDAO;
 
         public Task<BaseResponseDto> GetSeller(string sellerId)
         {
@@ -67,7 +69,7 @@ namespace Services.Implementations
             throw new NotImplementedException();
         }
 
-        public async Task<BaseResponseDto> CreateNewShop(string userId)
+        public async Task<BaseResponseDto> CreateNewShop(InsertSellerDto entity, string userId)
         {
             var response = new BaseResponseDto();
 
@@ -158,21 +160,50 @@ namespace Services.Implementations
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
             {
-                if (!await ValidateUserAddress(baseResponseDto, userAddressInDto.UserId,
-                    userAddressInDto.ProvinceId, userAddressInDto.DistrictId, userAddressInDto.WardId))
-                {
-                    return baseResponseDto;
-                }
                 if (userAddressInDto == null)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
                     baseResponseDto.Message = ErrorMessage.InvalidInput;
                     return baseResponseDto;
                 }
+                if (!await ValidateUserAddress(baseResponseDto, userAddressInDto.UserId,
+                    userAddressInDto.ProvinceId, userAddressInDto.DistrictId, userAddressInDto.WardId))
+                {
+                    return baseResponseDto;
+                }
+                if (await _userDAO.GetUserById(userAddressInDto.UserId, true) == null)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "User is not a seller.";
+                    return baseResponseDto;
+                }
+
+                var seller = await _sellerDao.GetByUserId(userAddressInDto.UserId, true);
+                if (seller.Sellerdetail?.BusinessAddressId != null)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "Seller already has a business address.";
+                    return baseResponseDto;
+                }
                 var entity = AutoMapperConfig.Mapper.Map<Useraddress>(userAddressInDto);
                 entity.AddressType = AddressType.Business;
+                var detail = seller.Sellerdetail;
                 int affectedRow = await _useraddressDAO.Insert(entity);
+                if (affectedRow == 0) 
+                {
+                    baseResponseDto.Result = ResultValue.NoColumnChanged;
+                    baseResponseDto.Message = "System have problem";
+                    return baseResponseDto;
+                }
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                detail.BusinessAddressId = entity.Id;
+                int res = await _sellerdetailDAO.Update(detail);
+                if (res == 0)
+                {
+                    baseResponseDto.Result = ResultValue.NoColumnChanged;
+                    baseResponseDto.Message = "System have problem";
+                    return baseResponseDto;
+                }
             }
             catch (Exception ex)
             {

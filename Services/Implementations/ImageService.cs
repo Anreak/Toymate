@@ -64,6 +64,13 @@ namespace Services.Implementations
         {
             BaseResponseDto response = new();
 
+            if (await _context.GetCount(productId) >= 12)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = "Image limit reached. Maximum of 12 images allowed per product.";
+                return response;
+            }
+
             if (!IsValidFile(fileStream, fileName, contentType))
             {
                 response.Result = ResultValue.Failed;
