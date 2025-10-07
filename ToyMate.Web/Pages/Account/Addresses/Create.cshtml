@@ -1,0 +1,41 @@
+﻿@page
+@model ToyMate.Web.Pages.Account.Addresses.CreateModel
+
+<h1 class="text-xl font-semibold mb-4">Thêm địa chỉ</h1>
+
+<form method="post" class="grid md:grid-cols-2 gap-4 max-w-3xl">
+    <div class="md:col-span-2">
+        <label class="block text-sm font-medium">Tên người nhận</label>
+        <input asp-for="Input.RecipientName" class="w-full border rounded px-3 py-2" />
+    </div>
+    <div>
+        <label class="block text-sm font-medium">SĐT</label>
+        <input asp-for="Input.RecipientPhoneNumber" class="w-full border rounded px-3 py-2" />
+    </div>
+    <div class="md:col-span-2">
+        <label class="block text-sm font-medium">Địa chỉ</label>
+        <input asp-for="Input.AddressLine" class="w-full border rounded px-3 py-2" />
+    </div>
+    <div>
+        <label class="block text-sm font-medium">Tỉnh/Thành</label>
+        <input asp-for="Input.Province" class="w-full border rounded px-3 py-2" />
+    </div>
+    <div>
+        <label class="block text-sm font-medium">Quận/Huyện</label>
+        <input asp-for="Input.District" class="w-full border rounded px-3 py-2" />
+    </div>
+    <div>
+        <label class="block text-sm font-medium">Phường/Xã</label>
+        <input asp-for="Input.Ward" class="w-full border rounded px-3 py-2" />
+    </div>
+
+    <div class="md:col-span-2 flex items-center gap-2">
+        <input asp-for="Input.IsDefault" type="checkbox" class="w-4 h-4" />
+        <label class="text-sm">Đặt làm địa chỉ mặc định</label>
+    </div>
+
+    <div class="md:col-span-2">
+        <button class="px-4 py-2 bg-black text-white rounded">Lưu</button>
+        <a href="/Account/Addresses" class="ml-3 underline">Huỷ</a>
+    </div>
+</form>

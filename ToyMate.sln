@@ -3,13 +3,15 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.13.35913.81
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shared", "Shared\Shared.csproj", "{D0E43581-4B11-4BF4-BDAC-D884A40B8B68}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Shared", "Shared\Shared.csproj", "{D0E43581-4B11-4BF4-BDAC-D884A40B8B68}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DAL", "DAL\DAL.csproj", "{86A647B2-46CA-494D-B0C9-F04B6DB27DB1}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DAL", "DAL\DAL.csproj", "{86A647B2-46CA-494D-B0C9-F04B6DB27DB1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Services", "Services\Services.csproj", "{B8CBD5B7-3BC5-45CA-9657-48D21FEEF997}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Services", "Services\Services.csproj", "{B8CBD5B7-3BC5-45CA-9657-48D21FEEF997}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebApi", "WebApi\WebApi.csproj", "{389B9C98-4694-468C-8FCD-AB2D807B3148}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WebApi", "WebApi\WebApi.csproj", "{389B9C98-4694-468C-8FCD-AB2D807B3148}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ToyMate.Web", "..\EXE2\Project\toymateweb\ToyMate.Web\ToyMate.Web.csproj", "{94E043B7-8370-44F9-91ED-9E6521CFA02B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -33,6 +35,10 @@ Global
 		{389B9C98-4694-468C-8FCD-AB2D807B3148}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{389B9C98-4694-468C-8FCD-AB2D807B3148}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{389B9C98-4694-468C-8FCD-AB2D807B3148}.Release|Any CPU.Build.0 = Release|Any CPU
+		{94E043B7-8370-44F9-91ED-9E6521CFA02B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{94E043B7-8370-44F9-91ED-9E6521CFA02B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{94E043B7-8370-44F9-91ED-9E6521CFA02B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{94E043B7-8370-44F9-91ED-9E6521CFA02B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

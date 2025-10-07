@@ -1,0 +1,13 @@
+﻿@model ToyMate.Web.Models.Dtos.ProductCardDto
+@{
+    var img = string.IsNullOrWhiteSpace(Model.FirstImageUrl)
+        ? Url.Content("~/images/placeholder.jpg")
+        : (Model.FirstImageUrl!.StartsWith("~/") ? Url.Content(Model.FirstImageUrl) : Model.FirstImageUrl);
+}
+<a class="block bg-white rounded-xl shadow p-3 hover:shadow-md" href="/Product/Details?id=@Model.Id">
+    <img class="w-full aspect-square object-cover rounded"
+         src="@img" asp-append-version="true" alt="@Model.Name" />
+    <div class="mt-2 font-medium">@Model.Name</div>
+    <money value="@Model.Price"></money>
+    <div class="text-sm text-gray-500">@Model.SellerShop • Đã bán @Model.SoldItem</div>
+</a>

@@ -1,0 +1,61 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ToyMate</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-gray-50">
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2 font-extrabold text-xl tracking-tight">
+                <img src="~/images/logo.jpg" alt="ToyMate" class="h-16 md:h-18 w-auto" asp-append-version="true" />
+            </a>
+
+
+            <div class="hidden md:flex items-center gap-6 text-[15px]">
+                <a href="/Catalog" class="hover:text-indigo-600 transition">Catalog</a>
+                <a href="/Cart" class="hover:text-indigo-600 transition">Giỏ hàng</a>
+
+                @if (User?.Identity?.IsAuthenticated == true)
+                {
+                    if (User.IsInRole("seller") || User.IsInRole("admin"))
+                    {
+                        <a href="/Seller/Products" class="hover:text-indigo-600">Seller</a>
+                    }
+                    if (User.IsInRole("staff") || User.IsInRole("admin"))
+                    {
+                        <a href="/Staff" class="hover:text-indigo-600">Staff</a>
+                    }
+                    if (User.IsInRole("admin"))
+                    {
+                        <a href="/Admin" class="hover:text-indigo-600">Admin</a>
+                    }
+
+                    <a href="/Account/Logout" class="hover:underline">Đăng xuất (@User.Identity?.Name)</a>
+                }
+                else
+                {
+                    <a href="/Account/Login" class="px-3 py-1.5 rounded-lg border hover:bg-gray-50 transition">Đăng nhập</a>
+                    <a href="/Account/Register" class="hover:underline">Đăng ký</a>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 py-6 grow">
+        @await Html.PartialAsync("~/Pages/Shared/_Alerts.cshtml")
+        @RenderBody()
+    </main>
+
+    <footer class="py-8 text-center text-sm text-gray-500">
+        © @DateTime.Now.Year ToyMate • Build for demo
+    </footer>
+
+    <script src="/js/site.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

@@ -1,0 +1,20 @@
+﻿@model double
+@{
+    var r = Math.Clamp(Model, 0, 5);
+    int full = (int)Math.Floor(r);
+    bool half = r - full >= 0.5;
+}
+<div class="flex items-center gap-0.5 text-amber-500 text-sm" aria-label="rating">
+    @for (int i = 0; i < full; i++)
+    {
+        <span>★</span>
+    }
+    @if (half)
+    {
+        <span>☆</span>
+    }
+    @for (int i = full + (half ? 1 : 0); i < 5; i++)
+    {
+        <span class="text-gray-300">★</span>
+    }
+</div>
