@@ -144,9 +144,13 @@ namespace Services.Implementations
             if (sellerDetail == null) return null;
 
             // Load thông tin địa chỉ đầy đủ (Province, District, Ward)
-            var businessAddress = await _addressContext.GetById(sellerDetail.BusinessAddressId);
+            if (sellerDetail.BusinessAddressId != null)
+            {
+                var businessAddress = await _addressContext.GetById(sellerDetail.BusinessAddressId??0);
 
-            return businessAddress;
+                return businessAddress;
+            }
+            return null;
         }
     }
 }

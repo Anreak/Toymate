@@ -11,12 +11,10 @@ namespace Services.Interfaces
 {
     public interface ISellerService
     {
-        public Task<BaseResponseDto> CreateNewShop(string userId);
+        public Task<BaseResponseDto> CreateNewShop(InsertSellerDto dto, string userId);
         public Task<BaseResponseDto> GetSeller(string sellerId);
         public Task<BaseResponseDto> GetSellerDetail(string sellerId);
         public Task<BaseResponseDto> GetSellerFinancial(string sellerId);
-        public Task<BaseResponseDto> InsertSeller(InsertSellerDto insertSellerDto);
-        public Task<BaseResponseDto> InsertSellerDetails(InsertSellerDetailDto insertSellerDetailDto);
         public Task<BaseResponseDto> UpdateShopInformation(UpdateShopInformationDto dto);
         public Task<BaseResponseDto> UpdateShopDetail(UpdateShopDetailDto dto);
         public Task<BaseResponseDto> UpdateSellerFinancial(UpdateSellerFinancialDto dto);

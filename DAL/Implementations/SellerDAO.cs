@@ -15,8 +15,27 @@ namespace DAL.Implementations
             return await dbContext.Sellers.FirstOrDefaultAsync(s => s.Id == id);
         }
 
-        public async Task<Seller?> GetByUserId(Guid userId)
+        public async Task<Seller?> GetByUserId(Guid userId, bool getDetail = false, bool getFinancial = false)
         {
+            if (getDetail && getFinancial)
+            {
+                return await dbContext.Sellers
+                                      .Include("Sellerdetail")
+                                      .Include("Sellerfinancial")
+                                      .FirstOrDefaultAsync(s => s.UserId == userId);
+            }
+            if (getDetail)
+            {
+                return await dbContext.Sellers
+                                      .Include("Sellerdetail")
+                                      .FirstOrDefaultAsync(s => s.UserId == userId);
+            }
+            if (getFinancial)
+            {
+                return await dbContext.Sellers
+                                      .Include("Sellerfinancial")
+                                      .FirstOrDefaultAsync(s => s.UserId == userId);
+            }
             return await dbContext.Sellers.FirstOrDefaultAsync(s => s.UserId == userId);
         }
 
