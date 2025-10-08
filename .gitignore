@@ -13,7 +13,7 @@
 *.sln.docstates
 
 # App configuration
-appsettings.json
+WebApi/appsettings.json
 
 # Image folder
 WebApi/ProductFiles/

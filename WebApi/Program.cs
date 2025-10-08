@@ -80,13 +80,6 @@ namespace WebApi
                 });
             });
 
-            builder.Services.AddScoped<IAuthService, AuthService>();
-            builder.Services.AddScoped<IAuthGoogleService, AuthGoogleService>();
-            builder.Services.AddScoped<ITokenService, TokenService>();
-            builder.Services.AddScoped<IMailService, MailService>();
-            builder.Services.AddScoped<UserDAO>();
-            builder.Services.AddScoped<VerificationTokenDAO>();
-
             builder.Services.AddServices();
             Services.Utils.AutoMapperConfig.Initialize();
 
