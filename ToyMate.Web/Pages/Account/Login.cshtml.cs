@@ -17,10 +17,16 @@ namespace ToyMate.Web.Pages.Account
 
         public async Task<IActionResult> OnPostAsync()
         {
+            if (string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(Password))
+            {
+                TempData["error"] = "Vui lòng nhập email và mật khẩu.";
+                return Page();
+            }
+
             var ok = await _auth.SignInAsync(Email, Password);
             if (!ok)
             {
-                TempData["error"] = "Đăng nhập thất bại. Vui lòng kiểm tra lại.";
+                TempData["error"] = "Sai email hoặc mật khẩu.";
                 return Page();
             }
 

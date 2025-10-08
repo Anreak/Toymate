@@ -24,21 +24,23 @@ namespace Services.Implementations
         public string CreateToken(User user)
         {
             var sellerId = user.Seller != null ? user.Seller.Id.ToString() : string.Empty;
-            var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.Name, sellerId)
-            // Add roles if the user has any
-        };
 
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"] ?? throw new ArgumentNullException("JWT Key not found.")));
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Name, sellerId)
+            };
+
+            var keyBytes = Encoding.UTF8.GetBytes(_config["Jwt:Key"]!);
+            var key = new SymmetricSecurityKey(keyBytes);
+
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha512Signature);
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(claims),
-                Expires = DateTime.Now.AddMinutes(30),
+                Expires = DateTime.UtcNow.AddMinutes(30),
                 SigningCredentials = creds,
                 Issuer = _config["Jwt:Issuer"],
                 Audience = _config["Jwt:Audience"]
@@ -46,7 +48,6 @@ namespace Services.Implementations
 
             var tokenHandler = new JwtSecurityTokenHandler();
             var token = tokenHandler.CreateToken(tokenDescriptor);
-
             return tokenHandler.WriteToken(token);
         }
 
@@ -84,9 +85,8 @@ namespace Services.Implementations
 
         private string CreateTokenHash(string token)
         {
-            var congfig = _config.GetSection("SystemSettings");
-            var _tokenHashSecret = congfig["SecretKey"];
-            using var hmac = new HMACSHA512(Convert.FromBase64String(_tokenHashSecret));
+            var secretB64 = _config.GetSection("SystemSettings")["SecretKey"]!;
+            using var hmac = new HMACSHA512(Convert.FromBase64String(secretB64));
             var hashedTokenBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(token));
             return Convert.ToBase64String(hashedTokenBytes);
         }

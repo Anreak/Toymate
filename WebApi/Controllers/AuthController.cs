@@ -1,7 +1,6 @@
-﻿using Microsoft.AspNetCore.Authentication.Cookies;
+﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
 using Shared.Constants;
@@ -20,21 +19,26 @@ namespace WebApi.Controllers
         public async Task<IActionResult> Register([FromBody] RegisterDto registerDto)
         {
             var result = await _authService.RegisterAsync(registerDto);
-            if (result.Result == ResultValue.Success)
+
+            if (result.Result != ResultValue.Success)
+                return BadRequest(result);
+
+            try
             {
-                return Ok(result);
+                await _authService.SendEmailVerificationTokenAsync(registerDto.Email);
             }
-            return BadRequest(result);
+            catch
+            {
+            }
+
+            return Ok(result);
         }
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
         {
             var result = await _authService.LoginAsync(loginDto);
-            if (result.Result == ResultValue.Success)
-            {
-                return Ok(result);
-            }
+            if (result.Result == ResultValue.Success) return Ok(result);
             return Unauthorized(result);
         }
 
@@ -42,67 +46,54 @@ namespace WebApi.Controllers
         public async Task<IActionResult> SendVerificationEmail([FromBody] EmailDto emailDto)
         {
             var result = await _authService.SendEmailVerificationTokenAsync(emailDto.Email);
-            if (result.Result == ResultValue.Success)
-            {
-                return Ok(result);
-            }
+            if (result.Result == ResultValue.Success) return Ok(result);
             return BadRequest(result);
         }
 
         [HttpGet("verify-email")]
-        public async Task<IActionResult> VerifyEmail([FromQuery] VerifyEmailDto verifyEmailDto)
+        public async Task<IActionResult> VerifyEmail([FromQuery] VerifyEmailDto verifyEmailDto,
+                                             [FromServices] IConfiguration cfg)
         {
             var result = await _authService.VerifyEmailAsync(verifyEmailDto.Token, verifyEmailDto.UserId);
+            var webUrl = cfg.GetSection("SystemSettings")["WebClientUrl"]?.TrimEnd('/') ?? "/";
+
             if (result.Result == ResultValue.Success)
-            {
-                return Ok(result);
-            }
-            return BadRequest(result);
+                return Redirect($"{webUrl}/Account/Verified?status=ok");
+
+            return Redirect($"{webUrl}/Account/Verified?status=fail&msg={Uri.EscapeDataString(result.Message ?? "Verify failed")}");
         }
+
 
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword([FromBody] EmailDto emailDto)
         {
             var result = await _authService.ForgotPasswordAsync(emailDto.Email);
-            return Ok(result); // Always return Ok to not leak user information
+            return Ok(result);
         }
 
         [HttpPost("reset-password")]
         public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto resetPasswordDto)
         {
             var result = await _authService.ResetPasswordAsync(resetPasswordDto.UserId, resetPasswordDto.Token, resetPasswordDto.NewPassword);
-            if (result.Result == ResultValue.Success)
-            {
-                return Ok(result);
-            }
+            if (result.Result == ResultValue.Success) return Ok(result);
             return BadRequest(result);
         }
 
         [HttpGet("google-login")]
         public async Task GoogleLogin()
-            {
-                await HttpContext.ChallengeAsync(GoogleDefaults.AuthenticationScheme,
-                    new AuthenticationProperties { RedirectUri = Url.Action("GoogleLoginCallback") });
+        {
+            await HttpContext.ChallengeAsync(GoogleDefaults.AuthenticationScheme,
+                new AuthenticationProperties { RedirectUri = Url.Action("GoogleLoginCallback") });
         }
 
         [HttpGet("google-login-callback")]
         public async Task<IActionResult> GoogleLoginCallback()
         {
             var authenticateResult = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-
-            if (!authenticateResult.Succeeded)
-            {
-                return BadRequest("Google authentication failed.");
-            }
+            if (!authenticateResult.Succeeded) return BadRequest("Google authentication failed.");
 
             var result = await _authGoogleService.HandleGoogleLoginAsync(authenticateResult.Principal);
-
-            if (result.Result == ResultValue.Success)
-            {
-                // Return the JWT to the client
-                return Ok(result.Data);
-            }
-
+            if (result.Result == ResultValue.Success) return Ok(result.Data);
             return BadRequest(result);
         }
     }

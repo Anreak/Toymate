@@ -1,11 +1,11 @@
 ﻿using DAL.Implementations;
 using DAL.Models;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Services.Interfaces;
 using Shared.Constants;
 using Shared.Dtos;
 using Shared.Dtos.AuthenticationDtos.InDto;
-using Shared.Dtos.AuthenticationDtos.OutDto;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography;
 using System.Text;
@@ -19,28 +19,39 @@ namespace Services.Implementations
         private readonly VerificationTokenDAO _verificationTokenDao;
         private readonly IMailService _mailService;
         private readonly IConfiguration _configuration;
+        private readonly ILogger<AuthService> _logger;
+
         [Required]
         private readonly string _tokenHashSecret;
         private readonly string? _baseUrl;
 
         private const int Iterations = 1000000;
         private const int HashSize = 64;
-        public AuthService(UserDAO userDao, ITokenService tokenService, VerificationTokenDAO verificationTokenDao, IMailService mailService, IConfiguration configuration)
+
+        public AuthService(
+            UserDAO userDao,
+            ITokenService tokenService,
+            VerificationTokenDAO verificationTokenDao,
+            IMailService mailService,
+            IConfiguration configuration,
+            ILogger<AuthService> logger)
         {
             _userDao = userDao;
             _tokenService = tokenService;
             _verificationTokenDao = verificationTokenDao;
             _mailService = mailService;
             _configuration = configuration;
-            var congfig = _configuration.GetSection("SystemSettings");
-            _tokenHashSecret = congfig["SecretKey"]??"";
-            _baseUrl = congfig["BaseUrl"];
+            _logger = logger;
+
+            var config = _configuration.GetSection("SystemSettings");
+            _tokenHashSecret = config["SecretKey"] ?? "";
+            _baseUrl = config["BaseUrl"];
         }
 
         public async Task<BaseResponseDto> LoginAsync(LoginDto loginDto)
         {
             var baseResponse = new BaseResponseDto();
-            var user = await _userDao.GetUserByEmail(loginDto.Email,true);
+            var user = await _userDao.GetUserByEmail(loginDto.Email, true);
             if (user == null || !VerifyHashedPassword(loginDto.Password, user.PasswordHash, user.PasswordSalt))
             {
                 baseResponse.Result = ResultValue.Failed;
@@ -73,14 +84,14 @@ namespace Services.Implementations
                 Email = registerDto.Email,
                 PasswordHash = passwordHash,
                 PasswordSalt = passwordSalt,
-                IsActive = false,
+                IsActive = false,                
                 CreatedAt = DateTime.UtcNow
             };
 
             await _userDao.AddUser(user);
 
             baseResponse.Result = ResultValue.Success;
-            baseResponse.Message = "Registration successful. Please proceed to the email verification step.";
+            baseResponse.Message = "Registration successful. A verification email will be sent to you.";
             return baseResponse;
         }
 
@@ -98,10 +109,12 @@ namespace Services.Implementations
 
             var (plainToken, hashedToken) = await _tokenService.GenerateEmailVerificationToken(user.Id);
             string verificationLink = $"{_baseUrl}/api/auth/verify-email?token={plainToken}&userId={user.Id}";
-            string subject = "Verify Your Email Address";
-            string body = $"Please verify your email by clicking the following link: <br/><a href='{verificationLink}'>Click Me!</a>";
 
+            string subject = "Verify Your Email Address";
+            string body = $"Please verify your email by clicking the following link: <br/><a href='{verificationLink}'>Click here to verify</a>";
             await _mailService.SendEmailAsync(user.Email, subject, body);
+
+            _logger.LogInformation("Verification link for {Email}: {Link}", user.Email, verificationLink);
 
             baseResponse.Result = ResultValue.Success;
             baseResponse.Message = "A verification link has been sent to your email.";
@@ -140,7 +153,6 @@ namespace Services.Implementations
             return baseResponse;
         }
 
-
         public async Task<BaseResponseDto> ForgotPasswordAsync(string email)
         {
             var baseResponse = new BaseResponseDto();
@@ -155,9 +167,10 @@ namespace Services.Implementations
             var (plainToken, hashedToken) = await _tokenService.GeneratePasswordResetToken(user.Id);
             string resetLink = $"{_baseUrl}/api/auth/reset-password?token={plainToken}&userId={user.Id}";
             string subject = "Password Reset Request";
-            string body = $"You have requested to reset your password. Please click the following link to reset it:  <br/><a href='{resetLink}'>Click Me!</a>";
+            string body = $"You requested to reset your password. Click the link: <br/><a href='{resetLink}'>Reset password</a>";
 
             await _mailService.SendEmailAsync(user.Email, subject, body);
+            _logger.LogInformation("Password reset link for {Email}: {Link}", user.Email, resetLink);
 
             baseResponse.Result = ResultValue.Success;
             baseResponse.Message = "Password reset link has been sent to your email.";
@@ -206,13 +219,9 @@ namespace Services.Implementations
                 password,
                 saltBytes,
                 Iterations,
-                HashAlgorithmName.SHA512 // Explicitly use SHA512 
+                HashAlgorithmName.SHA512
             );
-
-            // Compute the hash
             byte[] hashBytes = pbkdf2.GetBytes(HashSize);
-
-            // Convert to Base64 strings for storage
             passwordHash = Convert.ToBase64String(hashBytes);
         }
 
@@ -221,16 +230,13 @@ namespace Services.Implementations
             byte[] saltBytes = Convert.FromBase64String(passwordSalt);
             byte[] hashBytes = Convert.FromBase64String(passwordHash);
 
-            // Compute the hash with the provided salt and iterations
             using var pbkdf2 = new Rfc2898DeriveBytes(
                 password,
                 saltBytes,
                 Iterations,
                 HashAlgorithmName.SHA512
             );
-
             byte[] testHash = pbkdf2.GetBytes(HashSize);
-
             return CryptographicOperations.FixedTimeEquals(testHash, hashBytes);
         }
 

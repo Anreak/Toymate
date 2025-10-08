@@ -34,16 +34,15 @@ namespace ToyMate.Web.Pages.Account
         {
             if (!ModelState.IsValid) return Page();
 
-            // MOCK: bỏ qua tạo user ở BE, đăng nhập luôn theo email
-            var ok = await _auth.SignInAsync(Input.Email, Input.Password);
+            var (ok, msg) = await _auth.RegisterAsync(Input.UserName, Input.Email, Input.Password);
             if (!ok)
             {
-                TempData["error"] = "Đăng ký thất bại (mock).";
+                TempData["error"] = string.IsNullOrWhiteSpace(msg) ? "Đăng ký thất bại." : msg;
                 return Page();
             }
 
-            TempData["success"] = "Đăng ký & đăng nhập thành công!";
-            return RedirectToPage("/Index");
+            TempData["success"] = "Đăng ký thành công! Vui lòng xác minh email rồi đăng nhập.";
+            return RedirectToPage("/Account/Login");
         }
     }
 }

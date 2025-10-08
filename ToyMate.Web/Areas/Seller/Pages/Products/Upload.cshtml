@@ -1,0 +1,21 @@
+﻿@page
+@model ToyMate.Web.Areas.Seller.Pages.Products.UploadModel
+<h1 class="text-xl font-semibold mb-4">Upload ảnh</h1>
+
+<div class="mb-4">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        @foreach (var u in Model.ExistingUrls)
+        {
+            <img src="@u" class="w-full aspect-square object-cover rounded-xl border" />
+        }
+    </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="space-y-3 max-w-md">
+    <input type="hidden" asp-for="Id" />
+    <div>
+        <input asp-for="File" type="file" class="block w-full border rounded px-3 py-2" />
+    </div>
+    <button class="px-4 py-2 bg-black text-white rounded">Upload</button>
+    <a href="/Seller/Products" class="ml-3 underline">Quay lại</a>
+</form>

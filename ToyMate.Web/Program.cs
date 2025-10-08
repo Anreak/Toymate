@@ -54,7 +54,8 @@ builder.Services.AddScoped<SellerClient>();
 builder.Services.AddScoped<AdminClient>();
 builder.Services.AddScoped<StaffClient>();
 builder.Services.AddScoped<AddressClient>();
-
+builder.Services.AddScoped<IUrlBuilder, UrlBuilder>();
+builder.Services.AddScoped<SellerProductClient>();
 
 var app = builder.Build();
 
