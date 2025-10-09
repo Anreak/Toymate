@@ -5,6 +5,7 @@ using Services.Interfaces;
 using Shared.Constants;
 using Shared.Dtos;
 using Shared.Dtos.ProductDtos.InDto;
+using System.Security.Cryptography;
 
 namespace Services.Implementations
 {
@@ -12,8 +13,9 @@ namespace Services.Implementations
     {
         private readonly ProductimageDAO _context;
         private readonly string _customFilesRoot;
+        private readonly EncryptionService _encryptionService;
 
-        public ImageService(IHostEnvironment hostEnvironment, ProductimageDAO context)
+        public ImageService(IHostEnvironment hostEnvironment, ProductimageDAO context, EncryptionService encryptionService)
         {
             _context = context;
             // Use the same path defined in Program.cs
@@ -23,6 +25,145 @@ namespace Services.Implementations
             {
                 Directory.CreateDirectory(_customFilesRoot);
 
+            }
+
+            _encryptionService = encryptionService;
+        }
+
+        // =========================================================================
+        // NEW METHOD 1: Save and Encrypt the Image
+        // =========================================================================
+        /// <summary>
+        /// Validates, encrypts, and saves the image file to the secure local storage.
+        /// </summary>
+        public async Task<BaseResponseDto> SetEncryptedImageAsync(
+            uint productId,
+            Stream fileStream,
+            string fileName,
+            string contentType)
+        {
+            BaseResponseDto response = new();
+
+            // 1. Initial Checks
+            if (await _context.GetCount(productId) >= 12)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = "Image limit reached. Maximum of 12 images allowed per product.";
+                return response;
+            }
+
+            if (!IsValidFile(fileStream, fileName, contentType))
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = "Invalid file upload attempt detected. File signature or extension is invalid.";
+                return response;
+            }
+
+            // 2. Define paths and file name
+            var imageDirectory = "images";
+            var absoluteUploadsFolder = Path.Combine(_customFilesRoot, imageDirectory);
+
+            if (!Directory.Exists(absoluteUploadsFolder))
+            {
+                Directory.CreateDirectory(absoluteUploadsFolder);
+            }
+
+            // Use the passed-in fileName to get the correct extension
+            var extension = Path.GetExtension(fileName);
+            // NOTE: The unique file name is CRITICAL for security (Path Traversal prevention).
+            var uniqueFileName = $"{Guid.NewGuid()}{extension}";
+            var absoluteFilePath = Path.Combine(absoluteUploadsFolder, uniqueFileName);
+            // This is the URL path stored in the database
+            var relativePath = Path.Combine(imageDirectory, uniqueFileName).Replace("\\", "/");
+
+            // IMPORTANT: Reset stream position to the beginning after the Magic Number check
+            if (fileStream.CanSeek)
+            {
+                fileStream.Seek(0, SeekOrigin.Begin);
+            }
+            else
+            {
+                response.Message = "Image Corrupted or non-seekable stream.";
+                response.Result = ResultValue.Failed;
+                return response;
+            }
+
+            // 3. Encrypt and Save the file
+            try
+            {
+                using (var outputStream = new FileStream(absoluteFilePath, FileMode.Create))
+                {
+                    // Encrypt the content from the input Stream and write the encrypted data to the FileStream
+                    await _encryptionService.EncryptStreamAsync(fileStream, outputStream);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the exception (e.g., encryption failure, disk write error)
+                response.Message = "An error occurred during file encryption and saving.";
+                response.Result = ResultValue.Failed;
+                return response;
+            }
+
+
+            // 4. Create and save the new database record
+            var maxOrder = await _context.GetMaxOrders(productId);
+            var nextOrder = maxOrder + 1;
+
+            var newImage = new Productimage
+            {
+                ProductId = productId,
+                ImageUrl = relativePath, // Store the relative, unique path
+                DisplayOrder = nextOrder
+            };
+
+            await _context.InsertImage(newImage);
+
+            response.Result = ResultValue.Success;
+            response.Data = relativePath;
+
+            return response;
+        }
+
+        public async Task<Stream?> GetDecryptedImageStreamAsync(string relativePath)
+        {
+            if (string.IsNullOrWhiteSpace(relativePath))
+            {
+                return null;
+            }
+
+            // Path traversal defense (ensuring the path is safe before combining)
+            if (relativePath.Contains("..") || relativePath.StartsWith("/") || relativePath.StartsWith("\\"))
+            {
+                // Log path traversal attempt!
+                return null;
+            }
+
+            var absoluteFilePath = Path.Combine(_customFilesRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+
+            if (!System.IO.File.Exists(absoluteFilePath))
+            {
+                return null;
+            }
+
+            // Read the encrypted file data from disk
+            using (var encryptedFileStream = new FileStream(absoluteFilePath, FileMode.Open, FileAccess.Read))
+            {
+                try
+                {
+                    // Decrypt the stream into a MemoryStream and return it
+                    return _encryptionService.DecryptStream(encryptedFileStream);
+                }
+                catch (CryptographicException)
+                {
+                    // CRITICAL: Log a decryption failure (indicates file corruption or key mismatch)
+                    return null;
+                }
+                catch (Exception)
+                {
+                    // Log other read/stream errors
+                    return null;
+                }
             }
         }
 

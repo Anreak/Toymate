@@ -3,6 +3,7 @@ using Services.Interfaces;
 using Shared.Dtos;
 using Shared.Dtos.SellerDtos;
 using Shared.Dtos.UserDtos;
+using System.Security.Claims;
 
 namespace WebApi.Controllers
 {
@@ -20,8 +21,8 @@ namespace WebApi.Controllers
         [HttpPost("create")]
         public async Task<ActionResult<BaseResponseDto>> CreateNewShop([FromBody] InsertSellerDto dto)
         {
-            var id = User?.Identity?.Name;
-            var result = await _sellerService.CreateNewShop(dto, id);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var result = await _sellerService.CreateNewShop(dto, userId);
             return Ok(result);
         }
 
@@ -34,9 +35,10 @@ namespace WebApi.Controllers
         }
 
         [HttpGet("/financial")]
-        public async Task<ActionResult<BaseResponseDto>> GetSellerFinancial(string sellerId)
+        public async Task<ActionResult<BaseResponseDto>> GetSellerFinancial()
         {
-            var result = await _sellerService.GetSellerFinancial(sellerId);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var result = await _sellerService.GetSellerFinancial(userId);
             return Ok(result);
         }
 

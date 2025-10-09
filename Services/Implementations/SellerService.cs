@@ -29,6 +29,10 @@ namespace Services.Implementations
         private readonly SellerdetailDAO _sellerdetailDAO = sellerdetailDAO;
         private readonly SellerfinancialDAO _sellerfinancialDAO = sellerfinancialDAO;
 
+        #region Manage
+
+        #endregion
+
         public async Task<BaseResponseDto> GetSeller(string userId)
         {
             var response = new BaseResponseDto();
@@ -78,9 +82,51 @@ namespace Services.Implementations
         }
 
 
-        public Task<BaseResponseDto> GetSellerFinancial(string sellerId)
+        public async Task<BaseResponseDto> GetSellerFinancial(string userId)
         {
-            throw new NotImplementedException();
+
+            var response = new BaseResponseDto();
+
+            if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out Guid id))
+            {
+                response = new BaseResponseDto()
+                {
+                    Result = ResultValue.Unauthorized,
+                    Message = "Invalid user ID"
+                };
+                return response;
+            }
+            try
+            {
+                if (await _userDAO.GetUserById(id, true) == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "User not found";
+                    return response;
+                }
+                var entity = await _sellerDao.GetByUserId(id, false, true);
+                if (entity == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller not found";
+                    return response;
+                }
+                var result = new SellerFinancialOutDto
+                {
+                    CurrentBalance = entity.Sellerfinancial?.CurrentBalance ?? 0,
+                    LastUpdated = entity.Sellerfinancial?.LastUpdated ?? DateTime.MinValue,
+                    YtdRevenue = entity.Sellerfinancial?.YtdRevenue ?? 0
+                };
+                response.Data = result;
+                response.Result = ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+
+            return response;
         }
         public async Task<BaseResponseDto> UpdateShopInformation(UpdateShopInformationDto dto, string userId)
         {
@@ -262,7 +308,8 @@ namespace Services.Implementations
                 {
                     return baseResponseDto;
                 }
-                if (await _userDAO.GetUserById(userAddressInDto.UserId, true) == null)
+                var user = await _userDAO.GetUserById(userAddressInDto.UserId, true);
+                if (user.Seller == null)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
                     baseResponseDto.Message = "User is not a seller.";
@@ -278,7 +325,10 @@ namespace Services.Implementations
                 }
                 var entity = AutoMapperConfig.Mapper.Map<Useraddress>(userAddressInDto);
                 entity.AddressType = AddressType.Business;
-                var detail = seller.Sellerdetail;
+
+                entity.RecipientPhoneNumber ??= user.PhoneNumber;
+                entity.RecipientName ??= user.UserName;
+
                 int affectedRow = await _useraddressDAO.Insert(entity);
                 if (affectedRow == 0)
                 {
@@ -287,6 +337,7 @@ namespace Services.Implementations
                     return baseResponseDto;
                 }
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                var detail = seller.Sellerdetail;
                 detail.BusinessAddressId = entity.Id;
                 int res = await _sellerdetailDAO.Update(detail);
                 if (res == 0)

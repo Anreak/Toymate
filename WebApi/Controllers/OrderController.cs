@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.OData.Routing.Controllers;
 using Services.Interfaces;
 using DAL.Models;
 using Shared.Dtos.OrderDtos;
+using System.Security.Claims;
 
 namespace WebApi.Controllers
 {
@@ -46,6 +47,28 @@ namespace WebApi.Controllers
                 return NoContent();
             return BadRequest(result);
         }
+
+
+        [HttpGet]
+        public async Task<IActionResult> GetUserOrderSellers()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!Guid.TryParse(userId, out Guid resId))
+            {
+                return Unauthorized();
+            }
+            var result = await _service.GetUserSellerOrders(resId);
+            if (result == null)
+                return BadRequest();
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            return BadRequest(result);
+        }
+
 
         [HttpPost("GetCost")]
         public async Task<IActionResult> GetCost([FromBody] OrderInsertDto entity)
