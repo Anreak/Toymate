@@ -50,6 +50,7 @@ namespace Services.DependencyInjection
             services.AddScoped<IProductService, ProductService>();
             services.AddScoped<IAddressService, AddressService>();
             services.AddScoped<IImageService, ImageService>();
+            services.AddScoped<IEncryptionService, EncryptionService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<IDiscountService, DiscountService>();

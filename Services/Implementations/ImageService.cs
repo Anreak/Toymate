@@ -13,9 +13,9 @@ namespace Services.Implementations
     {
         private readonly ProductimageDAO _context;
         private readonly string _customFilesRoot;
-        private readonly EncryptionService _encryptionService;
+        private readonly IEncryptionService _encryptionService;
 
-        public ImageService(IHostEnvironment hostEnvironment, ProductimageDAO context, EncryptionService encryptionService)
+        public ImageService(IHostEnvironment hostEnvironment, ProductimageDAO context, IEncryptionService encryptionService)
         {
             _context = context;
             // Use the same path defined in Program.cs
