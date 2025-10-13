@@ -10,32 +10,36 @@ namespace DAL.Implementations
             return dbContext.Sellers;
         }
 
-        public async Task<Seller?> GetById(uint id)
+        public async Task<Seller?> GetById(
+            uint id,
+            bool getDetail = false,
+            bool getFinancial = false,
+            bool getAddress = false)
         {
-            return await dbContext.Sellers.FirstOrDefaultAsync(s => s.Id == id);
+            var query = dbContext.Sellers.AsQueryable();
+
+            if (getDetail)
+            {
+                if(getAddress == true)
+                    query = query.Include(s => s.Sellerdetail).ThenInclude(sd => sd.BusinessAddress);
+                else
+                    query = query.Include(s => s.Sellerdetail);
+            }
+            if (getFinancial)
+                query = query.Include("Sellerfinancial");
+
+            return await query.FirstOrDefaultAsync(s => s.Id == id);
         }
 
         public async Task<Seller?> GetByUserId(Guid userId, bool getDetail = false, bool getFinancial = false)
         {
-            if (getDetail && getFinancial)
-            {
-                return await dbContext.Sellers
-                                      .Include("Sellerdetail")
-                                      .Include("Sellerfinancial")
-                                      .FirstOrDefaultAsync(s => s.UserId == userId);
-            }
+            var query = dbContext.Sellers.AsQueryable();
+
             if (getDetail)
-            {
-                return await dbContext.Sellers
-                                      .Include("Sellerdetail")
-                                      .FirstOrDefaultAsync(s => s.UserId == userId);
-            }
+                query = query.Include(s => s.Sellerdetail);
             if (getFinancial)
-            {
-                return await dbContext.Sellers
-                                      .Include("Sellerfinancial")
-                                      .FirstOrDefaultAsync(s => s.UserId == userId);
-            }
+                query = query.Include(s=>s.Sellerfinancial);
+
             return await dbContext.Sellers.FirstOrDefaultAsync(s => s.UserId == userId);
         }
 

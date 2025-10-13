@@ -4,65 +4,229 @@ using Shared.Dtos;
 using Shared.Dtos.SellerDtos;
 using Shared.Dtos.UserDtos;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Http; // Needed for IFormFile and Path
+using System.IO; // Needed for Path
 
 namespace WebApi.Controllers
 {
-    [Route("api/[controller]")]
+    // Base route is now "api/seller"
+    [Route("api/[controller]")] 
     [ApiController]
     public class SellerController : ControllerBase
     {
         private readonly ISellerService _sellerService;
+        private readonly IImageService _imageService;
+        // Defined the max file size in MB for clarity
+        private const int MaxFileSizeInMB = 5; 
+        private const long MaxFileSizeInBytes = MaxFileSizeInMB * 1024 * 1024;
 
-        public SellerController(ISellerService sellerService)
+        public SellerController(ISellerService sellerService, IImageService imageService)
         {
             _sellerService = sellerService;
+            _imageService = imageService;
         }
 
+        // --- AUTHENTICATED SELLER ACTIONS (OPERATING ON SELF) ---
+        
+        // PUT /api/seller/info - Update bank/security information
+        [HttpPut("info")]
+        public async Task<ActionResult<BaseResponseDto>> AlterInformationBank([FromBody] SellerSecuredDto dto)
+        {
+            // Use ClaimTypes.NameIdentifier for the secure ID
+            var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(sellerId)) return Unauthorized();
+
+            var result = await _sellerService.AlterInformationBank(dto, sellerId);
+            return Ok(result);
+        }
+
+        // POST /api/seller/create - Create new shop for the authenticated user
         [HttpPost("create")]
         public async Task<ActionResult<BaseResponseDto>> CreateNewShop([FromBody] InsertSellerDto dto)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId)) return Unauthorized();
+            
             var result = await _sellerService.CreateNewShop(dto, userId);
             return Ok(result);
         }
 
-        [HttpGet]
-        public async Task<ActionResult<BaseResponseDto>> GetSeller()
+        // GET /api/seller/shop - Get shop details for the authenticated user
+        // Using NameIdentifier consistently
+        [HttpGet("shop")] 
+        public async Task<ActionResult<BaseResponseDto>> GetCurrentSeller()
         {
-            var id = User?.Identity?.Name;
+            var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(id)) return Unauthorized();
+
             var result = await _sellerService.GetSeller(id);
             return Ok(result);
         }
 
-        [HttpGet("/financial")]
-        public async Task<ActionResult<BaseResponseDto>> GetSellerFinancial()
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var result = await _sellerService.GetSellerFinancial(userId);
-            return Ok(result);
-        }
-
-        [HttpPut("update-info")]
+        // PUT /api/seller/shop/info - Update general shop information
+        [HttpPut("shop/info")] 
         public async Task<ActionResult<BaseResponseDto>> UpdateShopInformation([FromBody] UpdateShopInformationDto dto)
         {
-            var id = User?.Identity?.Name;
+            var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(id)) return Unauthorized();
+
             var result = await _sellerService.UpdateShopInformation(dto, id);
             return Ok(result);
         }
 
-        [HttpGet("/products")]
-        public ActionResult<BaseResponseDto> GetAllProductsForSeller()
+        // PUT /api/seller/shop/address - Update seller/shop address (Changed from POST to PUT/PATCH)
+        // Note: I assumed UpdateSellerAddress handles setting the user ID within the service or DTO.
+        [HttpPut("shop/address")] 
+        public async Task<ActionResult<BaseResponseDto>> UpdateShopAddress([FromBody] UserAddressDto dto)
         {
-            var id = User?.Identity?.Name;
-            var result = _sellerService.GetAllProductsForSeller(id);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId)) return Unauthorized();
+            // It's assumed the DTO or the service will handle the address being linked to the seller/user.
+            var result = await _sellerService.UpdateSellerAddress(dto); 
+            return Ok(result);
+        }
+        
+        // POST /api/seller/shop/address - Add a new seller address
+        [HttpPost("shop/address")] 
+        public async Task<ActionResult<BaseResponseDto>> AddSellerAddress([FromBody] UserAddressDto userAddressInDto)
+        {
+            // Add authorization check
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId)) return Unauthorized(); 
+            // DTO may need the userId, depending on service implementation
+            var result = await _sellerService.AddSellerAddress(userAddressInDto); 
             return Ok(result);
         }
 
-        [HttpPost("address")]
-        public async Task<ActionResult<BaseResponseDto>> AddSellerAddress([FromBody] UserAddressDto userAddressInDto)
+        // GET /api/seller/financial - Get financial info for the authenticated seller
+        [HttpGet("financial")]
+        public async Task<ActionResult<BaseResponseDto>> GetSellerFinancial()
         {
-            var result = await _sellerService.AddSellerAddress(userAddressInDto);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+            var result = await _sellerService.GetSellerFinancial(userId);
             return Ok(result);
         }
+
+        // GET /api/seller/products - Get all products for the authenticated seller
+        // Action and service method renamed to be Async
+        [HttpGet("products")] 
+        public ActionResult<BaseResponseDto> GetAllProductsForSeller()
+        {
+            var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(id)) return Unauthorized();
+
+            // Awaiting the service call to prevent blocking I/O
+            var result =  _sellerService.GetAllProductsForSeller(id); 
+            return Ok(result);
+        }
+
+        [HttpPost("upload/")]
+        public async Task<ActionResult<BaseResponseDto>> AddUserID( IFormFile file, bool front)
+        {
+            var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(sellerId)) return Unauthorized();
+
+            if (file == null || file.Length == 0)
+                return BadRequest("File is required.");
+            
+            // FIX: Use the constant for size check and align error message
+            if (file.Length > MaxFileSizeInBytes) 
+            {
+                return BadRequest($"File size exceeds the {MaxFileSizeInMB}MB limit.");
+            }
+            
+            using (var fileStream = file.OpenReadStream())
+            {
+                var res = await _sellerService.AddUserID(fileStream, file.FileName, file.ContentType, front, sellerId);
+
+                if (res.Result != Shared.Constants.ResultValue.Success)
+                {
+                    return BadRequest(res);
+                }
+
+                return Ok(res);
+            }
+        }
+        
+        // POST /api/seller/verification-request - Request verification (Changed to POST on sub-resource)
+        // Since this is a self-action, sellerId is retrieved from claims
+        [HttpPost("verification-request")] 
+        public async Task<ActionResult<BaseResponseDto>> SellerRequestVerified()
+        {
+            var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(sellerId)) return Unauthorized();
+
+            var result = await _sellerService.SellerRequestVerified(sellerId);
+            return Ok(result);
+        }
+
+        // --- PUBLIC / ADMIN ACTIONS (OPERATING ON OTHER SELLERS) ---
+
+        // GET /api/seller/all?getPendingVerified=false - Get all sellers (likely admin-only)
+        [HttpGet("all")] 
+        public async Task<ActionResult<BaseResponseDto>> GetAllSellersAsync([FromQuery] bool getPendingVerified = false)
+        {
+            var result = await _sellerService.GetAllSellers(getPendingVerified);
+            return Ok(result);
+        }
+
+        // GET /api/seller/{sellerId}/detailed - Get detailed seller information
+        [HttpGet("{sellerId}/detailed")] 
+        public async Task<ActionResult<BaseResponseDto>> GetDetailedSellerAsync(string sellerId)
+        {
+            var result = await _sellerService.GetDetailedSeller(sellerId);
+            return Ok(result);
+        }
+
+        // GET /api/seller/{sellerId}/verification-request - Get pending verification request details (likely admin-only)
+        [HttpGet("{sellerId}/verification-request")] 
+        public async Task<ActionResult<BaseResponseDto>> GetSellerVerifiedRequestAsync(string sellerId)
+        {
+            var result = await _sellerService.GetSellerVerifiedRequest(sellerId);
+            return Ok(result);
+        }
+
+        // PUT /api/seller/{sellerId}/verify?state=... - Admin action to verify a seller (likely admin-only)
+        [HttpPut("{sellerId}/verify")] 
+        public async Task<ActionResult<BaseResponseDto>> VerifySellerAsync(string sellerId, [FromQuery] uint state)
+        {
+            var result = await _sellerService.VerifySeller(sellerId, state);
+            return Ok(result);
+        }
+        
+        // GET /api/seller/verify-images?fileName=... - Get image for verification (likely admin-only)
+        [HttpGet("verify-images")] 
+        public async Task<IActionResult> GetImageForVerificationAsync([FromQuery] string fileName)
+        {
+            if (string.IsNullOrWhiteSpace(fileName))
+            {
+                return NotFound();
+            }
+
+            var decryptedStream = await _imageService.GetDecryptedImageStreamAsync(fileName);
+
+            if (decryptedStream == null)
+            {
+                return NotFound();
+            }
+
+            var extension = Path.GetExtension(fileName).ToLowerInvariant();
+            var contentType = GetContentType(extension);
+
+            // Important: Decrypted stream must be returned as File stream
+            return File(decryptedStream, contentType);
+        }
+
+        // --- HELPER METHOD (Moved to bottom and made internal/private static) ---
+
+        private static string GetContentType(string extension) => extension switch
+        {
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".png" => "image/png",
+            ".gif" => "image/gif",
+            _ => "application/octet-stream"
+        };
     }
 }

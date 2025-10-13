@@ -7,7 +7,7 @@ namespace Shared.Dtos.TransactionDtos
         [Required]
         public uint Id { get; set; }
         [Required]
-        public int OrderId { get; set; }
+        public int SellerOrdersId { get; set; }
         [Required]
         public int SellerId { get; set; }
         [Required]

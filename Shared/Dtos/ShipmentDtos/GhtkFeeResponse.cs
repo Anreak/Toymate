@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Shared.Dtos.ShippingFeeDtos
+namespace Shared.Dtos.ShipmentDtos
 {
     public class GhtkFeeResponse
     {

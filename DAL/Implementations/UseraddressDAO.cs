@@ -17,7 +17,7 @@ namespace DAL.Implementations
 
         public IQueryable<Useraddress> GetByUserId(Guid userId)
         {
-            return dbContext.Useraddresses.Where(a => a.UserId == userId);
+            return dbContext.Useraddresses.Include("Province").Include("District").Include("Ward").Where(a => a.UserId == userId);
         }
 
         public async Task<int> Insert(Useraddress address)

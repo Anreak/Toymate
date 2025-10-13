@@ -9,9 +9,6 @@ public partial class Shipment
 
     public uint SellerOrderId { get; set; }
 
-    /// <summary>
-    /// Tên đơn vị vận chuyển
-    /// </summary>
     public string Carrier { get; set; } = null!;
 
     public string TrackingCode { get; set; } = null!;

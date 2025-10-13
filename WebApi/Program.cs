@@ -73,6 +73,11 @@ namespace WebApi
                     Scheme = "Bearer",
                     BearerFormat = "JWT"
                 });
+                options.MapType<IFormFile>(() => new OpenApiSchema
+                {
+                    Type = "string",
+                    Format = "binary"
+                });
                 options.AddSecurityRequirement(new OpenApiSecurityRequirement
                 {
                     { new OpenApiSecurityScheme { Reference = new OpenApiReference

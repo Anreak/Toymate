@@ -3,7 +3,7 @@ using DAL.Models;
 using Microsoft.EntityFrameworkCore;
 using Services.Interfaces;
 using Shared.Dtos.OrderDtos;
-using Shared.Dtos.ShippingFeeDtos;
+using Shared.Dtos.ShipmentDtos;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,9 +16,9 @@ namespace Services.Implementations
     public class GhtkShippingService : IGhtkShippingService
     {
         private readonly HttpClient _httpClient;
-        private readonly ProductDAO _productContext; 
-        private readonly UseraddressDAO _addressContext; 
-        private readonly SellerdetailDAO _sellerContext; 
+        private readonly ProductDAO _productContext;
+        private readonly UseraddressDAO _addressContext;
+        private readonly SellerdetailDAO _sellerContext;
 
         private const string BaseUrl = "https://services.giaohangtietkiem.vn";
         private const string ApiToken = "2UOc89FSnjjEkwYiACSSIJKnvOfVz0sosj5MB9f"; // Lấy từ tài khoản GHTK
@@ -37,7 +37,111 @@ namespace Services.Implementations
             _addressContext = addressContext;
             _sellerContext = sellerDAO;
         }
+        public async Task<string> CreateGhtkOrderAsync(
+            string sellerOrderId, // The internal ID of your order (Maps to "order.id")
+            string customerName, // Maps to "order.name"
+            string customerPhone, // Maps to "order.tel"
+            Useraddress shippingAddress,
+            IEnumerable<OrderItemsDto> orderItems,
+            decimal totalOrderValue)
+        {
+            var productIds = orderItems.Select(i => i.ProductId).ToList();
+            var products = await _productContext.GetProducts()
+                .Where(p => productIds.Contains(p.Id))
+                .ToListAsync();
 
+            if (!products.Any()) throw new Exception("Không tìm thấy thông tin sản phẩm để tính cân nặng.");
+
+            var sellerId = products.First().SellerId;
+            int totalWeight = 0;
+            foreach (var item in orderItems)
+            {
+                var product = products.FirstOrDefault(p => p.Id == item.ProductId);
+                if (product != null) totalWeight += (int)(product.Weight * item.Quantity);
+            }
+            if (totalWeight < 100) totalWeight = 100;
+
+            var sellerAddress = await GetSellerPickupAddress(sellerId);
+            if (sellerAddress == null) throw new Exception($"Không tìm thấy địa chỉ kinh doanh của Seller ID: {sellerId}.");
+
+            var fullRecipientAddress = await _addressContext.GetById(shippingAddress.Id);
+            if (fullRecipientAddress?.Province == null || fullRecipientAddress.District == null || fullRecipientAddress.Ward == null)
+                throw new Exception("Thông tin địa chỉ người nhận không đầy đủ.");
+
+            var ghtkProducts = orderItems.Select(item =>
+            {
+                var product = products.First(p => p.Id == item.ProductId);
+                return new
+                {
+                    name = product.Name,
+                    weight = product.Weight,
+                    quantity = item.Quantity,
+                    product_code = item.ProductId
+                };
+            }).ToList();
+
+            var requestBody = new
+            {
+                // Must match the "products" array key
+                products = ghtkProducts,
+
+                // Must match the "order" object key
+                order = new
+                {
+                    id = sellerOrderId,
+                    pick_name = sellerAddress.RecipientName ?? "ToyMate",
+                    pick_address = sellerAddress.AddressLine,
+                    pick_province = sellerAddress.Province.Name,
+                    pick_district = sellerAddress.District.Name,
+                    pick_ward = sellerAddress.Ward.Name,
+                    pick_tel = sellerAddress.RecipientPhoneNumber, // Sender phone
+
+                    name = customerName, // Recipient name
+                    address = fullRecipientAddress.AddressLine,
+                    province = fullRecipientAddress.Province.Name,
+                    district = fullRecipientAddress.District.Name,
+                    ward = fullRecipientAddress.Ward.Name,
+                    tel = customerPhone, 
+
+                    is_freeship = 0, 
+                    pick_date = DateTime.Now.ToString("yyyy-MM-dd"), 
+                    pick_money = (int)totalOrderValue,
+                    note = $"Đơn hàng {sellerOrderId} từ {customerName}",
+
+                    value = (int)(totalOrderValue / 100) *95, 
+                    transport = "road", 
+                    pick_option = "cod"
+                }
+            };
+
+            // --- 3. GỌI API GHTK ---
+            var requestUri = "/services/shipment/order"; // Assuming base URL/ver=1.5 is configured in HttpClient
+            var content = JsonContent.Create(requestBody);
+
+            var response = await _httpClient.PostAsync(requestUri, content);
+
+            if (response.IsSuccessStatusCode)
+            {
+                // Assuming GhtkCreateOrderResponse has properties like Success, Order.Label, Message
+                var result = await response.Content.ReadFromJsonAsync<GhtkOrderDto>();
+
+                if (result?.Success == true && !string.IsNullOrEmpty(result.Order?.Label))
+                {
+                    // Trả về mã vận đơn (Label/Mã đơn hàng GHTK)
+                    return result.Order.Label;
+                }
+                else
+                {
+                    var errorDetails = result?.Message ?? await response.Content.ReadAsStringAsync();
+                    throw new Exception($"Lỗi GHTK tạo đơn: {errorDetails}");
+                }
+            }
+            else
+            {
+                var errorBody = await response.Content.ReadAsStringAsync();
+                throw new HttpRequestException($"Lỗi HTTP gọi GHTK: {(int)response.StatusCode}. Chi tiết: {errorBody}");
+            }
+        }
         public async Task<decimal> CalculateShippingFeeAsync(
             Useraddress shippingAddress,
             IEnumerable<OrderItemsDto> orderItems,
@@ -84,16 +188,11 @@ namespace Services.Implementations
                 throw new Exception("Thông tin địa chỉ người nhận không đầy đủ.");
             }
 
-            // 4. XÂY DỰNG QUERY STRING
             var parameters = new Dictionary<string, string>
             {
-                // Địa chỉ LẤY HÀNG (từ SellerDetail)
                 {"pick_province", sellerAddress.Province.Name},
                 {"pick_district", sellerAddress.District.Name},
                 {"pick_ward", sellerAddress.Ward.Name},
-                // Có thể thêm pick_address và pick_street nếu cần chi tiết hơn
-                
-                // Địa chỉ NHẬN HÀNG (từ UserAddress)
                 {"address", fullRecipientAddress.AddressLine},
                 {"province", fullRecipientAddress.Province.Name},
                 {"district", fullRecipientAddress.District.Name},
@@ -146,7 +245,7 @@ namespace Services.Implementations
             // Load thông tin địa chỉ đầy đủ (Province, District, Ward)
             if (sellerDetail.BusinessAddressId != null)
             {
-                var businessAddress = await _addressContext.GetById(sellerDetail.BusinessAddressId??0);
+                var businessAddress = await _addressContext.GetById(sellerDetail.BusinessAddressId ?? 0);
 
                 return businessAddress;
             }

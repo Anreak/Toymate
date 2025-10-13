@@ -17,6 +17,6 @@ namespace Shared.Dtos.SellerDtos
         public string? Description { get; set; }
 
         public string ReceiptEmail { get; set; } = null!;
-        public bool IsVerified { get; set; }
+        public uint IsVerified { get; set; }
     }
 }

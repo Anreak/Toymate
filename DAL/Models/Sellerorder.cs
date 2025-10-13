@@ -32,4 +32,6 @@ public partial class Sellerorder
     public virtual Seller Seller { get; set; } = null!;
 
     public virtual Shipment? Shipment { get; set; }
+
+    public virtual ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
 }

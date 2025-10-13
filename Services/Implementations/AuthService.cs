@@ -58,7 +58,14 @@ namespace Services.Implementations
                 baseResponse.Message = "Invalid email or password.";
                 return baseResponse;
             }
-
+            if (!(user.IsActive ?? true) || user.IsBlacklisted)
+            {
+                baseResponse.Result = ResultValue.Failed;
+                baseResponse.Message = "Account is not activated. Please verify your email.";
+                return baseResponse;
+            }
+            user.LastLogin = DateTime.UtcNow;
+            await _userDao.UpdateUser(user);
             var token = _tokenService.CreateToken(user);
             baseResponse.Result = ResultValue.Success;
             baseResponse.Data = token;
@@ -225,7 +232,7 @@ namespace Services.Implementations
             passwordHash = Convert.ToBase64String(hashBytes);
         }
 
-        private static bool VerifyHashedPassword(string password, string passwordHash, string passwordSalt)
+        public static bool VerifyHashedPassword(string password, string passwordHash, string passwordSalt)
         {
             byte[] saltBytes = Convert.FromBase64String(passwordSalt);
             byte[] hashBytes = Convert.FromBase64String(passwordHash);

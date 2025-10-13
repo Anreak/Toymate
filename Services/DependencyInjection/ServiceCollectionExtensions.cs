@@ -48,6 +48,7 @@ namespace Services.DependencyInjection
 
             // Register services
             services.AddScoped<IProductService, ProductService>();
+            services.AddScoped<ISellerService, SellerService>();
             services.AddScoped<IAddressService, AddressService>();
             services.AddScoped<IImageService, ImageService>();
             services.AddScoped<IEncryptionService, EncryptionService>();
