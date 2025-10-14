@@ -1,0 +1,25 @@
+﻿stages:
+  - deploy
+
+deploy_to_vps:
+  stage: deploy
+  image: ubuntu:latest
+  only:
+    - main
+  before_script:
+    - apt-get update -yq
+    - apt-get install -yq openssh-client
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" | base64 -d > ~/.ssh/id_gitlab_ci
+    - chmod 600 ~/.ssh/id_gitlab_ci
+    - echo "VPS_IP is $VPS_IP"
+    - echo "VPS_USER is $VPS_USER"
+    - ssh-keyscan -H "$VPS_IP" >> ~/.ssh/known_hosts
+  script:
+    - |
+      ssh -i ~/.ssh/id_gitlab_ci "$VPS_USER@$VPS_IP" <<'EOF'
+      cd ~/grps/toymateweb
+      git pull
+      docker compose up -d --build
+      EOF
