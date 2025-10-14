@@ -1,6 +1,9 @@
 # Visual Studio
 *.vs/
 
+#Rider
+.idea
+
 # Binaries and build artifacts
 [Bb]in/
 [Oo]bj/
