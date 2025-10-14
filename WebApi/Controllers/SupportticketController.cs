@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.OData.Query;
 using Microsoft.AspNetCore.OData.Routing.Controllers;
 using Services.Interfaces;
 using DAL.Models;
+using Shared.Dtos.SupportticketDtos;
+using System.Security.Claims;
 
 namespace WebApi.Controllers
 {
@@ -14,9 +16,9 @@ namespace WebApi.Controllers
 
         [HttpGet]
         [EnableQuery]
-        public IActionResult Get()
+        public IActionResult Get(bool getProcessing = false, bool getCompleted = false)
         {
-            return Ok(_service.GetAll());
+            return Ok(_service.GetAll(getProcessing, getCompleted));
         }
 
         [HttpGet("{id}")]
@@ -31,9 +33,10 @@ namespace WebApi.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Insert([FromBody] Supportticket entity)
+        public async Task<IActionResult> Insert([FromBody] SupportTicketInDto entity)
         {
-            var result = await _service.Insert(entity);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var result = await _service.Insert(entity, userId);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok();
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
@@ -41,10 +44,10 @@ namespace WebApi.Controllers
             return BadRequest(result);
         }
 
-        [HttpPut]
-        public async Task<IActionResult> Update([FromBody] Supportticket entity)
+        [HttpGet("Process/{id}")]
+        public async Task<IActionResult> ProcessTicket(uint id)
         {
-            var result = await _service.Update(entity);
+            var result = await _service.ProcessTicket(id);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok();
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
@@ -54,10 +57,10 @@ namespace WebApi.Controllers
             return BadRequest(result);
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(uint id)
+        [HttpGet("Complete/{id}")]
+        public async Task<IActionResult> CompleteTicket(uint id)
         {
-            var result = await _service.Delete(id);
+            var result = await _service.CompleteTicket(id);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok();
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)

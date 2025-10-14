@@ -33,7 +33,7 @@ namespace WebApi.Controllers
         public async Task<ActionResult<BaseResponseDto>> AlterInformationBank([FromBody] SellerSecuredDto dto)
         {
             // Use ClaimTypes.NameIdentifier for the secure ID
-            var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var sellerId = User.FindFirstValue(ClaimTypes.Name);
             if (string.IsNullOrEmpty(sellerId)) return Unauthorized();
 
             var result = await _sellerService.AlterInformationBank(dto, sellerId);
@@ -56,7 +56,7 @@ namespace WebApi.Controllers
         [HttpGet("shop")] 
         public async Task<ActionResult<BaseResponseDto>> GetCurrentSeller()
         {
-            var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var id = User.FindFirstValue(ClaimTypes.Name);
             if (string.IsNullOrEmpty(id)) return Unauthorized();
 
             var result = await _sellerService.GetSeller(id);
@@ -79,9 +79,6 @@ namespace WebApi.Controllers
         [HttpPut("shop/address")] 
         public async Task<ActionResult<BaseResponseDto>> UpdateShopAddress([FromBody] UserAddressDto dto)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(userId)) return Unauthorized();
-            // It's assumed the DTO or the service will handle the address being linked to the seller/user.
             var result = await _sellerService.UpdateSellerAddress(dto); 
             return Ok(result);
         }
@@ -90,9 +87,6 @@ namespace WebApi.Controllers
         [HttpPost("shop/address")] 
         public async Task<ActionResult<BaseResponseDto>> AddSellerAddress([FromBody] UserAddressDto userAddressInDto)
         {
-            // Add authorization check
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(userId)) return Unauthorized(); 
             // DTO may need the userId, depending on service implementation
             var result = await _sellerService.AddSellerAddress(userAddressInDto); 
             return Ok(result);
@@ -114,7 +108,7 @@ namespace WebApi.Controllers
         [HttpGet("products")] 
         public ActionResult<BaseResponseDto> GetAllProductsForSeller()
         {
-            var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var id = User.FindFirstValue(ClaimTypes.Name);
             if (string.IsNullOrEmpty(id)) return Unauthorized();
 
             // Awaiting the service call to prevent blocking I/O
@@ -131,7 +125,6 @@ namespace WebApi.Controllers
             if (file == null || file.Length == 0)
                 return BadRequest("File is required.");
             
-            // FIX: Use the constant for size check and align error message
             if (file.Length > MaxFileSizeInBytes) 
             {
                 return BadRequest($"File size exceeds the {MaxFileSizeInMB}MB limit.");
@@ -166,9 +159,9 @@ namespace WebApi.Controllers
 
         // GET /api/seller/all?getPendingVerified=false - Get all sellers (likely admin-only)
         [HttpGet("all")] 
-        public async Task<ActionResult<BaseResponseDto>> GetAllSellersAsync([FromQuery] bool getPendingVerified = false)
+        public ActionResult<BaseResponseDto> GetAllSellersAsync([FromQuery] bool getPendingVerified = false)
         {
-            var result = await _sellerService.GetAllSellers(getPendingVerified);
+            var result =  _sellerService.GetAllSellers(getPendingVerified);
             return Ok(result);
         }
 

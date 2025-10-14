@@ -9,9 +9,6 @@ namespace Shared.Dtos.ChatmessageDtos
         public int ConversationId { get; set; }
 
         [Required]
-        public Guid SenderId { get; set; }
-
-        [Required]
         public string Message { get; set; } = null!;
 
     }

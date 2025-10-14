@@ -52,6 +52,7 @@ namespace Services.Implementations
                     Email = email,
                     UserName = userName,
                     IsActive = true, 
+                    
                     PasswordHash = hashed,
                     PasswordSalt = salted 
                 };

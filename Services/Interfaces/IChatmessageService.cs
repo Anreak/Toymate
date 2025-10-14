@@ -6,10 +6,10 @@ namespace Services.Interfaces
 {
     public interface IChatmessageService
     {
-        IQueryable<Chatmessage> GetAll();
-        Task<BaseResponseDto> GetById(uint id);
-        Task<BaseResponseDto> Insert(ChatmessageInsertDto entity);
+        BaseResponseDto GetByUserId(string id);
+        Task<BaseResponseDto> Initialize(ChatconversationInsertDto entity);
+        Task<BaseResponseDto> SendMessage(ChatmessageInsertDto entity, string userId);
         Task<BaseResponseDto> Update(ChatmessageUpdateDto entity);
-        Task<BaseResponseDto> Delete(uint id);
+        Task<BaseResponseDto> Delete(uint id, string userId);
     }
 }

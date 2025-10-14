@@ -18,6 +18,22 @@ namespace DAL.Implementations
                 .ThenInclude(a=>a.Orderitems).ThenInclude(o=>o.Product).FirstOrDefaultAsync(e => e.UserId == id);
         }
 
+        public async Task<Order?> GetByUserIdAndOrderId(Guid userId, uint orderId)
+        {
+            return await dbContext.Orders.Include(o => o.Sellerorders)
+                .ThenInclude(a => a.Orderitems).ThenInclude(o => o.Product)
+                .FirstOrDefaultAsync(e => e.UserId == userId && e.Id == orderId);
+        }
+
+        public async Task<Order?> GetByOrderIdAndSellerId(uint orderId, uint sellerId)
+        {
+            return await dbContext.Orders.Include(o => o.Sellerorders)
+                .ThenInclude(a => a.Orderitems).ThenInclude(o => o.Product)
+                .FirstOrDefaultAsync(e => e.Id == orderId && e.Sellerorders.Any(s => s.SellerId == sellerId));
+        }
+
+
+
         public async Task<Order?> GetById(uint id)
         {
             return await dbContext.Orders.FirstOrDefaultAsync(e => e.Id == id);

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.OData.Routing.Controllers;
 using Services.Interfaces;
 using DAL.Models;
 using Shared.Dtos.ChatmessageDtos;
+using System.Security.Claims;
 
 namespace WebApi.Controllers
 {
@@ -13,17 +14,11 @@ namespace WebApi.Controllers
     {
         private readonly IChatmessageService _service = service;
 
-        [HttpGet]
-        [EnableQuery]
-        public IActionResult Get()
-        {
-            return Ok(_service.GetAll());
-        }
-
         [HttpGet("{id}")]
-        public async Task<IActionResult> Get(uint id)
+        public IActionResult GetMessage()
         {
-            var result = await _service.GetById(id);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var result =  _service.GetByUserId(userId);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoData)
@@ -34,7 +29,8 @@ namespace WebApi.Controllers
         [HttpPost]
         public async Task<IActionResult> Insert([FromBody] ChatmessageInsertDto entity)
         {
-            var result = await _service.Insert(entity);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var result = await _service.SendMessage(entity, userId);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok();
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
@@ -42,23 +38,24 @@ namespace WebApi.Controllers
             return BadRequest(result);
         }
 
-        [HttpPut]
-        public async Task<IActionResult> Update([FromBody] ChatmessageUpdateDto entity)
-        {
-            var result = await _service.Update(entity);
-            if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
-            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
-                return NoContent();
-            if (result.Result == Shared.Constants.ResultValue.ModificationError)
-                return Conflict(result);
-            return BadRequest(result);
-        }
+        //[HttpPut]
+        //public async Task<IActionResult> Update([FromBody] ChatmessageUpdateDto entity)
+        //{
+        //    var result = await _service.Update(entity);
+        //    if (result.Result == Shared.Constants.ResultValue.Success)
+        //        return Ok();
+        //    if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
+        //        return NoContent();
+        //    if (result.Result == Shared.Constants.ResultValue.ModificationError)
+        //        return Conflict(result);
+        //    return BadRequest(result);
+        //}
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(uint id)
         {
-            var result = await _service.Delete(id);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var result = await _service.Delete(id, userId);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok();
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)

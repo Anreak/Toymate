@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
 using Shared.Dtos.UserDtos;
 using Shared.Constants;
+using DAL.Implementations;
 
 namespace WebApi.Controllers
 {
@@ -41,5 +42,60 @@ namespace WebApi.Controllers
             if (result.Result == ResultValue.NoColumnChanged) return NoContent();
             return BadRequest(result);
         }
+
+        [HttpPost("staff/Create")]
+        public async Task<IActionResult> AddStaff([FromBody] UserAddressDto userAddressDto)
+        {
+            var result = await _userService.AddUserAddress(userAddressDto);
+            if (result.Result == ResultValue.Success) return Ok(result);
+            if (result.Result == ResultValue.NoColumnChanged) return NoContent();
+            return BadRequest(result);
+        }
+
+        [HttpPost("Staff/Delete")]
+        public async Task<IActionResult> DeleteStaff([FromBody] UserAddressDto userAddressDto)
+        {
+            var result = await _userService.AddUserAddress(userAddressDto);
+            if (result.Result == ResultValue.Success) return Ok(result);
+            if (result.Result == ResultValue.NoColumnChanged) return NoContent();
+            return BadRequest(result);
+        }
+
+        [HttpPost("Staff/Update")]
+        public async Task<IActionResult> UpdateStaff([FromBody] UserAddressDto userAddressDto)
+        {
+            var result = await _userService.AddUserAddress(userAddressDto);
+            if (result.Result == ResultValue.Success) return Ok(result);
+            if (result.Result == ResultValue.NoColumnChanged) return NoContent();
+            return BadRequest(result);
+        }
+
+
+        //[HttpGet("user")]
+        //public async Task<IActionResult> GetAllUser()
+        //{
+        //    var result = await _userService.AddUserAddress(userAddressDto);
+        //    if (result.Result == ResultValue.Success) return Ok(result);
+        //    if (result.Result == ResultValue.NoColumnChanged) return NoContent();
+        //    return BadRequest(result);
+        //}
+
+        //[HttpPost("User_Profile/UpdatePassWord")]
+        //public async Task<IActionResult> UpdatePassword()
+        //{
+        //    var result = await _userService.AddUserAddress(userAddressDto);
+        //    if (result.Result == ResultValue.Success) return Ok(result);
+        //    if (result.Result == ResultValue.NoColumnChanged) return NoContent();
+        //    return BadRequest(result);
+        //}
+
+        //[HttpPost("User_Profile/UpdateProfile")]
+        //public async Task<IActionResult> UpdateUserProfile()
+        //{
+        //    var result = await _userService.AddUserAddress(userAddressDto);
+        //    if (result.Result == ResultValue.Success) return Ok(result);
+        //    if (result.Result == ResultValue.NoColumnChanged) return NoContent();
+        //    return BadRequest(result);
+        //}
     }
 }

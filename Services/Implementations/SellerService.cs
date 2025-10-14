@@ -91,7 +91,7 @@ namespace Services.Implementations
             return response;
         }
 
-        public async Task<BaseResponseDto> GetAllSellers(bool getPendingVerified = false)
+        public BaseResponseDto GetAllSellers(bool getPendingVerified = false)
         {
             var response = new BaseResponseDto();
             try

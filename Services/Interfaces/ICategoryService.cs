@@ -1,12 +1,13 @@
 using DAL.Models;
 using Shared.Dtos;
+using Shared.Dtos.CategoryDtos;
 using Shared.Dtos.CategoryDtos.InDto;
 
 namespace Services.Interfaces
 {
     public interface ICategoryService
     {
-        IQueryable<Category> GetAllCategories();
+        IQueryable<CategoryOutDto> GetAllCategories();
         Task<BaseResponseDto> GetCategoryById(uint categoryId);
         Task<BaseResponseDto> InsertCategory(InsertCategoryInDto category);
         Task<BaseResponseDto> UpdateCategory(UpdateCategoryInDto category);
