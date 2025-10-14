@@ -18,6 +18,9 @@
     networks:
       - shared-network
 
+volumes:
+  mysql_data:
+
 networks:
   shared-network:
     external: true
