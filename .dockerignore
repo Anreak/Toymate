@@ -1,0 +1,14 @@
+﻿# Bỏ qua các thư mục output của .NET
+**/bin
+**/obj
+
+# Bỏ qua các file và thư mục của Docker
+Dockerfile
+.dockerignore
+
+# Bỏ qua các thư mục của git và IDE
+.git
+.vs
+.vscode
+*.sln.DotSettings.user
+.idea
