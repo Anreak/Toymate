@@ -6,9 +6,6 @@
     container_name: toymate-api
     ports:
       - "5083:5083" # Ánh xạ cổng 8080 của máy tới cổng 8080 của container
-    depends_on:
-      mysql:
-        condition: service_healthy
     networks:
       - shared-network
         
