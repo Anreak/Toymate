@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
 using Shared.Dtos.DiscountDtos.InDto;
 using Shared.Constants;
+using Shared.Dtos.CategoryDtos;
+using DAL.Models;
 
 namespace WebApi.Controllers
 {
@@ -17,6 +19,7 @@ namespace WebApi.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(IQueryable<Discount>), StatusCodes.Status200OK)]
         public IActionResult GetAll()
         {
             var discounts = _discountService.GetAllDiscounts();
@@ -24,6 +27,8 @@ namespace WebApi.Controllers
         }
 
         [HttpGet("{id}")]
+
+        [ProducesResponseType(typeof(Discount), StatusCodes.Status200OK)]
         public async Task<IActionResult> Get(uint id)
         {
             var result = await _discountService.GetDiscountById(id);

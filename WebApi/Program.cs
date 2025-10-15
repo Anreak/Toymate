@@ -93,7 +93,7 @@ namespace WebApi
                 options.AddPolicy(name: policyName,
                                   builder =>
                                   {
-                                      builder.WithOrigins("http://103.90.225.114")
+                                      builder.AllowAnyOrigin() // Allows requests from any origin
                                              .AllowAnyHeader() // Allows all headers
                                              .WithMethods("GET", "POST", "PUT", "DELETE"); 
                                   });

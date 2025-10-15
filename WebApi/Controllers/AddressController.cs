@@ -1,4 +1,5 @@
 ﻿using DAL.Implementations;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
 using Shared.Dtos.AddressDtos;
@@ -7,6 +8,7 @@ namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class AddressController(IAddressService addressService) : ControllerBase
     {
         private readonly IAddressService _addressService = addressService;
