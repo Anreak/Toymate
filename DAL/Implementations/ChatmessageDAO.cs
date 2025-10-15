@@ -7,11 +7,6 @@ namespace DAL.Implementations
 {
     public class ChatmessageDAO(MarketplaceDbContext dbContext)
     {
-        public IQueryable<Chatmessage> GetAll()
-        {
-            return dbContext.Chatmessages;
-        }
-
         public async Task<Chatmessage?> GetById(uint id)
         {
             return await dbContext.Chatmessages.FirstOrDefaultAsync(e => e.Id == id);

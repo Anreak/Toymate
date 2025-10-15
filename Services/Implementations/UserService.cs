@@ -28,11 +28,14 @@ namespace Services.Implementations
                 {
                     AddressLine = ua.AddressLine,
                     DistrictId = ua.DistrictId,
+                    DistrictName = ua.District.Name,
                     IsDefault = ua.IsDefault,
+                    ProvinceName = ua.Province.Name,
                     ProvinceId = ua.ProvinceId,
                     RecipientName = ua.RecipientName,
                     RecipientPhoneNumber = ua.RecipientPhoneNumber,
                     WardId = ua.WardId,
+                    WardName = ua.Ward.Name
                 })];
             }
             catch (Exception ex)

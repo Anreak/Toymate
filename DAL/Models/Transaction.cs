@@ -7,7 +7,7 @@ public partial class Transaction
 {
     public uint Id { get; set; }
 
-    public uint OrderId { get; set; }
+    public uint SellerOrdersId { get; set; }
 
     public uint SellerId { get; set; }
 
@@ -27,7 +27,7 @@ public partial class Transaction
 
     public bool IsReversed { get; set; }
 
-    public virtual Order Order { get; set; } = null!;
-
     public virtual Seller Seller { get; set; } = null!;
+
+    public virtual Sellerorder SellerOrders { get; set; } = null!;
 }

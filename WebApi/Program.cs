@@ -73,19 +73,18 @@ namespace WebApi
                     Scheme = "Bearer",
                     BearerFormat = "JWT"
                 });
+                options.MapType<IFormFile>(() => new OpenApiSchema
+                {
+                    Type = "string",
+                    Format = "binary"
+                });
                 options.AddSecurityRequirement(new OpenApiSecurityRequirement
                 {
                     { new OpenApiSecurityScheme { Reference = new OpenApiReference
                         { Type = ReferenceType.SecurityScheme, Id = "Bearer" } }, Array.Empty<string>() }
                 });
+                options.OperationFilter<BaseResponseSchemaFilter>();
             });
-
-            builder.Services.AddScoped<IAuthService, AuthService>();
-            builder.Services.AddScoped<IAuthGoogleService, AuthGoogleService>();
-            builder.Services.AddScoped<ITokenService, TokenService>();
-            builder.Services.AddScoped<IMailService, MailService>();
-            builder.Services.AddScoped<UserDAO>();
-            builder.Services.AddScoped<VerificationTokenDAO>();
 
             builder.Services.AddServices();
             Services.Utils.AutoMapperConfig.Initialize();

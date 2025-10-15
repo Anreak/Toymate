@@ -20,6 +20,7 @@ public partial class Product
     public decimal Price { get; set; }
 
     public uint SoldItem { get; set; }
+
     public uint Quantity { get; set; }
 
     public DateTime CreatedAt { get; set; }

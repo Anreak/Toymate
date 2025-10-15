@@ -11,11 +11,24 @@ namespace Services.Interfaces
 {
     public interface ISellerService
     {
+        public Task<BaseResponseDto> AlterInformationBank(SellerSecuredDto dto, string sellerId);
+        public Task<BaseResponseDto> GetDetailedSeller(string sellerId);
+        public Task<BaseResponseDto> GetSellerVerifiedRequest(string sellerId);
+        public Task<BaseResponseDto> VerifySeller(string sellerId, uint state);
+        public BaseResponseDto GetAllSellers(bool getPendingVerified = false);
         public Task<BaseResponseDto> CreateNewShop(InsertSellerDto dto, string userId);
         public Task<BaseResponseDto> GetSeller(string sellerId);
-        public Task<BaseResponseDto> GetSellerFinancial(string sellerId);
+        public Task<BaseResponseDto> GetSellerFinancial(string userId);
         public Task<BaseResponseDto> UpdateShopInformation(UpdateShopInformationDto dto,string userId);
         public BaseResponseDto GetAllProductsForSeller(string sellerId);
         public Task<BaseResponseDto> AddSellerAddress(UserAddressDto userAddressInDto);
+        public Task<BaseResponseDto> AddUserID(
+            Stream fileStream,
+            string fileName,
+            string contentType,
+            bool front,
+            string sellerId);
+        public Task<BaseResponseDto> SellerRequestVerified(string sellerId);
+        public Task<BaseResponseDto> UpdateSellerAddress(UserAddressDto userAddressInDto);
     }
 }

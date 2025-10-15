@@ -13,6 +13,7 @@
         public decimal TotalSellerAmount { get; set; }
 
         public DateTime CreatedAt { get; set; }
+        public string TrackingCode { get; set; } = null!;
 
         public DateTime? ConfirmedAt { get; set; }
         public List<OrderItemBySellerOrderOutDtos> OrderItems { get; set; } = new List<OrderItemBySellerOrderOutDtos>();

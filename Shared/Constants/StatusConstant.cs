@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Shared.Constants
 {
-    public class OrderStatusConstant
+    public class StatusConstant
     {
         public const string Pending = "Pending";
         public const string Processing = "Processing";

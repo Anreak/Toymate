@@ -17,6 +17,17 @@ namespace DAL.Implementations
             return await dbContext.Chatconversations.FirstOrDefaultAsync(e => e.Id == id);
         }
 
+        public async Task<Chatconversation?> GetConversationBetweenUsers(Guid id1, Guid id2)
+        {
+            return await dbContext.Chatconversations.Include(a => a.Chatmessages).FirstOrDefaultAsync(
+                e => (e.User1Id == id1 || e.User2Id == id1) && (e.User1Id == id2 || e.User2Id == id2));
+        }
+
+        public IQueryable<Chatconversation> GetById(Guid id)
+        {
+            return dbContext.Chatconversations.Where(e => e.User1Id == id || e.User2Id == id);
+        }
+
         public async Task<int> Update(Chatconversation entity)
         {
             dbContext.Attach(entity);

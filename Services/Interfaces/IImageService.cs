@@ -12,6 +12,11 @@ namespace Services.Interfaces
             string fileName,
             string contentType // Optional, but good practice
         );
+        public Task<BaseResponseDto> SetEncryptedImageAsync(
+            Stream fileStream,
+            string fileName,
+            string contentType);
+        public Task<Stream?> GetDecryptedImageStreamAsync(string relativePath);
         bool DeletePhysicalFile(string relativePath);
         Task<BaseResponseDto> DeleteImagesByImageId(uint id);
     }

@@ -48,8 +48,10 @@ namespace Services.DependencyInjection
 
             // Register services
             services.AddScoped<IProductService, ProductService>();
+            services.AddScoped<ISellerService, SellerService>();
             services.AddScoped<IAddressService, AddressService>();
             services.AddScoped<IImageService, ImageService>();
+            services.AddScoped<IEncryptionService, EncryptionService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<IDiscountService, DiscountService>();
@@ -72,6 +74,7 @@ namespace Services.DependencyInjection
             services.AddScoped<IMailService, MailService>();
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<ITokenService, TokenService>();
+            services.AddScoped<IAuthGoogleService, AuthGoogleService>();
             return services;
         }
     }

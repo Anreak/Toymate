@@ -12,6 +12,7 @@ using Shared.Dtos.RefundDtos;
 using Shared.Dtos.ReviewDtos.InDto;
 using Shared.Dtos.ShoppingcartDtos;
 using Shared.Dtos.TransactionDtos;
+using Shared.Dtos.UserDtos;
 
 namespace Services.Utils
 {
@@ -30,20 +31,18 @@ namespace Services.Utils
                 cfg.CreateMap<UpdateCategoryInDto, Category>(MemberList.Source);
                 cfg.CreateMap<InsertDiscountInDto, Discount>(MemberList.Source);
                 cfg.CreateMap<UpdateDiscountInDto, Discount>(MemberList.Source);
-                //cfg.CreateMap<InsertProductCollectionInDto, Productcollection>(MemberList.Source);
-                //cfg.CreateMap<UpdateProductCollectionInDto, Productcollection>(MemberList.Source);
                 cfg.CreateMap<InsertReviewInDto, Review>(MemberList.Source);
                 cfg.CreateMap<UpdateReviewInDto, Review>(MemberList.Source);
                 cfg.CreateMap<ShoppingcartUpdateDto, Shoppingcart>(MemberList.Source);
                 cfg.CreateMap<ChatmessageInsertDto, Chatmessage>(MemberList.Source);
                 cfg.CreateMap<ChatmessageUpdateDto, Chatmessage>(MemberList.Source);
-                cfg.CreateMap<InternalbankdepositInsertDto, Internalbankdeposit>(MemberList.Source);
                 cfg.CreateMap<PayoutInsertDto, Payout>(MemberList.Source);
                 cfg.CreateMap<PayoutUpdateDto, Payout>(MemberList.Source);
                 cfg.CreateMap<RefundInsertDto, Refund>(MemberList.Source);
                 cfg.CreateMap<RefundUpdateDto, Refund>(MemberList.Source);
                 cfg.CreateMap<TransactionInsertDto, Transaction>(MemberList.Source);
                 cfg.CreateMap<TransactionUpdateDto, Transaction>(MemberList.Source);
+                cfg.CreateMap<UserAddressDto, Useraddress>(MemberList.Source);
 
                 // Or add mappings directly
                 // cfg.CreateMap<Source, Destination>();

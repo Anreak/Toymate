@@ -11,12 +11,14 @@ using System.Text;
 using System.Threading.Tasks;
 using DAL.Implementations;
 using Shared.Dtos.SellerDtos;
+using Shared.Dtos.AuthenticationDtos.InDto;
 
 namespace Services.Implementations
 {
     public class SellerService(UseraddressDAO useraddressDAO, ProvinceDAO provinceDAO,
         DistrictDAO districtDAO, WardDAO wardDAO, UserDAO userDAO, SellerDAO sellerDAO,
-        ProductDAO productDAO, SellerdetailDAO sellerdetailDAO, SellerfinancialDAO sellerfinancialDAO) : ISellerService
+        ProductDAO productDAO, SellerdetailDAO sellerdetailDAO, SellerfinancialDAO sellerfinancialDAO,
+        IImageService imageService) : ISellerService
     {
 
         private readonly UseraddressDAO _useraddressDAO = useraddressDAO;
@@ -28,6 +30,382 @@ namespace Services.Implementations
         private readonly ProductDAO _productDAO = productDAO;
         private readonly SellerdetailDAO _sellerdetailDAO = sellerdetailDAO;
         private readonly SellerfinancialDAO _sellerfinancialDAO = sellerfinancialDAO;
+        private readonly IImageService _imageService = imageService;
+
+        #region Staff/Manage
+        public async Task<BaseResponseDto> VerifySeller(string sellerId, uint state)
+        {
+            var response = new BaseResponseDto();
+            try
+            {
+                var sellerDetail = await _sellerDao.GetById(uint.Parse(sellerId), true);
+                if (sellerDetail == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller not found";
+                    return response;
+                }
+                if (sellerDetail.Sellerdetail == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller detail not found";
+                    return response;
+                }
+                if (state != SellerIsVerifiedState.Verified && state != SellerIsVerifiedState.Rejected)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Invalid state";
+                    return response;
+                }
+                if (sellerDetail.Sellerdetail.IsVerified != SellerIsVerifiedState.Pending)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller is not in pending state";
+                    return response;
+                }
+                if (state == SellerIsVerifiedState.Pending && state == SellerIsVerifiedState.Rejected)
+                {
+                    sellerDetail.Sellerdetail.IsVerified = state;
+                    var result = await _sellerdetailDAO.Update(sellerDetail.Sellerdetail);
+                    if (result == 0)
+                    {
+                        response.Result = ResultValue.NoColumnChanged;
+                        response.Message = "No column changed";
+                        return response;
+                    }
+                    response.Result = ResultValue.Success;
+                }
+                else
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Invalid state transition";
+                    return response;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+            return response;
+        }
+
+        public BaseResponseDto GetAllSellers(bool getPendingVerified = false)
+        {
+            var response = new BaseResponseDto();
+            try
+            {
+                var sellers = new List<Seller>();
+                if (getPendingVerified)
+                {
+                    sellers = _sellerDao.GetAllSellers()
+                        .Where(s => s.Sellerdetail != null && s.Sellerdetail.IsVerified == SellerIsVerifiedState.Pending)
+                        .ToList();
+                }
+                else
+                {
+                    sellers = _sellerDao.GetAllSellers().ToList();
+                }
+                if (sellers == null || sellers.Count == 0)
+                {
+                    response.Result = ResultValue.NoData;
+                    response.Message = "No sellers found";
+                    return response;
+                }
+                var result = sellers.Select(seller => new SellerOutDto
+                {
+                    Description = seller.Description,
+                    Id = seller.Id,
+                    IsVerified = seller.Sellerdetail?.IsVerified ?? 0,
+                    ReceiptEmail = seller.ReceiptEmail,
+                    ShopName = seller.ShopName
+                }).ToList();
+                response.Data = result;
+                response.Result = ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+            return response;
+        }
+
+        public async Task<BaseResponseDto> GetDetailedSeller(string sellerId)
+        {
+            var response = new BaseResponseDto();
+            try
+            {
+                var sellerDetail = await _sellerDao.GetById(uint.Parse(sellerId), true, true, true);
+                if (sellerDetail == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller not found";
+                    return response;
+                }
+                if (sellerDetail.Sellerdetail?.BusinessAddressId == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller detail not found";
+                    return response;
+                }
+                var ua =await _useraddressDAO.GetById(sellerDetail.Sellerdetail?.BusinessAddressId ?? 0);
+                var result = new DetailedSellerOutDto
+                {
+                    Description = sellerDetail.Description,
+                    Id = sellerDetail.Id,
+                    IsVerified = sellerDetail.Sellerdetail?.IsVerified ?? 0,
+                    ReceiptEmail = sellerDetail.ReceiptEmail,
+                    ShopName = sellerDetail.ShopName,
+                    CreatedAt = sellerDetail.CreatedAt,
+                    BankCode = sellerDetail.Sellerdetail?.BankCode,
+                    BankAccountNumber = sellerDetail.Sellerdetail?.BankAccountNumber,
+                    UserId = sellerDetail.UserId,
+                    BusinessAddress = ua != null ?
+                    new UserAddressOutDto
+                    {
+                        AddressLine = ua.AddressLine,
+                        DistrictId = ua.DistrictId,
+                        DistrictName = ua.District.Name,
+                        IsDefault = ua.IsDefault,
+                        ProvinceName = ua.Province.Name,
+                        ProvinceId = ua.ProvinceId,
+                        RecipientName = ua.RecipientName,
+                        RecipientPhoneNumber = ua.RecipientPhoneNumber,
+                        WardId = ua.WardId,
+                        WardName = ua.Ward.Name
+                    }
+                     : null,
+                    CurrentBalance = sellerDetail.Sellerfinancial?.CurrentBalance ?? 0,
+                    LastUpdated = sellerDetail.Sellerfinancial?.LastUpdated ?? DateTime.MinValue,
+                    YtdRevenue = sellerDetail.Sellerfinancial?.YtdRevenue ?? 0
+                };
+                response.Data = result;
+                response.Result = ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+            return response;
+        }
+
+        public async Task<BaseResponseDto> GetSellerVerifiedRequest(string sellerId)
+        {
+
+            var response = new BaseResponseDto();
+            try
+            {
+                var sellerDetail = await _sellerDao.GetById(uint.Parse(sellerId), true, true, true);
+                if (sellerDetail == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller not found";
+                    return response;
+                }
+                if (sellerDetail.Sellerdetail?.BusinessAddressId == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller detail not found";
+                    return response;
+                }
+                var ua = await _useraddressDAO.GetById(sellerDetail.Sellerdetail?.BusinessAddressId ?? 0);
+                var result = new VerifySellerOutDto
+                {
+                    Id = uint.Parse(sellerId),
+                    BankAccountNumber = sellerDetail.Sellerdetail?.BankAccountNumber,
+                    BankCode = sellerDetail.Sellerdetail?.BankCode,
+                    CitizenIdBackUrl = sellerDetail.Sellerdetail?.CitizenIdBackUrl,
+                    CitizenIdFrontUrl = sellerDetail.Sellerdetail?.CitizenIdFrontUrl,
+                    CitizenIdNumber = sellerDetail.Sellerdetail?.CitizenIdNumber,
+                    ShopName = sellerDetail.ShopName,
+                    UserId = sellerDetail.UserId 
+                };
+                response.Data = result;
+                response.Result = ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+            return response;
+        }
+        #endregion
+
+        public async Task<BaseResponseDto> SellerRequestVerified(string sellerId)
+        {
+            var response = new BaseResponseDto();
+            try
+            {
+                var sellerDetail = await _sellerDao.GetById(uint.Parse(sellerId), true);
+                if (sellerDetail == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller not found";
+                    return response;
+                }
+                if (sellerDetail.Sellerdetail == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller detail not found";
+                    return response;
+                }
+                if (sellerDetail.Sellerdetail.IsVerified != SellerIsVerifiedState.Unverified || sellerDetail.Sellerdetail.IsVerified != SellerIsVerifiedState.Rejected)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller is already verified";
+                    return response;
+                }
+                if (string.IsNullOrEmpty(sellerDetail.Sellerdetail.CitizenIdFrontUrl) ||
+                    string.IsNullOrEmpty(sellerDetail.Sellerdetail.CitizenIdBackUrl) ||
+                    string.IsNullOrEmpty(sellerDetail.Sellerdetail.CitizenIdNumber))
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Please upload citizen information";
+                    return response;
+                }
+                if (string.IsNullOrEmpty(sellerDetail.Sellerdetail.BankAccountNumber) || string.IsNullOrEmpty(sellerDetail.Sellerdetail.BankCode))
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Please provide full name";
+                    return response;
+                }
+                if (string.IsNullOrEmpty(sellerDetail.Sellerdetail.CitizenIdNumber))
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Please provide citizen ID number";
+                    return response;
+                }
+                sellerDetail.Sellerdetail.IsVerified = SellerIsVerifiedState.Pending; // Pending
+                var result = await _sellerdetailDAO.Update(sellerDetail.Sellerdetail);
+                if (result == 0)
+                {
+                    response.Result = ResultValue.NoColumnChanged;
+                    response.Message = "No column changed";
+                    return response;
+                }
+
+                response.Result = ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+            return response;
+        }
+
+        public async Task<BaseResponseDto> AlterInformationBank(SellerSecuredDto dto, string sellerId)
+        {
+            var response = new BaseResponseDto();
+            try
+            {
+                var sellerDetail = await _sellerDao.GetById(uint.Parse(sellerId), true);
+                var user = await _userDAO.GetUserById(sellerDetail.UserId, false);
+                if (user == null || !AuthService.VerifyHashedPassword(dto.Password, user.PasswordHash, user.PasswordSalt))
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Wrong Password";
+                    return response;
+                }
+                if (sellerDetail == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller not found";
+                    return response;
+                }
+                if (sellerDetail.Sellerdetail == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller detail not found";
+                    return response;
+                }
+                if (string.IsNullOrEmpty(dto.BankAccountNumber) || string.IsNullOrEmpty(dto.BankCode))
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Please provide full information";
+                    return response;
+                }
+                sellerDetail.Sellerdetail.BankAccountNumber = dto.BankAccountNumber;
+                sellerDetail.Sellerdetail.BankCode = dto.BankCode;
+                sellerDetail.Sellerdetail.CitizenIdNumber = dto.CitizenIdNumber;
+                var result = await _sellerdetailDAO.Update(sellerDetail.Sellerdetail);
+                if (result == 0)
+                {
+                    response.Result = ResultValue.NoColumnChanged;
+                    response.Message = "No column changed";
+                    return response;
+                }
+                response.Result = ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+            return response;
+        }
+
+        public async Task<BaseResponseDto> AddUserID(
+            Stream fileStream,
+            string fileName,
+            string contentType,
+            bool front,
+            string sellerId)
+        {
+            var response = new BaseResponseDto();
+            try
+            {
+                var sellerDetail = await _sellerDao.GetById(uint.Parse(sellerId), true);
+                if (sellerDetail == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller not found";
+                    return response;
+                }
+                if (fileStream == null || fileStream.Length == 0)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "File is empty";
+                    return response;
+                }
+                var pathResponse = await _imageService.SetEncryptedImageAsync(fileStream, fileName, contentType);
+                if (pathResponse.Message != null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = pathResponse.Message;
+                    return response;
+                }
+                if (sellerDetail.Sellerdetail != null)
+                {
+                    if (front)
+                    {
+                        sellerDetail.Sellerdetail.CitizenIdFrontUrl = pathResponse.Data.ToString();
+                    }
+                    else
+                    {
+                        sellerDetail.Sellerdetail.CitizenIdBackUrl = pathResponse.Data.ToString();
+                    }
+                }
+                var result = await _sellerdetailDAO.Update(sellerDetail.Sellerdetail);
+                if (result == 0)
+                {
+                    response.Result = ResultValue.NoColumnChanged;
+                    response.Message = "No column changed";
+                    return response;
+                }
+                response.Result = ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+            return response;
+        }
 
         public async Task<BaseResponseDto> GetSeller(string userId)
         {
@@ -50,7 +428,7 @@ namespace Services.Implementations
                     response.Message = "User not found";
                     return response;
                 }
-                var entity = await _sellerDao.GetByUserId(id,true);
+                var entity = await _sellerDao.GetByUserId(id, true);
                 if (entity == null)
                 {
                     response.Result = ResultValue.Failed;
@@ -61,7 +439,7 @@ namespace Services.Implementations
                 {
                     Description = entity.Description,
                     Id = entity.Id,
-                    IsVerified = entity.Sellerdetail?.IsVerified ?? false,
+                    IsVerified = entity.Sellerdetail?.IsVerified ?? 0,
                     ReceiptEmail = entity.ReceiptEmail,
                     ShopName = entity.ShopName
                 };
@@ -78,9 +456,51 @@ namespace Services.Implementations
         }
 
 
-        public Task<BaseResponseDto> GetSellerFinancial(string sellerId)
+        public async Task<BaseResponseDto> GetSellerFinancial(string userId)
         {
-            throw new NotImplementedException();
+
+            var response = new BaseResponseDto();
+
+            if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out Guid id))
+            {
+                response = new BaseResponseDto()
+                {
+                    Result = ResultValue.Unauthorized,
+                    Message = "Invalid user ID"
+                };
+                return response;
+            }
+            try
+            {
+                if (await _userDAO.GetUserById(id, true) == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "User not found";
+                    return response;
+                }
+                var entity = await _sellerDao.GetByUserId(id, false, true);
+                if (entity == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller not found";
+                    return response;
+                }
+                var result = new SellerFinancialOutDto
+                {
+                    CurrentBalance = entity.Sellerfinancial?.CurrentBalance ?? 0,
+                    LastUpdated = entity.Sellerfinancial?.LastUpdated ?? DateTime.MinValue,
+                    YtdRevenue = entity.Sellerfinancial?.YtdRevenue ?? 0
+                };
+                response.Data = result;
+                response.Result = ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+
+            return response;
         }
         public async Task<BaseResponseDto> UpdateShopInformation(UpdateShopInformationDto dto, string userId)
         {
@@ -114,7 +534,7 @@ namespace Services.Implementations
                 entity.ShopName = dto.ShopName ?? entity.ShopName;
                 entity.ReceiptEmail = dto.ReceiptEmail ?? entity.ReceiptEmail;
                 var result = await _sellerDao.Update(entity);
-                if(result == 0)
+                if (result == 0)
                 {
                     response.Result = ResultValue.NoColumnChanged;
                     response.Message = "No column changed";
@@ -180,7 +600,7 @@ namespace Services.Implementations
                 {
                     SellerId = newSeller.Id,
                     SellerType = SellerTypes.INDIVIDUAL,
-                    IsVerified = false,
+                    IsVerified = 0,
                 };
                 if (await _sellerdetailDAO.Insert(newDetail) == 0)
                 {
@@ -262,7 +682,8 @@ namespace Services.Implementations
                 {
                     return baseResponseDto;
                 }
-                if (await _userDAO.GetUserById(userAddressInDto.UserId, true) == null)
+                var user = await _userDAO.GetUserById(userAddressInDto.UserId, true);
+                if (user.Seller == null)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
                     baseResponseDto.Message = "User is not a seller.";
@@ -278,7 +699,15 @@ namespace Services.Implementations
                 }
                 var entity = AutoMapperConfig.Mapper.Map<Useraddress>(userAddressInDto);
                 entity.AddressType = AddressType.Business;
-                var detail = seller.Sellerdetail;
+                if (user.PhoneNumber == null && entity.RecipientPhoneNumber == null)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "Phone number is required.";
+                    return baseResponseDto;
+                }
+                entity.RecipientPhoneNumber ??= user.PhoneNumber;
+                entity.RecipientName ??= user.UserName;
+
                 int affectedRow = await _useraddressDAO.Insert(entity);
                 if (affectedRow == 0)
                 {
@@ -287,6 +716,82 @@ namespace Services.Implementations
                     return baseResponseDto;
                 }
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                var detail = seller.Sellerdetail;
+                detail.BusinessAddressId = entity.Id;
+                int res = await _sellerdetailDAO.Update(detail);
+                if (res == 0)
+                {
+                    baseResponseDto.Result = ResultValue.NoColumnChanged;
+                    baseResponseDto.Message = "System have problem";
+                    return baseResponseDto;
+                }
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            return baseResponseDto;
+        }
+        public async Task<BaseResponseDto> UpdateSellerAddress(UserAddressDto userAddressInDto)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                if (userAddressInDto == null)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = ErrorMessage.InvalidInput;
+                    return baseResponseDto;
+                }
+                if (!await ValidateUserAddress(baseResponseDto, userAddressInDto.UserId,
+                    userAddressInDto.ProvinceId, userAddressInDto.DistrictId, userAddressInDto.WardId))
+                {
+                    return baseResponseDto;
+                }
+                var user = await _userDAO.GetUserById(userAddressInDto.UserId, true);
+                if (user.Seller == null)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "User is not a seller.";
+                    return baseResponseDto;
+                }
+
+                var seller = await _sellerDao.GetByUserId(userAddressInDto.UserId, true);
+                if (seller.Sellerdetail?.BusinessAddressId != null)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "Seller already has a business address.";
+                    return baseResponseDto;
+                }
+                Useraddress useraddress = await _useraddressDAO.GetById(seller.Sellerdetail.BusinessAddressId ?? 0);
+                if (useraddress == null)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "Business address not found.";
+                    return baseResponseDto;
+                }
+                var entity = AutoMapperConfig.Mapper.Map<Useraddress>(userAddressInDto);
+                entity.AddressType = AddressType.Business;
+                entity.Id = useraddress.Id; // keep the same id
+                if (user.PhoneNumber == null && entity.RecipientPhoneNumber == null)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "Phone number is required.";
+                    return baseResponseDto;
+                }
+                entity.RecipientPhoneNumber ??= user.PhoneNumber;
+                entity.RecipientName ??= user.UserName;
+
+                int affectedRow = await _useraddressDAO.Update(entity);
+                if (affectedRow == 0)
+                {
+                    baseResponseDto.Result = ResultValue.NoColumnChanged;
+                    baseResponseDto.Message = "System have problem";
+                    return baseResponseDto;
+                }
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                var detail = seller.Sellerdetail;
                 detail.BusinessAddressId = entity.Id;
                 int res = await _sellerdetailDAO.Update(detail);
                 if (res == 0)

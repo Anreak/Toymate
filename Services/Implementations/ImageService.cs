@@ -5,24 +5,136 @@ using Services.Interfaces;
 using Shared.Constants;
 using Shared.Dtos;
 using Shared.Dtos.ProductDtos.InDto;
+using System.Security.Cryptography;
 
 namespace Services.Implementations
 {
     public class ImageService : IImageService
     {
         private readonly ProductimageDAO _context;
+        private readonly SellerdetailDAO _sellerContext;
         private readonly string _customFilesRoot;
+        private readonly string _securedFileRoot;
+        private readonly IEncryptionService _encryptionService;
 
-        public ImageService(IHostEnvironment hostEnvironment, ProductimageDAO context)
+        public ImageService(IHostEnvironment hostEnvironment, ProductimageDAO context, IEncryptionService encryptionService, SellerdetailDAO sellerContext)
         {
             _context = context;
             // Use the same path defined in Program.cs
             _customFilesRoot = Path.Combine(hostEnvironment.ContentRootPath, "ProductFiles");
+            _securedFileRoot = Path.Combine(hostEnvironment.ContentRootPath, "FileXps");
 
             if (!Directory.Exists(_customFilesRoot))
             {
                 Directory.CreateDirectory(_customFilesRoot);
+            }
+            if (!Directory.Exists(_securedFileRoot))
+            {
+                Directory.CreateDirectory(_securedFileRoot);
+            }
 
+            _encryptionService = encryptionService;
+            _sellerContext = sellerContext;
+        }
+
+        /// <summary>
+        /// Validates, encrypts, and saves the image file to the secure local storage.
+        /// </summary>
+        public async Task<BaseResponseDto> SetEncryptedImageAsync(
+            Stream fileStream,
+            string fileName,
+            string contentType)
+        {
+            BaseResponseDto response = new();
+
+            if (!IsValidFile(fileStream, fileName, contentType))
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = "Invalid file upload attempt detected. File signature or extension is invalid.";
+                return response;
+            }
+
+            // 2. Define paths and file name
+            var imageDirectory = "images";
+            var absoluteUploadsFolder = Path.Combine(_securedFileRoot, imageDirectory);
+
+            if (!Directory.Exists(absoluteUploadsFolder))
+            {
+                Directory.CreateDirectory(absoluteUploadsFolder);
+            }
+
+            var extension = Path.GetExtension(fileName);
+            var uniqueFileName = $"{Guid.NewGuid()}{extension}";
+            var absoluteFilePath = Path.Combine(absoluteUploadsFolder, uniqueFileName);
+            var relativePath = Path.Combine(imageDirectory, uniqueFileName).Replace("\\", "/");
+
+            if (fileStream.CanSeek)
+            {
+                fileStream.Seek(0, SeekOrigin.Begin);
+            }
+            else
+            {
+                response.Message = "Image Corrupted or non-seekable stream.";
+                response.Result = ResultValue.Failed;
+                return response;
+            }
+
+            try
+            {
+                using (var outputStream = new FileStream(absoluteFilePath, FileMode.Create))
+                {
+                    await _encryptionService.EncryptStreamAsync(fileStream, outputStream);
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Message = "An error occurred during file encryption and saving.";
+                response.Result = ResultValue.Failed;
+                return response;
+            }
+
+
+            response.Result = ResultValue.Success;
+            response.Data = relativePath;
+
+            return response;
+        }
+
+        public async Task<Stream?> GetDecryptedImageStreamAsync(string relativePath)
+        {
+            if (string.IsNullOrWhiteSpace(relativePath))
+            {
+                return null;
+            }
+
+            if (relativePath.Contains("..") || relativePath.StartsWith("/") || relativePath.StartsWith("\\"))
+            {
+                return null;
+            }
+
+            var absoluteFilePath = Path.Combine(_securedFileRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+
+            if (!System.IO.File.Exists(absoluteFilePath))
+            {
+                return null;
+            }
+
+            using (var encryptedFileStream = new FileStream(absoluteFilePath, FileMode.Open, FileAccess.Read))
+            {
+                try
+                {
+                    return await _encryptionService.DecryptStreamAsync(encryptedFileStream);
+                }
+                catch (CryptographicException)
+                {
+                    // CRITICAL: Log a decryption failure (indicates file corruption or key mismatch)
+                    return null;
+                }
+                catch (Exception)
+                {
+                    // Log other read/stream errors
+                    return null;
+                }
             }
         }
 
@@ -60,7 +172,7 @@ namespace Services.Implementations
             uint productId,
             Stream fileStream,
             string fileName,
-            string contentType) // Note: contentType isn't strictly needed for saving, but included for completeness
+            string contentType)
         {
             BaseResponseDto response = new();
 

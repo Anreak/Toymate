@@ -29,8 +29,15 @@ namespace Services.Implementations
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Name, sellerId)
+                new Claim(ClaimTypes.Name, sellerId),
             };
+
+
+            // Add a claim for each role the user has
+            foreach (var roleName in user.Roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, roleName.Name));
+            }
 
             var keyBytes = Encoding.UTF8.GetBytes(_config["Jwt:Key"]!);
             var key = new SymmetricSecurityKey(keyBytes);

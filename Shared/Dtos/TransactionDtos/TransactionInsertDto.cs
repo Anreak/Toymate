@@ -5,7 +5,7 @@ namespace Shared.Dtos.InsertTransactionDtos
     public class TransactionInsertDto
     {
         [Required]
-        public int OrderId { get; set; }
+        public int SellerOrdersId { get; set; }
         [Required]
         public int SellerId { get; set; }
         [Required]

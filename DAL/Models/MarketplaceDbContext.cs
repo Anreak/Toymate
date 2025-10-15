@@ -82,10 +82,9 @@ public partial class MarketplaceDbContext : DbContext
 
     public virtual DbSet<Ward> Wards { get; set; }
 
-
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseMySql("server=localhost;database=marketplace_db;user=root;password=23341", Microsoft.EntityFrameworkCore.ServerVersion.Parse("8.0.43-mysql"));
+        => optionsBuilder.UseMySql("server=103.90.225.114;database=marketplace_db;user=root;password=1234", Microsoft.EntityFrameworkCore.ServerVersion.Parse("8.0.43-mysql"));
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -567,9 +566,12 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasIndex(e => e.SellerId, "SellerId").IsUnique();
 
+            entity.Property(e => e.BankAccountNumber).HasMaxLength(255);
+            entity.Property(e => e.BankCode).HasMaxLength(10);
             entity.Property(e => e.BusinessLicenseUrl).HasMaxLength(255);
             entity.Property(e => e.CitizenIdBackUrl).HasMaxLength(255);
             entity.Property(e => e.CitizenIdFrontUrl).HasMaxLength(255);
+            entity.Property(e => e.IsVerified).HasDefaultValueSql("'0'");
             entity.Property(e => e.LastUpdatedAt)
                 .ValueGeneratedOnAddOrUpdate()
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
@@ -580,7 +582,6 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasOne(d => d.BusinessAddress).WithOne(p => p.Sellerdetail)
                 .HasForeignKey<Sellerdetail>(d => d.BusinessAddressId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_SellerDetails_UserAddresses");
 
             entity.HasOne(d => d.Seller).WithOne(p => p.Sellerdetail)
@@ -761,7 +762,7 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("transactions");
 
-            entity.HasIndex(e => e.OrderId, "IX_Transactions_OrderId");
+            entity.HasIndex(e => e.SellerOrdersId, "IX_Transactions_OrderId");
 
             entity.HasIndex(e => e.SellerId, "IX_Transactions_SellerId");
 
@@ -775,14 +776,14 @@ public partial class MarketplaceDbContext : DbContext
             entity.Property(e => e.TaxAmount).HasPrecision(15, 2);
             entity.Property(e => e.TransactionType).HasColumnType("enum('Payment','Refund','Payout')");
 
-            entity.HasOne(d => d.Order).WithMany(p => p.Transactions)
-                .HasForeignKey(d => d.OrderId)
-                .HasConstraintName("FK_Transactions_Orders");
-
             entity.HasOne(d => d.Seller).WithMany(p => p.Transactions)
                 .HasForeignKey(d => d.SellerId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Transactions_Sellers");
+
+            entity.HasOne(d => d.SellerOrders).WithMany(p => p.Transactions)
+                .HasForeignKey(d => d.SellerOrdersId)
+                .HasConstraintName("FK_Transactions_Orders");
         });
 
         modelBuilder.Entity<User>(entity =>

@@ -5,6 +5,7 @@ using Services.Interfaces;
 using Services.Utils;
 using Shared.Constants;
 using Shared.Dtos;
+using Shared.Dtos.CategoryDtos;
 using Shared.Dtos.CategoryDtos.InDto;
 
 namespace Services.Implementations
@@ -18,9 +19,14 @@ namespace Services.Implementations
             _categoryDAO = categoryDAO;
         }
 
-        public IQueryable<Category> GetAllCategories()
+        public IQueryable<CategoryOutDto> GetAllCategories()
         {
-            return _categoryDAO.GetAllCategories();
+            return _categoryDAO.GetAllCategories().Select(a=> new CategoryOutDto
+            {
+                Name = a.Name,
+                Description = a.Description,
+                Id = a.Id,
+            });
         }
 
         public async Task<BaseResponseDto> GetCategoryById(uint categoryId)
@@ -28,8 +34,18 @@ namespace Services.Implementations
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
             {
-                baseResponseDto.Data = await _categoryDAO.GetCategoryById(categoryId);
-                baseResponseDto.Result = baseResponseDto.Data == null ? ResultValue.NoData : ResultValue.Success;
+                var entity =  (await _categoryDAO.GetCategoryById(categoryId));
+                if (entity == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                    return baseResponseDto;
+                }
+                baseResponseDto.Data = new CategoryOutDto() {
+                Id = entity.Id,
+                Description = entity.Description,
+                Name = entity.Name,
+                };
             }
             catch (Exception ex)
             {

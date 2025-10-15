@@ -3,6 +3,7 @@ using DAL.Models;
 using Services.Interfaces;
 using Shared.Constants;
 using Shared.Dtos;
+using Shared.Dtos.SupportticketDtos;
 
 namespace Services.Implementations
 {
@@ -15,30 +16,31 @@ namespace Services.Implementations
             _dao = dao;
         }
 
-        public IQueryable<Supportticket> GetAll()
-        {
-            return _dao.GetAll();
-        }
 
         public async Task<BaseResponseDto> GetById(uint id)
         {
             var response = new BaseResponseDto();
-            response.Data = await _dao.GetById(id);
-            response.Result = response.Data == null ? ResultValue.NoData : ResultValue.Success;
-            return response;
-        }
-
-        public async Task<BaseResponseDto> Insert(Supportticket entity)
-        {
-            var response = new BaseResponseDto();
-            response.Result = await _dao.Insert(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
-            return response;
-        }
-
-        public async Task<BaseResponseDto> Update(Supportticket entity)
-        {
-            var response = new BaseResponseDto();
-            response.Result = await _dao.Update(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            try
+            {
+                var res = await _dao.GetById(id);
+                response.Result = res == null ? ResultValue.NoData : ResultValue.Success;
+                response.Data = new SupportTicketOutDto()
+                {
+                    Id = res.Id,
+                    Subject = res.Subject,
+                    Description = res.Description,
+                    CreatedAt = res.CreatedAt,
+                    Status = res.Status,
+                    UserId = res.UserId,
+                    ClosedAt = res.ClosedAt,
+                    UserName = res.User != null ? res.User.UserName : "Unknown"
+                };
+            }
+            catch (Exception)
+            {
+                response.Result = ResultValue.Failed;
+                return response;
+            }
             return response;
         }
 
@@ -52,6 +54,115 @@ namespace Services.Implementations
                 return response;
             }
             response.Result = await _dao.Delete(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            return response;
+        }
+
+        public IQueryable<SupportTicketOutDto> GetAll(bool getProcessing = false, bool getCompleted = false)
+        {
+            var query = _dao.GetAll();
+            if (!getProcessing && !getCompleted)
+            {
+                query = query.Where(t => t.Status == StatusConstant.Pending);
+            }
+            else if (!getCompleted)
+            {
+                query = query.Where(t => t.Status != StatusConstant.Completed);
+            }
+            else
+            {
+                query = query.Where(t => t.Status != StatusConstant.Processing);
+            }
+            return query.Select(res => new SupportTicketOutDto()
+            {
+                Id = res.Id,
+                Subject = res.Subject,
+                Description = res.Description,
+                CreatedAt = res.CreatedAt,
+                Status = res.Status,
+                UserId = res.UserId,
+                ClosedAt = res.ClosedAt,
+                UserName = res.User != null ? res.User.UserName : "Unknown"
+            });
+        }
+
+        public async Task<BaseResponseDto> Insert(SupportTicketInDto entity, string userId)
+        {
+            var response = new BaseResponseDto();
+            try
+            {
+                if (entity == null)
+                {
+                    response.Result = ResultValue.NoData;
+                    return response;
+                }
+                Guid guid = Guid.NewGuid();
+                if (string.IsNullOrEmpty(userId) || Guid.TryParse(userId, out guid))
+                {
+                    response.Result = ResultValue.Failed;
+                    return response;
+                }
+                var res = new Supportticket()
+                {
+                    CreatedAt = DateTime.UtcNow,
+                    Description = entity.Description,
+                    Subject = entity.Subject,
+                    Status = StatusConstant.Pending,
+                    UserId = guid
+                };
+                response.Result = await _dao.Insert(res) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                return response;
+            }
+            return response;
+        }
+
+        public async Task<BaseResponseDto> ProcessTicket(uint id)
+        {
+            var response = new BaseResponseDto();
+            try
+            {
+                var item = await _dao.GetById(id);
+                if (item == null)
+                {
+                    response.Result = ResultValue.NoData;
+                    return response;
+                }
+                item.Status = StatusConstant.Processing;
+                var res = await _dao.Update(item);
+                response.Result = res > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                return response;
+            }
+            return response;
+        }
+
+        public async Task<BaseResponseDto> CompleteTicket(uint id)
+        {
+            var response = new BaseResponseDto();
+            try
+            {
+                var item = await _dao.GetById(id);
+                if (item == null)
+                {
+                    response.Result = ResultValue.NoData;
+                    return response;
+                }
+                item.Status = StatusConstant.Completed;
+                item.ClosedAt = DateTime.UtcNow;
+                var res = await _dao.Update(item);
+                response.Result = res > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                return response;
+            }
             return response;
         }
     }

@@ -9,17 +9,13 @@ namespace DAL.Implementations
         {
             if (sellerId.HasValue)
             {
-                return dbContext.Products.Where(product => product.SellerId == sellerId.Value);
+                return dbContext.Products.Include("Category").Include("Collections").Where(product => product.SellerId == sellerId.Value);
             }
             return dbContext.Products.Include("Category").Include("Collections");
         }
 
-        public async Task<Product?> GetProductById(uint productId, int? sellerId =null)
+        public async Task<Product?> GetProductById(uint productId)
         {
-            if(sellerId.HasValue)
-            {
-                return await dbContext.Products.FirstOrDefaultAsync(product => product.Id == productId && product.SellerId == sellerId.Value);
-            }
             return await dbContext.Products.FirstOrDefaultAsync(product => product.Id == productId);
         }
 

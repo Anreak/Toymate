@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -16,6 +17,10 @@ namespace Services.Implementations
     {
         private readonly UserDAO _userDao;
         private readonly ITokenService _tokenService;
+
+
+        private const int Iterations = 1000000;
+        private const int HashSize = 64;
 
         public AuthGoogleService(UserDAO userDao, ITokenService tokenService)
         {
@@ -41,13 +46,15 @@ namespace Services.Implementations
             {
                 // Register a new user
                 var userName = userClaims.FindFirst(ClaimTypes.Name)?.Value ?? email.Split('@')[0];
+                CreatePasswordHash(Guid.NewGuid().ToString(),out string hashed, out string salted);
                 user = new User
                 {
                     Email = email,
                     UserName = userName,
-                    IsActive = true, // Social logins are typically auto-verified
-                    PasswordHash = "google", // Placeholder password hash
-                    PasswordSalt = "google" // Placeholder password salt
+                    IsActive = true, 
+                    
+                    PasswordHash = hashed,
+                    PasswordSalt = salted 
                 };
                 await _userDao.AddUser(user);
             }
@@ -57,6 +64,21 @@ namespace Services.Implementations
             baseResponse.Result = ResultValue.Success;
             baseResponse.Data = new { token, message = "Login successful." };
             return baseResponse;
+        }
+
+        private static void CreatePasswordHash(string password, out string passwordHash, out string passwordSalt)
+        {
+            byte[] saltBytes = RandomNumberGenerator.GetBytes(16);
+            passwordSalt = Convert.ToBase64String(saltBytes);
+
+            using var pbkdf2 = new Rfc2898DeriveBytes(
+                password,
+                saltBytes,
+                Iterations,
+                HashAlgorithmName.SHA512
+            );
+            byte[] hashBytes = pbkdf2.GetBytes(HashSize);
+            passwordHash = Convert.ToBase64String(hashBytes);
         }
     }
 }

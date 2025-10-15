@@ -1,6 +1,9 @@
 # Visual Studio
 *.vs/
 
+#Rider
+.idea
+
 # Binaries and build artifacts
 [Bb]in/
 [Oo]bj/
@@ -13,7 +16,7 @@
 *.sln.docstates
 
 # App configuration
-appsettings.json
+WebApi/appsettings.json
 
 # Image folder
 WebApi/ProductFiles/

@@ -14,7 +14,7 @@ namespace DAL.Implementations
 
         public async Task<Supportticket?> GetById(uint id)
         {
-            return await dbContext.Supporttickets.FirstOrDefaultAsync(e => e.Id == id);
+            return await dbContext.Supporttickets.Include(s=>s.User).FirstOrDefaultAsync(e => e.Id == id);
         }
 
         public async Task<int> Update(Supportticket entity)

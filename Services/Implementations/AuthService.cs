@@ -58,7 +58,14 @@ namespace Services.Implementations
                 baseResponse.Message = "Invalid email or password.";
                 return baseResponse;
             }
-
+            if (!(user.IsActive ?? true) || user.IsBlacklisted)
+            {
+                baseResponse.Result = ResultValue.Failed;
+                baseResponse.Message = "Account is not activated. Please verify your email.";
+                return baseResponse;
+            }
+            user.LastLogin = DateTime.UtcNow;
+            await _userDao.UpdateUser(user);
             var token = _tokenService.CreateToken(user);
             baseResponse.Result = ResultValue.Success;
             baseResponse.Data = token;
@@ -68,6 +75,8 @@ namespace Services.Implementations
         public async Task<BaseResponseDto> RegisterAsync(RegisterDto registerDto)
         {
             var baseResponse = new BaseResponseDto();
+
+            // 1. Validation: Check if the email is already registered
             if (await _userDao.GetUserByEmail(registerDto.Email) != null)
             {
                 baseResponse.Result = ResultValue.Failed;
@@ -75,25 +84,22 @@ namespace Services.Implementations
                 return baseResponse;
             }
 
-            CreatePasswordHash(registerDto.Password, out var passwordHash, out var passwordSalt);
+            // 2. Core Logic: Call the new dedicated method to add the user
+            // Assuming _userDao is your service/layer containing the new AddUserAsync
+            var newUser = await AddUserAsync(
+                registerDto.UserName,
+                registerDto.Email,
+                registerDto.Password
+            );
 
-            var user = new User
-            {
-                Id = Guid.NewGuid(),
-                UserName = registerDto.UserName,
-                Email = registerDto.Email,
-                PasswordHash = passwordHash,
-                PasswordSalt = passwordSalt,
-                IsActive = false,                
-                CreatedAt = DateTime.UtcNow
-            };
-
-            await _userDao.AddUser(user);
+            // 3. Response: Handle post-creation steps (like sending email) and return success
+            // Optional: Trigger a verification email process here using the newUser.Id or newUser.Email
 
             baseResponse.Result = ResultValue.Success;
             baseResponse.Message = "Registration successful. A verification email will be sent to you.";
             return baseResponse;
         }
+
 
         public async Task<BaseResponseDto> SendEmailVerificationTokenAsync(string email)
         {
@@ -225,7 +231,7 @@ namespace Services.Implementations
             passwordHash = Convert.ToBase64String(hashBytes);
         }
 
-        private static bool VerifyHashedPassword(string password, string passwordHash, string passwordSalt)
+        public static bool VerifyHashedPassword(string password, string passwordHash, string passwordSalt)
         {
             byte[] saltBytes = Convert.FromBase64String(passwordSalt);
             byte[] hashBytes = Convert.FromBase64String(passwordHash);
@@ -246,5 +252,34 @@ namespace Services.Implementations
             var hashedTokenBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(token));
             return Convert.ToBase64String(hashedTokenBytes);
         }
+
+        #region outerMethod
+        public async Task<User> AddUserAsync(string userName, string email, string password)
+        {
+            // 1. Hash the password
+            // NOTE: CreatePasswordHash is assumed to be accessible within this service/utility
+            CreatePasswordHash(password, out var passwordHash, out var passwordSalt);
+
+            // 2. Create the User object
+            var user = new User
+            {
+                Id = Guid.NewGuid(),
+                UserName = userName,
+                Email = email,
+                PasswordHash = passwordHash,
+                PasswordSalt = passwordSalt,
+                IsActive = false,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            // 3. Add the user to the database
+            // Assuming _userDao is now a repository/context or you're implementing the save here
+            await _userDao.AddUser(user); // If AddUser just saves the entity
+
+            // Or: await _context.Users.AddAsync(user); await _context.SaveChangesAsync();
+
+            return user;
+        }
+        #endregion
     }
 }

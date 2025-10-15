@@ -13,19 +13,23 @@ public partial class Sellerdetail
 
     public uint? BusinessAddressId { get; set; }
 
-    public string? CitizenIdNumber { get; set; } = null!;
+    public string? CitizenIdNumber { get; set; }
 
-    public string? CitizenIdFrontUrl { get; set; } = null!;
+    public string? CitizenIdFrontUrl { get; set; }
 
-    public string? CitizenIdBackUrl { get; set; } = null!;
+    public string? CitizenIdBackUrl { get; set; }
 
     public string? BusinessLicenseUrl { get; set; }
 
-    public bool IsVerified { get; set; }
+    public string? BankCode { get; set; }
+
+    public string? BankAccountNumber { get; set; }
+
+    public uint? IsVerified { get; set; }
 
     public DateTime LastUpdatedAt { get; set; }
 
-    public virtual Useraddress BusinessAddress { get; set; } = null!;
+    public virtual Useraddress? BusinessAddress { get; set; }
 
     public virtual Seller Seller { get; set; } = null!;
 }
