@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.OData.Routing.Controllers;
 using Services.Interfaces;
 using DAL.Models;
 using Shared.Dtos.BlacklistedentryDtos;
+using Shared.Dtos.AddressDtos;
+using Shared.Dtos.ChatmessageDtos;
 
 namespace WebApi.Controllers
 {
@@ -21,6 +23,7 @@ namespace WebApi.Controllers
         }
 
         [HttpGet("{id}")]
+        [ProducesResponseType(typeof(ChatconversatiOutDto), StatusCodes.Status200OK)]
         public async Task<IActionResult> Get(uint id)
         {
             var result = await _service.GetById(id);

@@ -10,7 +10,6 @@ namespace WebApi.Controllers
     {
         private readonly ICategoryService _categoryService;
 
-        // Use constructor injection to get an instance of ICategoryService
         public CategoryController(ICategoryService categoryService)
         {
             _categoryService = categoryService;

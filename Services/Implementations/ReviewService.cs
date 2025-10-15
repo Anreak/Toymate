@@ -6,6 +6,7 @@ using Services.Utils;
 using Shared.Constants;
 using Shared.Dtos;
 using Shared.Dtos.ReviewDtos.InDto;
+using Shared.Dtos.ReviewDtos.OutDto;
 
 namespace Services.Implementations
 {
@@ -19,19 +20,21 @@ namespace Services.Implementations
         }
 
         public IQueryable<Review> GetAllReviews()
-        {
-            return _reviewDAO.GetAllReviews()
-                             .OrderByDescending(r => r.CreatedAt)
-                             .AsNoTracking();
-        }
+            => _reviewDAO.GetAllReviews().OrderByDescending(r => r.CreatedAt).AsNoTracking();
 
         public async Task<BaseResponseDto> GetReviewById(uint id)
         {
-            BaseResponseDto res = new BaseResponseDto();
+            var res = new BaseResponseDto();
             try
             {
-                res.Data = await _reviewDAO.GetReviewById(id);
-                res.Result = res.Data == null ? ResultValue.NoData : ResultValue.Success;
+                var entity = await _reviewDAO.GetReviewById(id);
+                if (entity == null)
+                {
+                    res.Result = ResultValue.NoData;
+                    return res;
+                }
+                res.Data = AutoMapperConfig.Mapper.Map<ReviewViewOutDto>(entity);
+                res.Result = ResultValue.Success;
             }
             catch
             {
@@ -42,22 +45,14 @@ namespace Services.Implementations
         }
 
         public IQueryable<Review> GetReviewsByProductId(uint productId)
-        {
-            return _reviewDAO.GetReviewsByProductId(productId)
-                             .OrderByDescending(r => r.CreatedAt)
-                             .AsNoTracking();
-        }
+            => _reviewDAO.GetReviewsByProductId(productId).OrderByDescending(r => r.CreatedAt).AsNoTracking();
 
         public IQueryable<Review> GetReviewsByUserId(Guid userId)
-        {
-            return _reviewDAO.GetReviewsByUserId(userId)
-                             .OrderByDescending(r => r.CreatedAt)
-                             .AsNoTracking();
-        }
+            => _reviewDAO.GetReviewsByUserId(userId).OrderByDescending(r => r.CreatedAt).AsNoTracking();
 
         public async Task<BaseResponseDto> InsertReview(InsertReviewInDto dto)
         {
-            BaseResponseDto res = new BaseResponseDto();
+            var res = new BaseResponseDto();
 
             if (dto.Rating < 1 || dto.Rating > 5)
             {
@@ -68,8 +63,8 @@ namespace Services.Implementations
 
             try
             {
-                bool dup = _reviewDAO.GetReviewsByProductId((uint)dto.ProductId)
-                                     .Any(r => r.UserId == dto.UserId);
+                // 1 user chỉ 1 review / product
+                bool dup = _reviewDAO.GetReviewsByProductId((uint)dto.ProductId).Any(r => r.UserId == dto.UserId);
                 if (dup)
                 {
                     res.Result = ResultValue.ModificationError;
@@ -82,7 +77,7 @@ namespace Services.Implementations
 
                 int affected = await _reviewDAO.InsertReview(entity);
                 res.Result = affected == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
-                res.Data = entity;
+                res.Data = AutoMapperConfig.Mapper.Map<ReviewViewOutDto>(entity);
             }
             catch (DbUpdateException)
             {
@@ -99,7 +94,7 @@ namespace Services.Implementations
 
         public async Task<BaseResponseDto> UpdateReview(UpdateReviewInDto dto)
         {
-            BaseResponseDto res = new BaseResponseDto();
+            var res = new BaseResponseDto();
             try
             {
                 if (dto.Rating < 1 || dto.Rating > 5)
@@ -127,7 +122,7 @@ namespace Services.Implementations
                 AutoMapperConfig.Mapper.Map(dto, existing);
                 int affected = await _reviewDAO.UpdateReview(existing);
                 res.Result = affected == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
-                res.Data = existing;
+                res.Data = AutoMapperConfig.Mapper.Map<ReviewViewOutDto>(existing);
             }
             catch (DbUpdateException)
             {
@@ -144,7 +139,7 @@ namespace Services.Implementations
 
         public async Task<BaseResponseDto> DeleteReview(uint id)
         {
-            BaseResponseDto res = new BaseResponseDto();
+            var res = new BaseResponseDto();
             try
             {
                 var entity = await _reviewDAO.GetReviewById(id);

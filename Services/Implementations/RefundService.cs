@@ -6,6 +6,7 @@ using Services.Utils;
 using Shared.Constants;
 using Shared.Dtos;
 using Shared.Dtos.RefundDtos;
+using Shared.Dtos.RefundDtos.OutDto;
 
 namespace Services.Implementations
 {
@@ -21,24 +22,25 @@ namespace Services.Implementations
         }
 
         public IQueryable<Refund> GetAll()
-        {
-            return _dao.GetAll()
-                       .OrderByDescending(r => r.RequestDate)
-                       .AsNoTracking();
-        }
+            => _dao.GetAll().OrderByDescending(r => r.RequestDate).AsNoTracking();
 
         public async Task<BaseResponseDto> GetById(uint id)
         {
-            var response = new BaseResponseDto();
-            response.Data = await _dao.GetById(id);
-            response.Result = response.Data == null ? ResultValue.NoData : ResultValue.Success;
-            return response;
+            var res = new BaseResponseDto();
+            var entity = await _dao.GetById(id);
+            if (entity == null)
+            {
+                res.Result = ResultValue.NoData;
+                return res;
+            }
+            res.Result = ResultValue.Success;
+            res.Data = AutoMapperConfig.Mapper.Map<RefundViewOutDto>(entity);
+            return res;
         }
 
         public async Task<BaseResponseDto> Insert(RefundInsertDto dto)
         {
             var res = new BaseResponseDto();
-
             try
             {
                 var order = await _db.Orders.FirstOrDefaultAsync(o => o.Id == dto.OrderId && o.UserId == dto.UserId);
@@ -71,21 +73,19 @@ namespace Services.Implementations
                     Amount = dto.Amount,
                     Reason = dto.Reason ?? string.Empty,
                     Status = "Pending",
-                    RequestDate = DateTime.UtcNow,
-                    CompletionDate = null,
-                    RefundTransactionId = null
+                    RequestDate = DateTime.UtcNow
                 };
 
-                res.Result = await _dao.Insert(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
-                res.Data = entity;
-                return res;
+                var changed = await _dao.Insert(entity);
+                res.Result = changed == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                res.Data = AutoMapperConfig.Mapper.Map<RefundViewOutDto>(entity);
             }
             catch
             {
                 res.Result = ResultValue.Failed;
                 res.Message = ErrorMessage.ServerError;
-                return res;
             }
+            return res;
         }
 
         public async Task<BaseResponseDto> Update(RefundUpdateDto dto)
@@ -139,7 +139,6 @@ namespace Services.Implementations
                         r.Status = "Completed";
                         r.CompletionDate = DateTime.UtcNow;
                         r.RefundTransactionId = dto.RefundTransactionId;
-
                         break;
 
                     default:
@@ -148,36 +147,34 @@ namespace Services.Implementations
                         return res;
                 }
 
-
-                res.Result = await _dao.Update(r) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
-                res.Data = r;
-                return res;
+                var changed = await _dao.Update(r);
+                res.Result = changed == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                res.Data = AutoMapperConfig.Mapper.Map<RefundViewOutDto>(r);
             }
             catch (DbUpdateException)
             {
                 res.Result = ResultValue.ModificationError;
                 res.Message = ErrorMessage.ServerError;
-                return res;
             }
             catch
             {
                 res.Result = ResultValue.Failed;
                 res.Message = ErrorMessage.ServerError;
-                return res;
             }
+            return res;
         }
 
         public async Task<BaseResponseDto> Delete(uint id)
         {
-            var response = new BaseResponseDto();
+            var res = new BaseResponseDto();
             var entity = await _dao.GetById(id);
             if (entity == null)
             {
-                response.Result = ResultValue.NoData;
-                return response;
+                res.Result = ResultValue.NoData;
+                return res;
             }
-            response.Result = await _dao.Delete(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
-            return response;
+            res.Result = await _dao.Delete(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            return res;
         }
     }
 }
