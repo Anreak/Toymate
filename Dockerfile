@@ -11,7 +11,6 @@ COPY ToyMate.sln .
 COPY DAL/*.csproj DAL/
 COPY Services/*.csproj Services/
 COPY Shared/*.csproj Shared/
-COPY ToyMate.Web/*.csproj ToyMate.Web/
 COPY WebApi/*.csproj WebApi/
 
 # Phục hồi các gói phụ thuộc (dependencies) cho toàn bộ solution
