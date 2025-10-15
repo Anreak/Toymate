@@ -5,8 +5,12 @@ namespace DAL.Implementations
 {
     public class UserDAO(MarketplaceDbContext dbContext)
     {
-        public IQueryable<User> GetAllUsers()
+        public IQueryable<User> GetAllUsers(bool getRole = false)
         {
+            if (getRole)
+            {
+                return dbContext.Users.Include("Roles");
+            }
             return dbContext.Users;
         }
 

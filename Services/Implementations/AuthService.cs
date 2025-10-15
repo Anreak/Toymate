@@ -96,7 +96,7 @@ namespace Services.Implementations
             // Optional: Trigger a verification email process here using the newUser.Id or newUser.Email
 
             baseResponse.Result = ResultValue.Success;
-            baseResponse.Message = "Registration successful. A verification email will be sent to you.";
+            baseResponse.Message = "Registration successful.";
             return baseResponse;
         }
 
@@ -254,7 +254,7 @@ namespace Services.Implementations
         }
 
         #region outerMethod
-        public async Task<User> AddUserAsync(string userName, string email, string password)
+        public async Task<User> AddUserAsync(string userName, string email, string password, bool isStaff = false)
         {
             // 1. Hash the password
             // NOTE: CreatePasswordHash is assumed to be accessible within this service/utility
@@ -269,7 +269,14 @@ namespace Services.Implementations
                 PasswordHash = passwordHash,
                 PasswordSalt = passwordSalt,
                 IsActive = false,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow,
+                Roles = isStaff ? new List<Role>
+                {
+                    new Role { Name = RoleConstant.Staff }
+                }:
+                [
+                    new Role { Name = RoleConstant.User }
+                ]
             };
 
             // 3. Add the user to the database

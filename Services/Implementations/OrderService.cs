@@ -12,7 +12,7 @@ namespace Services.Implementations
 {
     public class OrderService(OrderDAO dao, IGhtkShippingService ghtkService, OrderitemDAO orderitemDAO,
         UseraddressDAO useraddressDAO, ProductDAO productDAO, DiscountDAO discountDAO, SellerorderDAO sellerorderDAO,
-        SellerDAO sellerDAO) : IOrderService
+        SellerDAO sellerDAO, UserDAO userDAO) : IOrderService
     {
         private readonly OrderDAO _dao = dao;
         private readonly OrderitemDAO _itemDao = orderitemDAO;
@@ -22,6 +22,7 @@ namespace Services.Implementations
         private readonly IGhtkShippingService _ghtkService = ghtkService;
         private readonly SellerorderDAO _sellerOrderDao = sellerorderDAO;
         private readonly SellerDAO _sellerDao = sellerDAO;
+        private readonly UserDAO _userDao = userDAO;
 
         public IQueryable<Order> GetAll()
         {
@@ -290,6 +291,37 @@ namespace Services.Implementations
 
             try
             {
+                if(entity.UserId == Guid.Empty || entity.OrderItems == null || entity.OrderItems.Count == 0)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Invalid input data";
+                    return response;
+                }
+                var user = await _userDao.GetUserById(entity.UserId);
+                if(user == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "User not found";
+                    return response;
+                }
+                if (entity.OrderItems.Any(oi => oi.Quantity <= 0))
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Quantity must be greater than 0";
+                    return response;
+                }
+                if(entity.OrderItems.GroupBy(oi => oi.ProductId).Any(g => g.Count() > 1))
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Duplicate products in order items";
+                    return response;
+                }
+                if (user.IsBlacklisted || !(user.IsActive??false))
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "User is blacklisted";
+                    return response;
+                }
                 // Validate address
                 var address = await _addressDao.GetById(entity.ShippingAddressId);
                 if (address == null)

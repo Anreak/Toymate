@@ -54,7 +54,11 @@ namespace Services.Implementations
                     IsActive = true, 
                     
                     PasswordHash = hashed,
-                    PasswordSalt = salted 
+                    PasswordSalt = salted ,
+                    Roles = new List<Role>
+                    {
+                        new Role { Name = RoleConstant.User }
+                    },
                 };
                 await _userDao.AddUser(user);
             }

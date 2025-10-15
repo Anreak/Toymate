@@ -11,7 +11,9 @@ using Microsoft.OpenApi.Models;
 using Services.DependencyInjection;
 using Services.Implementations;
 using Services.Interfaces;
+using Shared.Constants;
 using Shared.Dtos.ProductDtos.OutDto;
+using System.Security.Claims;
 using System.Text;
 
 
@@ -47,6 +49,30 @@ namespace WebApi
                     googleOptions.CallbackPath = "/signin-google";
                 });
 
+            builder.Services.AddAuthorization(options =>
+            {
+                options.AddPolicy("Staff", policy =>
+                {
+                    policy.RequireClaim(ClaimTypes.Role, RoleConstant.Staff);
+
+                });
+                options.AddPolicy("Admin", policy =>
+                {
+                    policy.RequireClaim(ClaimTypes.Role, RoleConstant.Admin);
+
+                });
+
+                options.AddPolicy("Admin", policy =>
+                {
+                    policy.RequireClaim(ClaimTypes.Role, RoleConstant.Seller);
+
+                });
+                options.AddPolicy("StaffAndAdmin", policy =>
+                {
+                    policy.RequireRole(RoleConstant.Admin, RoleConstant.Staff);
+                });
+            });
+
             builder.Services.AddHttpClient<IGhtkShippingService, GhtkShippingService>();
 
             builder.Services.AddDbContext<MarketplaceDbContext>(options =>
@@ -57,7 +83,7 @@ namespace WebApi
             );
 
             builder.Services.AddControllers().AddOData(o =>
-                o.Select().Filter().OrderBy().Expand().Count().SetMaxTop(10).AddRouteComponents("odata", GetEdmModel())
+                o.Select().Filter().OrderBy().Expand().Count().SetMaxTop(20).AddRouteComponents("odata", GetEdmModel())
             );
 
             builder.Services.AddEndpointsApiExplorer();

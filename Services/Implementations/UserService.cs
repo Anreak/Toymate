@@ -5,18 +5,24 @@ using Services.Interfaces;
 using Services.Utils;
 using Shared.Constants;
 using Shared.Dtos;
+using Shared.Dtos.AuthenticationDtos.InDto;
 using Shared.Dtos.UserDtos;
+using System.Security.Cryptography;
 
 namespace Services.Implementations
 {
     public class UserService(UseraddressDAO useraddressDAO, ProvinceDAO provinceDAO,
-        DistrictDAO districtDAO, WardDAO wardDAO, UserDAO userDAO) : IUserService
+        DistrictDAO districtDAO, WardDAO wardDAO, UserDAO userDAO,IAuthService authService) : IUserService
     {
         private readonly UseraddressDAO _useraddressDAO = useraddressDAO;
         private readonly ProvinceDAO _provinceDAO = provinceDAO;
         private readonly DistrictDAO _districtDAO = districtDAO;
         private readonly WardDAO _wardDAO = wardDAO;
         private readonly UserDAO _userDAO = userDAO;
+        private readonly IAuthService _authService = authService;
+
+        private const int Iterations = 1000000;
+        private const int HashSize = 64;
 
         public List<UserAddressOutDto> GetUserAddress(Guid userId)
         {
@@ -89,6 +95,12 @@ namespace Services.Implementations
                 {
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+                if (existingReview.UserId != userAddressInDto.UserId)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "You do not have permission to update this address.";
+                    return baseResponseDto;
                 }
                 AutoMapperConfig.Mapper.Map(userAddressInDto, existingReview);
                 int affectedRow = await _useraddressDAO.Update(existingReview);
@@ -172,6 +184,315 @@ namespace Services.Implementations
                 return false;
             }
             return true;
+        }
+
+        public async Task<BaseResponseDto> AddStaff(RegisterDto registerDto)
+        {
+            var baseResponseDto = new BaseResponseDto();
+            try
+            {
+                if (registerDto == null)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = ErrorMessage.InvalidInput;
+                    return baseResponseDto;
+                }
+                if (await _userDAO.GetUserByEmail(registerDto.Email) != null)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "Email is already in use.";
+                    return baseResponseDto;
+                }
+                await _authService.AddUserAsync(registerDto.UserName, registerDto.Email, registerDto.Password,true);
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> DeleteStaff(Guid userId)
+        {
+            var baseResponseDto = new BaseResponseDto();
+            try
+            {
+                var user = await _userDAO.GetUserById(userId);
+                if (user == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = "User not found.";
+                    return baseResponseDto;
+                }
+                if(user.Roles.All(r => r.Name != RoleConstant.Staff))
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "User is not a staff member.";
+                    return baseResponseDto;
+                }
+                await _userDAO.DeleteUser(user);
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> UpdateStaff(RegisterDto registerDto)
+        {
+            var baseResponseDto = new BaseResponseDto();
+            try
+            {
+                if (registerDto == null)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = ErrorMessage.InvalidInput;
+                    return baseResponseDto;
+                }
+                var user = await _userDAO.GetUserByEmail(registerDto.Email);
+                if (user == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = "User not found.";
+                    return baseResponseDto;
+                }
+                if (user.Roles.All(r => r.Name != RoleConstant.Staff))
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "User is not a staff member.";
+                    return baseResponseDto;
+                }
+                user.UserName = registerDto.UserName;
+                CreatePasswordHash(registerDto.Password, out string hashed, out string salted);
+                user.PasswordHash = hashed;
+                user.PasswordSalt = salted;
+                await _userDAO.UpdateUser(user);
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            return baseResponseDto;
+        }
+
+        public BaseResponseDto GetAllUser()
+        {
+            var baseResponseDto = new BaseResponseDto();
+            try
+            {
+                var users = _userDAO.GetAllUsers(true)
+                    .Select(u => new UserOutDto
+                    {
+                        Id = u.Id,
+                        UserName = u.UserName,
+                        Email = u.Email,
+                        Roles = u.Roles.Select(r => r.Name).ToList(),
+                        IsBlacklisted = u.IsBlacklisted,
+                        CreatedAt = u.CreatedAt,
+                        IsActive = u.IsActive,
+                        LastLogin = u.LastLogin
+                    }).ToList();
+                baseResponseDto.Data = users;
+                baseResponseDto.Result = users.Count == 0 ? ResultValue.NoData : ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> BlackListUser(Guid userId)
+        {
+            var baseResponseDto = new BaseResponseDto();
+            try
+            {
+                var user =  await _userDAO.GetUserById(userId);
+                if (user == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = "User not found.";
+                    return baseResponseDto;
+                }
+                if (user.Roles.Any(r => r.Name == RoleConstant.Staff || r.Name == RoleConstant.Admin))
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "Cannot blacklist staff or admin users.";
+                    return baseResponseDto;
+                }
+                user.IsBlacklisted = !user.IsBlacklisted;
+                _userDAO.UpdateUser(user).Wait();
+                baseResponseDto.Result = ResultValue.Success;
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> UpdatePassword(UserPasswordChangeDto userAddressInDto, string userId)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                if (userAddressInDto == null)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = ErrorMessage.InvalidInput;
+                    return baseResponseDto;
+                }
+                if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out Guid userGuid))
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "Invalid user ID.";
+                    return baseResponseDto;
+                }
+                var user = await _userDAO.GetUserById(userGuid);
+                if (user == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = "User not found.";
+                    return baseResponseDto;
+                }
+                // Verify current password
+                if (!VerifyHashedPassword(userAddressInDto.OldPassword, user.PasswordHash, user.PasswordSalt))
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "Current password is incorrect.";
+                    return baseResponseDto;
+                }
+                // Update to new password
+                CreatePasswordHash(userAddressInDto.NewPassword, out string newHashed, out string newSalted);
+                user.PasswordHash = newHashed;
+                user.PasswordSalt = newSalted;
+                await _userDAO.UpdateUser(user);
+                baseResponseDto.Result = ResultValue.Success;
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            return baseResponseDto;
+        }
+
+        public async Task<BaseResponseDto> UpdateUserProfile(UserProfileUpdateDto userAddressInDto, string userId)
+        {
+            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            try
+            {
+                if (userAddressInDto == null)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = ErrorMessage.InvalidInput;
+                    return baseResponseDto;
+                }
+                if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out Guid userGuid))
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "Invalid user ID.";
+                    return baseResponseDto;
+                }
+                var user = await _userDAO.GetUserById(userGuid);
+                if (user == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = "User not found.";
+                    return baseResponseDto;
+                }
+                // Check if the new email is already in use by another user
+                if (!string.Equals(user.Email, userAddressInDto.Email, StringComparison.OrdinalIgnoreCase))
+                {
+                    var existingUser = await _userDAO.GetUserByEmail(userAddressInDto.Email);
+                    if (existingUser != null && existingUser.Id != user.Id)
+                    {
+                        baseResponseDto.Result = ResultValue.Failed;
+                        baseResponseDto.Message = "Email is already in use by another account.";
+                        return baseResponseDto;
+                    }
+                }
+                // Update user profile details
+                user.UserName = userAddressInDto.UserName;
+                user.Email = userAddressInDto.Email;
+                await _userDAO.UpdateUser(user);
+                baseResponseDto.Result = ResultValue.Success;
+            }
+            catch (DbUpdateException ex)
+            {
+                baseResponseDto.Result = ResultValue.ModificationError;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            return baseResponseDto;
+        }
+
+
+        private static void CreatePasswordHash(string password, out string passwordHash, out string passwordSalt)
+        {
+            byte[] saltBytes = RandomNumberGenerator.GetBytes(16);
+            passwordSalt = Convert.ToBase64String(saltBytes);
+
+            using var pbkdf2 = new Rfc2898DeriveBytes(
+                password,
+                saltBytes,
+                Iterations,
+                HashAlgorithmName.SHA512
+            );
+            byte[] hashBytes = pbkdf2.GetBytes(HashSize);
+            passwordHash = Convert.ToBase64String(hashBytes);
+        }
+        public static bool VerifyHashedPassword(string password, string passwordHash, string passwordSalt)
+        {
+            byte[] saltBytes = Convert.FromBase64String(passwordSalt);
+            byte[] hashBytes = Convert.FromBase64String(passwordHash);
+
+            using var pbkdf2 = new Rfc2898DeriveBytes(
+                password,
+                saltBytes,
+                Iterations,
+                HashAlgorithmName.SHA512
+            );
+            byte[] testHash = pbkdf2.GetBytes(HashSize);
+            return CryptographicOperations.FixedTimeEquals(testHash, hashBytes);
         }
     }
 }
