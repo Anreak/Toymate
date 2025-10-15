@@ -11,8 +11,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Services", "Services\Servic
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WebApi", "WebApi\WebApi.csproj", "{389B9C98-4694-468C-8FCD-AB2D807B3148}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ToyMate.Web", "ToyMate.Web\ToyMate.Web.csproj", "{42746A72-3615-4592-9543-454B7C3AB19A}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -35,10 +33,6 @@ Global
 		{389B9C98-4694-468C-8FCD-AB2D807B3148}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{389B9C98-4694-468C-8FCD-AB2D807B3148}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{389B9C98-4694-468C-8FCD-AB2D807B3148}.Release|Any CPU.Build.0 = Release|Any CPU
-		{42746A72-3615-4592-9543-454B7C3AB19A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{42746A72-3615-4592-9543-454B7C3AB19A}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{42746A72-3615-4592-9543-454B7C3AB19A}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{42746A72-3615-4592-9543-454B7C3AB19A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

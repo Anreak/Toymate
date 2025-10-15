@@ -1,4 +1,4 @@
-using DAL.Implementations;
+﻿using DAL.Implementations;
 using DAL.Models;
 using Microsoft.EntityFrameworkCore;
 using Services.Interfaces;
@@ -20,112 +20,155 @@ namespace Services.Implementations
 
         public IQueryable<Review> GetAllReviews()
         {
-            return _reviewDAO.GetAllReviews();
+            return _reviewDAO.GetAllReviews()
+                             .OrderByDescending(r => r.CreatedAt)
+                             .AsNoTracking();
         }
 
         public async Task<BaseResponseDto> GetReviewById(uint id)
         {
-            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            BaseResponseDto res = new BaseResponseDto();
             try
             {
-                baseResponseDto.Data = await _reviewDAO.GetReviewById(id);
-                baseResponseDto.Result = baseResponseDto.Data == null ? ResultValue.NoData : ResultValue.Success;
+                res.Data = await _reviewDAO.GetReviewById(id);
+                res.Result = res.Data == null ? ResultValue.NoData : ResultValue.Success;
             }
-            catch (Exception ex)
+            catch
             {
-                baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ErrorMessage.ServerError;
+                res.Result = ResultValue.Failed;
+                res.Message = ErrorMessage.ServerError;
             }
-            return baseResponseDto;
+            return res;
         }
 
         public IQueryable<Review> GetReviewsByProductId(uint productId)
         {
-            return _reviewDAO.GetReviewsByProductId(productId);
+            return _reviewDAO.GetReviewsByProductId(productId)
+                             .OrderByDescending(r => r.CreatedAt)
+                             .AsNoTracking();
         }
 
         public IQueryable<Review> GetReviewsByUserId(Guid userId)
         {
-            return _reviewDAO.GetReviewsByUserId(userId);
+            return _reviewDAO.GetReviewsByUserId(userId)
+                             .OrderByDescending(r => r.CreatedAt)
+                             .AsNoTracking();
         }
 
         public async Task<BaseResponseDto> InsertReview(InsertReviewInDto dto)
         {
-            BaseResponseDto baseResponseDto = new BaseResponseDto();
-            var entity = AutoMapperConfig.Mapper.Map<Review>(dto);
+            BaseResponseDto res = new BaseResponseDto();
+
+            if (dto.Rating < 1 || dto.Rating > 5)
+            {
+                res.Result = ResultValue.Failed;
+                res.Message = "Rating phải trong khoảng 1..5";
+                return res;
+            }
+
             try
             {
-                int affectedRow = await _reviewDAO.InsertReview(entity);
-                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                bool dup = _reviewDAO.GetReviewsByProductId((uint)dto.ProductId)
+                                     .Any(r => r.UserId == dto.UserId);
+                if (dup)
+                {
+                    res.Result = ResultValue.ModificationError;
+                    res.Message = "Bạn đã review sản phẩm này. Hãy dùng chức năng cập nhật.";
+                    return res;
+                }
+
+                var entity = AutoMapperConfig.Mapper.Map<Review>(dto);
+                entity.CreatedAt = DateTime.UtcNow;
+
+                int affected = await _reviewDAO.InsertReview(entity);
+                res.Result = affected == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                res.Data = entity;
             }
-            catch (Exception ex)
+            catch (DbUpdateException)
             {
-                baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ErrorMessage.ServerError;
+                res.Result = ResultValue.ModificationError;
+                res.Message = ErrorMessage.ServerError;
             }
-            return baseResponseDto;
+            catch
+            {
+                res.Result = ResultValue.Failed;
+                res.Message = ErrorMessage.ServerError;
+            }
+            return res;
         }
 
         public async Task<BaseResponseDto> UpdateReview(UpdateReviewInDto dto)
         {
-            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            BaseResponseDto res = new BaseResponseDto();
             try
             {
-                var existingReview = await _reviewDAO.GetReviewById(dto.Id);
-                if (existingReview == null)
+                if (dto.Rating < 1 || dto.Rating > 5)
                 {
-                    baseResponseDto.Result = ResultValue.NoData;
-                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                    res.Result = ResultValue.Failed;
+                    res.Message = "Rating phải trong khoảng 1..5";
+                    return res;
                 }
-                AutoMapperConfig.Mapper.Map(dto,existingReview);
-                int affectedRow = await _reviewDAO.UpdateReview(existingReview);
-                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
-            }
-            catch (DbUpdateException ex)
-            {
-                baseResponseDto.Result = ResultValue.ModificationError;
-                baseResponseDto.Message = ErrorMessage.ServerError;
-            }
-            catch (Exception ex)
-            {
-                baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ErrorMessage.ServerError;
-            }
-            return baseResponseDto;
-        }
 
-        
+                var existing = await _reviewDAO.GetReviewById(dto.Id);
+                if (existing == null)
+                {
+                    res.Result = ResultValue.NoData;
+                    res.Message = ErrorMessage.ItemNotFound;
+                    return res;
+                }
+
+                if (existing.UserId != dto.UserId)
+                {
+                    res.Result = ResultValue.ModificationError;
+                    res.Message = "Bạn không có quyền sửa review này";
+                    return res;
+                }
+
+                AutoMapperConfig.Mapper.Map(dto, existing);
+                int affected = await _reviewDAO.UpdateReview(existing);
+                res.Result = affected == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                res.Data = existing;
+            }
+            catch (DbUpdateException)
+            {
+                res.Result = ResultValue.ModificationError;
+                res.Message = ErrorMessage.ServerError;
+            }
+            catch
+            {
+                res.Result = ResultValue.Failed;
+                res.Message = ErrorMessage.ServerError;
+            }
+            return res;
+        }
 
         public async Task<BaseResponseDto> DeleteReview(uint id)
         {
-            BaseResponseDto baseResponseDto = new BaseResponseDto();
+            BaseResponseDto res = new BaseResponseDto();
             try
             {
                 var entity = await _reviewDAO.GetReviewById(id);
-                if (entity != null)
+                if (entity == null)
                 {
-                    int affectedRow = await _reviewDAO.DeleteReview(entity);
-                    baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                    res.Result = ResultValue.NoData;
+                    res.Message = ErrorMessage.ItemNotFound;
+                    return res;
                 }
-                else
-                {
-                    baseResponseDto.Result = ResultValue.NoData;
-                    baseResponseDto.Message = ErrorMessage.ItemNotFound;
-                }
+
+                int affected = await _reviewDAO.DeleteReview(entity);
+                res.Result = affected == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
-            catch (DbUpdateException ex)
+            catch (DbUpdateException)
             {
-                baseResponseDto.Result = ResultValue.ModificationError;
-                baseResponseDto.Message = ErrorMessage.ServerError;
+                res.Result = ResultValue.ModificationError;
+                res.Message = ErrorMessage.ServerError;
             }
-            catch (Exception ex)
+            catch
             {
-                baseResponseDto.Result = ResultValue.Failed;
-                baseResponseDto.Message = ErrorMessage.ServerError;
+                res.Result = ResultValue.Failed;
+                res.Message = ErrorMessage.ServerError;
             }
-            return baseResponseDto;
+            return res;
         }
     }
 }
-
-
