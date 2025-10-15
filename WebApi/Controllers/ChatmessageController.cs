@@ -5,6 +5,7 @@ using Services.Interfaces;
 using DAL.Models;
 using Shared.Dtos.ChatmessageDtos;
 using System.Security.Claims;
+using Shared.Dtos.CategoryDtos;
 
 namespace WebApi.Controllers
 {
@@ -14,7 +15,8 @@ namespace WebApi.Controllers
     {
         private readonly IChatmessageService _service = service;
 
-        [HttpGet("{id}")]
+        [HttpGet]
+        [ProducesResponseType(typeof(CategoryOutDto), StatusCodes.Status200OK)]
         public IActionResult GetMessage()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -22,6 +24,18 @@ namespace WebApi.Controllers
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            return BadRequest(result);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Initialize([FromBody] ChatconversationInsertDto entity)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var result = await _service.Initialize(entity,userId);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok();
+            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
                 return NoContent();
             return BadRequest(result);
         }

@@ -41,26 +41,38 @@ namespace Services.Implementations
             response.Result = response.Data == null ? ResultValue.NoData : ResultValue.Success;
             return response;
         }
-        public async Task<BaseResponseDto> Initialize(ChatconversationInsertDto entity)
+        public async Task<BaseResponseDto> Initialize(ChatconversationInsertDto entity,string userId)
         {
             var baseResponseDto = new BaseResponseDto();
-            var product = AutoMapperConfig.Mapper.Map<Chatconversation>(entity);
             try
             {
-                if(entity.User1Id == entity.User2Id)
+                Guid uid = Guid.Empty;
+                if (string.IsNullOrEmpty(userId) && Guid.TryParse(userId, out uid))
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "UserId is required";
+                    return baseResponseDto;
+                }
+                if (uid == entity.UserId)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
                     baseResponseDto.Message = "Cannot create conversation with yourself";
                     return baseResponseDto;
                 }
-                if(await _daoConversation.GetConversationBetweenUsers(entity.User1Id, entity.User2Id) != null)
+                if(await _daoConversation.GetConversationBetweenUsers(uid, entity.UserId) != null)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
                     baseResponseDto.Message = "Conversation between these users already exists";
                     return baseResponseDto;
                 }
-                product.CreatedAt = DateTime.Now;
-                product.LastUpdated = DateTime.Now;
+
+                var product = new Chatconversation()
+                {
+                    CreatedAt = DateTime.Now,
+                    User1Id = uid,
+                    User2Id = entity.UserId,
+                    LastUpdated = DateTime.Now
+                };
                 int affectedRow = await _daoConversation.Insert(product);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }

@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
+using Shared.Dtos.CategoryDtos;
 using Shared.Dtos.CategoryDtos.InDto;
+using Shared.Dtos.ChatmessageDtos;
 
 namespace WebApi.Controllers
 {
@@ -16,6 +18,7 @@ namespace WebApi.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(typeof(IQueryable<CategoryOutDto>), StatusCodes.Status200OK)]
         public IActionResult GetAll()
         {
             var categories = _categoryService.GetAllCategories();
@@ -23,6 +26,7 @@ namespace WebApi.Controllers
         }
 
         [HttpGet("{id}")]
+        [ProducesResponseType(typeof(CategoryOutDto), StatusCodes.Status200OK)]
         public async Task<IActionResult> Get(uint id)
         {
             var result = await _categoryService.GetCategoryById(id);

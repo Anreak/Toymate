@@ -16,6 +16,8 @@ namespace WebApi.Controllers
         private readonly IBlacklistedentryService _service = service;
 
         [HttpGet]
+        [ProducesResponseType(typeof(
+        IQueryable<Blacklistedentry>), StatusCodes.Status200OK)]
         [EnableQuery]
         public IActionResult Get()
         {
