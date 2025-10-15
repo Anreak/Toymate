@@ -86,6 +86,19 @@ namespace WebApi
                 options.OperationFilter<BaseResponseSchemaFilter>();
             });
 
+            var policyName = "_myAllowSpecificOrigins"; 
+
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy(name: policyName,
+                                  builder =>
+                                  {
+                                      builder.WithOrigins("http://103.90.225.114")
+                                             .AllowAnyHeader() // Allows all headers
+                                             .WithMethods("GET", "POST", "PUT", "DELETE"); 
+                                  });
+            });
+
             builder.Services.AddServices();
             Services.Utils.AutoMapperConfig.Initialize();
 
@@ -106,6 +119,7 @@ namespace WebApi
             app.UseHttpsRedirection();
             app.UseAuthentication();
             app.UseAuthorization();
+            app.UseCors(policyName); 
             app.MapControllers();
 
             app.Run();
