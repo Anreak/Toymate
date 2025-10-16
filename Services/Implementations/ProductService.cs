@@ -13,10 +13,12 @@ namespace Services.Implementations
     public class ProductService : IProductService
     {
         private readonly ProductDAO _productDAO;
+        private readonly SellerDAO _sellerDAO;
 
-        public ProductService(ProductDAO productDAO)
+        public ProductService(ProductDAO productDAO, SellerDAO sellerDAO)
         {
             _productDAO = productDAO;
+            _sellerDAO = sellerDAO;
         }
 
         public IQueryable<ProductViewOutDto> GetProducts(uint? categoryId, uint[]? collectionId)
@@ -61,7 +63,7 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
-        public async Task<BaseResponseDto> UpdateProduct(UpdateProductInDto productDto)
+        public async Task<BaseResponseDto> UpdateProduct(UpdateProductInDto productDto, string sellerId)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
@@ -90,12 +92,50 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
-        public async Task<BaseResponseDto> InsertProduct(InsertProductInDto productDto)
+        public async Task<BaseResponseDto> InsertProduct(InsertProductInDto productDto,string sellerId)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
-            var product = AutoMapperConfig.Mapper.Map<Product>(productDto);
             try
             {
+                if(string.IsNullOrEmpty(sellerId) || !(uint.TryParse(sellerId,out uint id)))
+                {
+                    baseResponseDto.Result = ResultValue.Unauthorized;
+                    baseResponseDto.Message = ErrorMessage.Unauthorized;
+                    return baseResponseDto;
+                }
+                if (productDto.SellerId != id)
+                {
+                    baseResponseDto.Result = ResultValue.Unauthorized;
+                    baseResponseDto.Message = ErrorMessage.Unauthorized;
+                    return baseResponseDto;
+                }
+                var seller = await _sellerDAO.GetById(productDto.SellerId,true,false,true,true);
+                if(seller == null)
+                {
+                    baseResponseDto.Result = ResultValue.Unauthorized;
+                    baseResponseDto.Message = ErrorMessage.Unauthorized;
+                    return baseResponseDto;
+                }
+                if(seller.Sellerdetail == null || seller.Sellerdetail.IsVerified!=SellerIsVerifiedState.Verified)
+                {
+                    baseResponseDto.Result = ResultValue.Unauthorized;
+                    baseResponseDto.Message = ErrorMessage.Unauthorized;
+                    return baseResponseDto;
+                }
+                if(seller.User == null || seller.User.IsBlacklisted)
+                {
+                    baseResponseDto.Result = ResultValue.Unauthorized;
+                    baseResponseDto.Message = ErrorMessage.Unauthorized;
+                    return baseResponseDto;
+                }
+                if(seller.Sellerdetail.BusinessAddress == null)
+                {
+                    baseResponseDto.Result = ResultValue.Unauthorized;
+                    baseResponseDto.Message = "Please Add Address";
+                    return baseResponseDto;
+                }
+                var product = AutoMapperConfig.Mapper.Map<Product>(productDto);
+
                 int affectedRow = await _productDAO.InsertProduct(product);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }

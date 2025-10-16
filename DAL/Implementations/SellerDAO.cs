@@ -14,17 +14,20 @@ namespace DAL.Implementations
             uint id,
             bool getDetail = false,
             bool getFinancial = false,
-            bool getAddress = false)
+            bool getAddress = false,
+            bool getUser = false)
         {
             var query = dbContext.Sellers.AsQueryable();
 
             if (getDetail)
             {
-                if(getAddress == true)
+                if (getAddress == true)
                     query = query.Include(s => s.Sellerdetail).ThenInclude(sd => sd.BusinessAddress);
                 else
                     query = query.Include(s => s.Sellerdetail);
             }
+            if(getUser)
+                query = query.Include(a=>a.User);
             if (getFinancial)
                 query = query.Include("Sellerfinancial");
 
@@ -38,7 +41,7 @@ namespace DAL.Implementations
             if (getDetail)
                 query = query.Include(s => s.Sellerdetail);
             if (getFinancial)
-                query = query.Include(s=>s.Sellerfinancial);
+                query = query.Include(s => s.Sellerfinancial);
 
             return await dbContext.Sellers.FirstOrDefaultAsync(s => s.UserId == userId);
         }

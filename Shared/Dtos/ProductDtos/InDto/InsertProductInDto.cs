@@ -5,10 +5,10 @@ namespace Shared.Dtos.ProductDtos.InDto
     public class InsertProductInDto
     {
         [Required]
-        public int SellerId { get; set; }
+        public uint SellerId { get; set; }
 
         [Required]
-        public int CategoryId { get; set; }
+        public uint CategoryId { get; set; }
 
         [Required]
         public string Name { get; set; } = null!;

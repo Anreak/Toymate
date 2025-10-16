@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.OData.Routing.Controllers;
 using Services.Interfaces;
 using Shared.Dtos.ProductDtos.InDto;
 using Shared.Dtos.ProductDtos.OutDto;
+using System.Security.Claims;
 
 namespace WebApi.Controllers
 {
@@ -34,7 +35,9 @@ namespace WebApi.Controllers
         [HttpPost]
         public async Task<IActionResult> Insert([FromBody] InsertProductInDto productDto)
         {
-            var result = await _productService.InsertProduct(productDto);
+            var id = User.FindFirstValue(ClaimTypes.Name);
+
+            var result = await _productService.InsertProduct(productDto,id);
             if (result.Result == Shared.Constants.ResultValue.Success) return Ok();
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
             return BadRequest(result);
@@ -43,7 +46,9 @@ namespace WebApi.Controllers
         [HttpPut]
         public async Task<IActionResult> Update([FromBody] UpdateProductInDto productDto)
         {
-            var result = await _productService.UpdateProduct(productDto);
+            var id = User.FindFirstValue(ClaimTypes.Name);
+
+            var result = await _productService.UpdateProduct(productDto,id);
             if (result.Result == Shared.Constants.ResultValue.Success) return Ok();
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
             if (result.Result == Shared.Constants.ResultValue.ModificationError) return Conflict(result);
@@ -53,6 +58,7 @@ namespace WebApi.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(uint id)
         {
+
             var result = await _productService.DeleteProduct(id);
             if (result.Result == Shared.Constants.ResultValue.Success) return Ok();
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
 using Shared.Dtos.CategoryDtos;
@@ -25,6 +26,7 @@ namespace WebApi.Controllers
             return Ok(categories);
         }
 
+
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(CategoryOutDto), StatusCodes.Status200OK)]
         public async Task<IActionResult> Get(uint id)
@@ -36,6 +38,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = "StaffAndAdmin")]
         public async Task<IActionResult> Insert([FromBody] InsertCategoryInDto categoryDto)
         {
             var result = await _categoryService.InsertCategory(categoryDto);

@@ -24,9 +24,15 @@ namespace DAL.Implementations
             return await dbContext.Users.FirstOrDefaultAsync(u => u.Id == id);
         }
 
-        public async Task<User?> GetUserByEmail(string email, bool getSeller = false)
+        public async Task<User?> GetUserByEmail(string email, bool getSeller = false, bool getRole = false)
         {
-            if(getSeller)
+            if(getRole && getSeller)
+            {
+                return await dbContext.Users.Include("Roles")
+                                            .Include("Seller")
+                                            .FirstOrDefaultAsync(u => u.Email == email);
+            }
+            if (getSeller)
             {
                 return await dbContext.Users.Include("Seller")
                                             .FirstOrDefaultAsync(u => u.Email == email);
