@@ -29,42 +29,5 @@ namespace WebApi.Controllers
                 return NoContent();
             return BadRequest(result);
         }
-
-        [HttpPost]
-        public async Task<IActionResult> Insert([FromBody] Shipment entity)
-        {
-            var result = await _service.Insert(entity);
-            if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
-            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
-                return NoContent();
-            return BadRequest(result);
-        }
-
-        [HttpPut]
-        public async Task<IActionResult> Update([FromBody] Shipment entity)
-        {
-            var result = await _service.Update(entity);
-            if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
-            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
-                return NoContent();
-            if (result.Result == Shared.Constants.ResultValue.ModificationError)
-                return Conflict(result);
-            return BadRequest(result);
-        }
-
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(uint id)
-        {
-            var result = await _service.Delete(id);
-            if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
-            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
-                return NoContent();
-            if (result.Result == Shared.Constants.ResultValue.ModificationError)
-                return Conflict(result);
-            return BadRequest(result);
-        }
     }
 }
