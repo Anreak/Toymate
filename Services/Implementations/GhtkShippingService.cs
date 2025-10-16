@@ -1,6 +1,7 @@
 ﻿using DAL.Implementations;
 using DAL.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Services.Interfaces;
 using Shared.Dtos.OrderDtos;
 using Shared.Dtos.ShipmentDtos;
@@ -8,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http.Json;
+using Microsoft.Extensions.Configuration;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -21,15 +23,17 @@ namespace Services.Implementations
         private readonly SellerdetailDAO _sellerContext;
 
         private const string BaseUrl = "https://services.giaohangtietkiem.vn";
-        private const string ApiToken = "2UOc89FSnjjEkwYiACSSIJKnvOfVz0sosj5MB9f"; // Lấy từ tài khoản GHTK
-        private const string PartnerCode = "S23008121"; // Mã đối tác
+        private string ApiToken = "2UOc89FSnjjEkwYiACSSIJKnvOfVz0sosj5MB9f"; // Lấy từ tài khoản GHTK
+        private string PartnerCode = "S23008121"; // Mã đối tác
 
 
-        public GhtkShippingService(HttpClient httpClient, ProductDAO context, UseraddressDAO addressContext, SellerdetailDAO sellerDAO)
+        public GhtkShippingService(HttpClient httpClient, ProductDAO context, UseraddressDAO addressContext, SellerdetailDAO sellerDAO, IConfiguration config)
         {
             _httpClient = httpClient;
             _productContext = context;
 
+            ApiToken = config["GHTKSecret:ApiToken"];
+            PartnerCode = config["GHTKSecret:PartnerCode"];
             // Thiết lập header cố định
             _httpClient.DefaultRequestHeaders.Add("Token", ApiToken);
             _httpClient.DefaultRequestHeaders.Add("X-Client-Source", PartnerCode);
@@ -101,20 +105,21 @@ namespace Services.Implementations
                     province = fullRecipientAddress.Province.Name,
                     district = fullRecipientAddress.District.Name,
                     ward = fullRecipientAddress.Ward.Name,
-                    tel = customerPhone, 
+                    tel = customerPhone,
 
-                    is_freeship = 0, 
-                    pick_date = DateTime.Now.ToString("yyyy-MM-dd"), 
-                    pick_money = (int)totalOrderValue,
+                    hamlet = "Khác",
+
+                    value = (int)(totalOrderValue / 100) * 95,
+
+                    is_freeship = 0, // 0 = Recipient pays ship, 1 = Shop pays ship
+                    pick_money = (int)totalOrderValue, // CoD amount
                     note = $"Đơn hàng {sellerOrderId} từ {customerName}",
-
-                    value = (int)(totalOrderValue / 100) *95, 
-                    transport = "road", 
+                    transport = "road",
                     pick_option = "cod"
+
                 }
             };
 
-            // --- 3. GỌI API GHTK ---
             var requestUri = "/services/shipment/order"; // Assuming base URL/ver=1.5 is configured in HttpClient
             var content = JsonContent.Create(requestBody);
 

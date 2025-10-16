@@ -1,14 +1,12 @@
 using DAL.Models;
 using Shared.Dtos;
+using Shared.Dtos.ShipmentDtos;
 
 namespace Services.Interfaces
 {
     public interface IShipmentService
     {
-        IQueryable<Shipment> GetAll();
+        IQueryable<ShipmentOutDto> GetAll();
         Task<BaseResponseDto> GetById(uint id);
-        Task<BaseResponseDto> Insert(Shipment entity);
-        Task<BaseResponseDto> Update(Shipment entity);
-        Task<BaseResponseDto> Delete(uint id);
     }
 }

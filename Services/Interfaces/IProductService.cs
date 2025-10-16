@@ -11,6 +11,6 @@ namespace Services.Interfaces
         Task<BaseResponseDto> GetProductById(uint productId);
         Task<BaseResponseDto> UpdateProduct(UpdateProductInDto product,string sellerId);
         Task<BaseResponseDto> InsertProduct(InsertProductInDto product, string sellerId);
-        Task<BaseResponseDto> DeleteProduct(uint productId);
+        Task<BaseResponseDto> DeleteProduct(uint productId, string sellerId);
     }
 }

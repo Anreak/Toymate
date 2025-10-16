@@ -24,7 +24,7 @@ namespace Services.Implementations
         public IQueryable<ProductViewOutDto> GetProducts(uint? categoryId, uint[]? collectionId)
         {
             IQueryable<Product> prod = _productDAO.GetProducts();
-            if (categoryId != null) 
+            if (categoryId != null)
             {
                 prod = prod.Where(a => a.CategoryId == categoryId);
             }
@@ -68,15 +68,35 @@ namespace Services.Implementations
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
             {
-                var existing = await _productDAO.GetProductById(productDto.Id);
-                if (existing == null)
+
+                if (string.IsNullOrEmpty(sellerId) || !(uint.TryParse(sellerId, out uint id)))
+                {
+                    baseResponseDto.Result = ResultValue.Unauthorized;
+                    baseResponseDto.Message = ErrorMessage.Unauthorized;
+                    return baseResponseDto;
+                }
+                var product = await _productDAO.GetProductById(productDto.Id);
+                if (product == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                     return baseResponseDto;
                 }
-                AutoMapperConfig.Mapper.Map(productDto, existing);
-                int affectedRow = await _productDAO.UpdateProduct(existing);
+                var seller = await _sellerDAO.GetById(product.SellerId, true, false, true, true);
+                if (seller == null)
+                {
+                    baseResponseDto.Result = ResultValue.Unauthorized;
+                    baseResponseDto.Message = ErrorMessage.Unauthorized;
+                    return baseResponseDto;
+                }
+                if (product.SellerId != id)
+                {
+                    baseResponseDto.Result = ResultValue.Unauthorized;
+                    baseResponseDto.Message = ErrorMessage.Unauthorized;
+                    return baseResponseDto;
+                }
+                AutoMapperConfig.Mapper.Map(productDto, product);
+                int affectedRow = await _productDAO.UpdateProduct(product);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (DbUpdateException ex)
@@ -92,12 +112,12 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
-        public async Task<BaseResponseDto> InsertProduct(InsertProductInDto productDto,string sellerId)
+        public async Task<BaseResponseDto> InsertProduct(InsertProductInDto productDto, string sellerId)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
             {
-                if(string.IsNullOrEmpty(sellerId) || !(uint.TryParse(sellerId,out uint id)))
+                if (string.IsNullOrEmpty(sellerId) || !(uint.TryParse(sellerId, out uint id)))
                 {
                     baseResponseDto.Result = ResultValue.Unauthorized;
                     baseResponseDto.Message = ErrorMessage.Unauthorized;
@@ -109,26 +129,26 @@ namespace Services.Implementations
                     baseResponseDto.Message = ErrorMessage.Unauthorized;
                     return baseResponseDto;
                 }
-                var seller = await _sellerDAO.GetById(productDto.SellerId,true,false,true,true);
-                if(seller == null)
+                var seller = await _sellerDAO.GetById(productDto.SellerId, true, false, true, true);
+                if (seller == null)
                 {
                     baseResponseDto.Result = ResultValue.Unauthorized;
                     baseResponseDto.Message = ErrorMessage.Unauthorized;
                     return baseResponseDto;
                 }
-                if(seller.Sellerdetail == null || seller.Sellerdetail.IsVerified!=SellerIsVerifiedState.Verified)
+                if (seller.Sellerdetail == null || seller.Sellerdetail.IsVerified != SellerIsVerifiedState.Verified)
                 {
                     baseResponseDto.Result = ResultValue.Unauthorized;
                     baseResponseDto.Message = ErrorMessage.Unauthorized;
                     return baseResponseDto;
                 }
-                if(seller.User == null || seller.User.IsBlacklisted)
+                if (seller.User == null || seller.User.IsBlacklisted)
                 {
                     baseResponseDto.Result = ResultValue.Unauthorized;
                     baseResponseDto.Message = ErrorMessage.Unauthorized;
                     return baseResponseDto;
                 }
-                if(seller.Sellerdetail.BusinessAddress == null)
+                if (seller.Sellerdetail.BusinessAddress == null)
                 {
                     baseResponseDto.Result = ResultValue.Unauthorized;
                     baseResponseDto.Message = "Please Add Address";
@@ -147,24 +167,41 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
-        
 
-        public async Task<BaseResponseDto> DeleteProduct(uint productId)
+
+        public async Task<BaseResponseDto> DeleteProduct(uint productId, string sellerId)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
             {
-                var product = await _productDAO.GetProductById(productId);
-                if (product != null)
+                if (string.IsNullOrEmpty(sellerId) || !(uint.TryParse(sellerId, out uint id)))
                 {
-                    int affectedRow = await _productDAO.DeleteProduct(product);
-                    baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
+                    baseResponseDto.Result = ResultValue.Unauthorized;
+                    baseResponseDto.Message = ErrorMessage.Unauthorized;
+                    return baseResponseDto;
                 }
-                else
+                var product = await _productDAO.GetProductById(productId);
+                if (product == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                    return baseResponseDto;
                 }
+                var seller = await _sellerDAO.GetById(product.SellerId, true, false, true, true);
+                if (seller == null)
+                {
+                    baseResponseDto.Result = ResultValue.Unauthorized;
+                    baseResponseDto.Message = ErrorMessage.Unauthorized;
+                    return baseResponseDto;
+                }
+                if(product.SellerId != id)
+                {
+                    baseResponseDto.Result = ResultValue.Unauthorized;
+                    baseResponseDto.Message = ErrorMessage.Unauthorized;
+                    return baseResponseDto;
+                }   
+                int affectedRow = await _productDAO.DeleteProduct(product);
+                baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (DbUpdateException ex)
             {

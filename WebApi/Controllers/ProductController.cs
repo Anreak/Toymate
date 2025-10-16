@@ -59,7 +59,8 @@ namespace WebApi.Controllers
         public async Task<IActionResult> Delete(uint id)
         {
 
-            var result = await _productService.DeleteProduct(id);
+            var uid = User.FindFirstValue(ClaimTypes.Name);
+            var result = await _productService.DeleteProduct(id,uid);
             if (result.Result == Shared.Constants.ResultValue.Success) return Ok();
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
             if (result.Result == Shared.Constants.ResultValue.ModificationError) return Conflict(result);
