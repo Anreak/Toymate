@@ -12,6 +12,10 @@ using System.Net.Http.Json;
 using Microsoft.Extensions.Configuration;
 using System.Text;
 using System.Threading.Tasks;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+using System.Diagnostics.Contracts;
+using System.Net;
+using System.Reflection.Metadata;
 
 namespace Services.Implementations
 {
@@ -41,11 +45,11 @@ namespace Services.Implementations
             _addressContext = addressContext;
             _sellerContext = sellerDAO;
         }
-        public async Task<string> CreateGhtkOrderAsync(
+        public async Task<GhtkOrderDto> CreateGhtkOrderAsync(
             string sellerOrderId, // The internal ID of your order (Maps to "order.id")
             string customerName, // Maps to "order.name"
             string customerPhone, // Maps to "order.tel"
-            Useraddress shippingAddress,
+            uint shippingAddressId,
             IEnumerable<OrderItemsDto> orderItems,
             decimal totalOrderValue)
         {
@@ -68,7 +72,7 @@ namespace Services.Implementations
             var sellerAddress = await GetSellerPickupAddress(sellerId);
             if (sellerAddress == null) throw new Exception($"Không tìm thấy địa chỉ kinh doanh của Seller ID: {sellerId}.");
 
-            var fullRecipientAddress = await _addressContext.GetById(shippingAddress.Id);
+            var fullRecipientAddress = await _addressContext.GetById(shippingAddressId);
             if (fullRecipientAddress?.Province == null || fullRecipientAddress.District == null || fullRecipientAddress.Ward == null)
                 throw new Exception("Thông tin địa chỉ người nhận không đầy đủ.");
 
@@ -113,7 +117,6 @@ namespace Services.Implementations
 
                     is_freeship = 0, // 0 = Recipient pays ship, 1 = Shop pays ship
                     pick_money = (int)totalOrderValue, // CoD amount
-                    note = $"Đơn hàng {sellerOrderId} từ {customerName}",
                     transport = "road",
                     pick_option = "cod"
 
@@ -130,10 +133,9 @@ namespace Services.Implementations
                 // Assuming GhtkCreateOrderResponse has properties like Success, Order.Label, Message
                 var result = await response.Content.ReadFromJsonAsync<GhtkOrderDto>();
 
-                if (result?.Success == true && !string.IsNullOrEmpty(result.Order?.Label))
+                if (result?.Success == true)
                 {
-                    // Trả về mã vận đơn (Label/Mã đơn hàng GHTK)
-                    return result.Order.Label;
+                    return result;
                 }
                 else
                 {
@@ -235,6 +237,25 @@ namespace Services.Implementations
             {
                 var errorBody = await response.Content.ReadAsStringAsync();
                 throw new HttpRequestException($"Lỗi HTTP gọi GHTK: {(int)response.StatusCode}. Chi tiết: {errorBody}");
+            }
+        }
+
+        public async Task<GhtkCancelResponse> CancelShipmentAsync(string trackingOrder)
+        {
+            var requestUri = $"/services/shipment/cancel/{Uri.EscapeDataString(trackingOrder)}";
+
+            var response = await _httpClient.GetAsync(requestUri);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<GhtkCancelResponse>();
+
+                return result;
+            }
+            else
+            {
+                var errorBody = await response.Content.ReadAsStringAsync();
+                throw new HttpRequestException($"Lỗi HTTP gọi GHTK (Huỷ đơn): {(int)response.StatusCode}. Chi tiết: {errorBody}");
             }
         }
 

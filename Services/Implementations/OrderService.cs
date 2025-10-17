@@ -12,7 +12,7 @@ namespace Services.Implementations
 {
     public class OrderService(OrderDAO dao, IGhtkShippingService ghtkService, OrderitemDAO orderitemDAO,
         UseraddressDAO useraddressDAO, ProductDAO productDAO, DiscountDAO discountDAO, SellerorderDAO sellerorderDAO,
-        SellerDAO sellerDAO, UserDAO userDAO) : IOrderService
+        SellerDAO sellerDAO, UserDAO userDAO, ShipmentDAO shipmentDAO) : IOrderService
     {
         private readonly OrderDAO _dao = dao;
         private readonly OrderitemDAO _itemDao = orderitemDAO;
@@ -23,6 +23,7 @@ namespace Services.Implementations
         private readonly SellerorderDAO _sellerOrderDao = sellerorderDAO;
         private readonly SellerDAO _sellerDao = sellerDAO;
         private readonly UserDAO _userDao = userDAO;
+        private readonly ShipmentDAO _shipmentDao = shipmentDAO;
 
         public IQueryable<Order> GetAll()
         {
@@ -102,8 +103,51 @@ namespace Services.Implementations
                     response.Message = "Only pending orders can be confirmed";
                     return response;
                 }
+                var seller = await _sellerDao.GetById(sellerIdNum, true, false,true,false);
+                if (seller == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller not found";
+                    return response;
+                }
                 sellerOrder.SellerOrderStatus = StatusConstant.Processing;
                 sellerOrder.ConfirmedAt = DateTime.UtcNow;
+
+                var uAddress = sellerOrder.ParentOrder.ShippingAddress;
+                if(uAddress == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Shipping address not found";
+                    return response;
+                }
+
+                var temp = new List<OrderItemsDto>();
+                foreach (var a in sellerOrder.Orderitems)
+                {
+                    temp.Add(new OrderItemsDto
+                    {
+                        ProductId = a.ProductId,
+                        Quantity = a.Quantity
+                    });
+                }
+                var res =await _ghtkService.CreateGhtkOrderAsync(SellerOrderId.ToString(),uAddress.RecipientName
+                    ,uAddress.RecipientPhoneNumber,seller.Sellerdetail.BusinessAddressId??0, temp, sellerOrder.NetPayoutAmount);
+
+                Shipment shipment = new Shipment
+                {
+                    SellerOrderId = sellerOrder.Id,
+                    Status = ShippingStatus.Pending,
+                    UpdatedAt = DateTime.UtcNow,
+                    Carrier = "GHTK",
+                    TrackingCode = res.Order.TrackingId.ToString(),
+                    PickDate = res.Order.EstimatedPickTime,
+                    ReceiveDate = res.Order.EstimatedDeliverTime,
+                    
+                };
+                sellerOrder.SellerOrderStatus = StatusConstant.Processing;
+
+                await _shipmentDao.Insert(shipment);
+
                 var updateResult = await _sellerOrderDao.Update(sellerOrder);
                 if (updateResult == 0)
                 {
@@ -183,7 +227,6 @@ namespace Services.Implementations
                     return response;
                 }
 
-                // Cache products to avoid duplicate DB calls
                 var productCache = new Dictionary<uint, Product>();
                 foreach (var item in entity.OrderItems)
                 {
@@ -192,6 +235,12 @@ namespace Services.Implementations
                     {
                         response.Result = ResultValue.Failed;
                         response.Message = "Products not found";
+                        return response;
+                    }
+                    if (product.Quantity < item.Quantity)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = $"Not enough quantity for product {product.Name}";
                         return response;
                     }
                     productCache[item.ProductId] = product;
@@ -342,6 +391,12 @@ namespace Services.Implementations
                         response.Message = "Products not found";
                         return response;
                     }
+                    if(product.Quantity < item.Quantity)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = $"Not enough quantity for product {product.Name}";
+                        return response;
+                    }
                     productCache[item.ProductId] = product;
                 }
 
@@ -488,6 +543,13 @@ namespace Services.Implementations
                                              - seller.TaxAmount; 
                 }
 
+                foreach (var item in entity.OrderItems)
+                {
+                    var product = productCache[item.ProductId];
+                    product.Quantity -= item.Quantity;
+                    await _productDao.UpdateProduct(product);
+                }
+
                 // Insert main order
                 var orderInsertResult = await _dao.Insert(newOrder);
                 if (orderInsertResult == 0)
@@ -559,6 +621,110 @@ namespace Services.Implementations
             }
             response.Result = await _dao.Delete(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
             return response;
+        }
+
+        public async Task<BaseResponseDto> DenyOrder(string SellerId, uint SellerOrderId)
+        {
+            var response = new BaseResponseDto();
+            try
+            {
+                if (string.IsNullOrEmpty(SellerId) || !uint.TryParse(SellerId, out uint sellerIdNum))
+                {
+                    response.Result = ResultValue.Unauthorized;
+                    response.Message = "Invalid seller ID";
+                    return response;
+                }
+                var seller = await _sellerDao.GetById(sellerIdNum);
+                if (seller == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Seller not found";
+                    return response;
+                }
+                var sellerOrder = await _sellerOrderDao.GetById(SellerOrderId);
+                if (sellerOrder == null || sellerOrder.SellerId != sellerIdNum)
+                {
+                    response.Result = ResultValue.NoData;
+                    response.Message = "Seller order not found";
+                    return response;
+                }
+                if (sellerOrder.SellerOrderStatus != StatusConstant.Pending)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Only pending orders can be denied";
+                    return response;
+                }
+                if (SellerId != null && sellerOrder.SellerId != sellerIdNum)
+                {
+                    response.Result = ResultValue.Unauthorized;
+                    response.Message = "You are not authorized to deny this order";
+                    return response;
+                }
+                sellerOrder.SellerOrderStatus = StatusConstant.Cancelled;
+                var updateResult = await _sellerOrderDao.Update(sellerOrder);
+                if (updateResult == 0)
+                {
+                    response.Result = ResultValue.NoColumnChanged;
+                    response.Message = ErrorMessage.ServerError;
+                    return response;
+                }
+                return response;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+                return response;
+            }
+        }
+
+        public async Task<BaseResponseDto> CancelOrder(string userId, uint SellerOrderId)
+        {
+            var response = new BaseResponseDto();
+            try
+            {
+                if(string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out Guid userGuid))
+                {
+                    response.Result = ResultValue.Unauthorized;
+                    response.Message = "Invalid user ID";
+                    return response;
+                }
+                var user = await _userDao.GetUserById(userGuid);
+                if (user == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "User not found";
+                    return response;
+                }
+                var sellerOrder = await _sellerOrderDao.GetById(SellerOrderId, true,false,true);
+                if (sellerOrder == null || sellerOrder.ParentOrder.UserId != userGuid)
+                {
+                    response.Result = ResultValue.NoData;
+                    response.Message = "Seller order not found";
+                    return response;
+                }
+                if (sellerOrder.SellerOrderStatus != StatusConstant.Processing || sellerOrder.SellerOrderStatus != StatusConstant.Pending)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Only pending orders can be cancelled";
+                    return response;
+                }
+                var res = await _ghtkService.CancelShipmentAsync(sellerOrder.Shipment.TrackingCode);
+                if(!res.Success)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = res.Message;
+                    return response;
+                }
+                response.Result = ResultValue.Success;
+                return response;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+                return response;
+            }
         }
     }
 }

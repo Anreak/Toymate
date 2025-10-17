@@ -25,6 +25,8 @@ public partial class Useraddress
 
     public bool IsDefault { get; set; }
 
+    public bool? Status { get; set; }
+
     public virtual District District { get; set; } = null!;
 
     public virtual ICollection<Order> Orders { get; set; } = new List<Order>();

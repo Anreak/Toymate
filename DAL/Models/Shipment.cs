@@ -13,8 +13,9 @@ public partial class Shipment
 
     public string TrackingCode { get; set; } = null!;
 
-    public string Status { get; set; } = null!;
-
+    public string Status { get; set; } = null!; 
+    public string? PickDate { get; set; } 
+    public string? ReceiveDate { get; set; } 
     public DateTime UpdatedAt { get; set; }
 
     public string? Notes { get; set; }

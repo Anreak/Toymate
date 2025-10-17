@@ -6,6 +6,7 @@ using DAL.Models;
 using Shared.Dtos.OrderDtos;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Shared.Dtos;
 
 namespace WebApi.Controllers
 {
@@ -42,7 +43,7 @@ namespace WebApi.Controllers
             var sellerId = User?.Identity?.Name;
             var result = await _service.GetOrders(sellerId);
             if(result == null)
-                return BadRequest();
+                return BadRequest(result);
             if(result.Result == Shared.Constants.ResultValue.Unauthorized)
                 return Unauthorized(result);
             if (result.Result == Shared.Constants.ResultValue.Success)
@@ -64,7 +65,7 @@ namespace WebApi.Controllers
             }
             var result = await _service.GetUserSellerOrders(resId);
             if (result == null)
-                return BadRequest();
+                return BadRequest(result);
             if (result.Result == Shared.Constants.ResultValue.Unauthorized)
                 return Unauthorized(result);
             if (result.Result == Shared.Constants.ResultValue.Success)
@@ -93,7 +94,7 @@ namespace WebApi.Controllers
         {
             var result = await _service.Insert(entity);
             if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
+                return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
                 return NoContent();
             return BadRequest(result);
@@ -105,7 +106,7 @@ namespace WebApi.Controllers
         {
             var result = await _service.Update(entity);
             if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
+                return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
                 return NoContent();
             if (result.Result == Shared.Constants.ResultValue.ModificationError)
@@ -119,11 +120,68 @@ namespace WebApi.Controllers
         {
             var result = await _service.Delete(id);
             if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
+                return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
                 return NoContent();
             if (result.Result == Shared.Constants.ResultValue.ModificationError)
                 return Conflict(result);
+            return BadRequest(result);
+        }
+
+
+        [HttpGet("/GetOrders")]
+        [Authorize(Policy = "Seller")]
+        public IActionResult GetSellerSellerOrders()
+        {
+            var sellerId = User.FindFirstValue(ClaimTypes.Name);
+
+            var result = _service.GetSellerSellerOrders(sellerId);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
+                return NoContent();
+            return BadRequest(result);
+        }
+
+        [HttpGet("/ConfirmOrder/{SellerOrderId}")]
+        [Authorize(Policy = "Seller")]
+        public async Task<IActionResult> ConfirmRequest([FromRoute] uint SellerOrderId)
+        {
+            var sellerId = User.FindFirstValue(ClaimTypes.Name);
+
+            var result = await _service.ConfirmRequest(sellerId, SellerOrderId);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
+                return NoContent();
+            return BadRequest(result);
+        }
+
+        [HttpGet("/DenyOrder/{SellerOrderId}")]
+        [Authorize(Policy = "Seller")]
+        public async Task<IActionResult> DenyOrder([FromRoute] uint SellerOrderId)
+        {
+            var sellerId = User.FindFirstValue(ClaimTypes.Name);
+
+            var result = await _service.DenyOrder(sellerId, SellerOrderId);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
+                return NoContent();
+            return BadRequest(result);
+        }
+
+        [HttpGet("/CancelOrder/{SellerOrderId}")]
+        [Authorize]
+        public async Task<IActionResult> CancelOrder([FromRoute] uint SellerOrderId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var result = await _service.CancelOrder(userId, SellerOrderId);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
+                return NoContent();
             return BadRequest(result);
         }
     }

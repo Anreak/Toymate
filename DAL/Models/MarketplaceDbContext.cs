@@ -681,6 +681,8 @@ public partial class MarketplaceDbContext : DbContext
                 .HasComment("Tên đơn vị vận chuyển");
             entity.Property(e => e.Notes).HasColumnType("text");
             entity.Property(e => e.Status).HasMaxLength(50);
+            entity.Property(e => e.PickDate);
+            entity.Property(e => e.ReceiveDate);
             entity.Property(e => e.UpdatedAt)
                 .ValueGeneratedOnAddOrUpdate()
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
@@ -845,6 +847,7 @@ public partial class MarketplaceDbContext : DbContext
                 .HasColumnType("enum('Shipping','Billing','Business')");
             entity.Property(e => e.RecipientName).HasMaxLength(255);
             entity.Property(e => e.RecipientPhoneNumber).HasMaxLength(20);
+            entity.Property(e => e.Status).HasColumnName("status");
 
             entity.HasOne(d => d.District).WithMany(p => p.Useraddresses)
                 .HasForeignKey(d => d.DistrictId)

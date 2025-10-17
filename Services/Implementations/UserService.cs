@@ -29,6 +29,7 @@ namespace Services.Implementations
             try
             {
                 var userAddresses = _useraddressDAO.GetByUserId(userId);
+                userAddresses = userAddresses.Where(ua => (ua.Status??Status.Active) == Status.Active);
                 return [.. userAddresses
                 .Select(ua => new UserAddressOutDto
                 {
@@ -127,6 +128,7 @@ namespace Services.Implementations
                 var entity = await _useraddressDAO.GetById(userAddressId);
                 if (entity != null)
                 {
+                    entity.Status = Status.Inactive;
                     int affectedRow = await _useraddressDAO.Delete(entity);
                     baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
                 }

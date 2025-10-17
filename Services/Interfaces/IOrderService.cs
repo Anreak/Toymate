@@ -14,5 +14,11 @@ namespace Services.Interfaces
         Task<BaseResponseDto> Update(OrderUpdateDto entity);
         Task<BaseResponseDto> GetOrders(string sellerId);
         Task<BaseResponseDto> Delete(uint id);
+        BaseResponseDto GetSellerSellerOrders(string sellerId);
+        Task<BaseResponseDto> ConfirmRequest(string SellerId, uint SellerOrderId);
+        Task<BaseResponseDto> DenyOrder(string SellerId, uint SellerOrderId);
+        Task<BaseResponseDto> CancelOrder(string userId, uint SellerOrderId);
+
+
     }
 }

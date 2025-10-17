@@ -10,13 +10,20 @@ namespace DAL.Implementations
             return dbContext.Sellerorders;
         }
 
-        public async Task<Sellerorder?> GetById(uint id, bool getParentOrder = false)
+        public async Task<Sellerorder?> GetById(uint id, bool getParentOrder = false, bool getOrderItems = false, bool getShipments = false)
         {
-            if(getParentOrder)
-            {
-                return await dbContext.Sellerorders.Include(s => s.ParentOrder).FirstOrDefaultAsync(e => e.Id == id);
+            var query = dbContext.Sellerorders.AsQueryable();   
+            if (getParentOrder) {
+                query = query.Include(s => s.ParentOrder).ThenInclude(a => a.ShippingAddress).ThenInclude(a=>a.User);
             }
-            return await dbContext.Sellerorders.FirstOrDefaultAsync(e => e.Id == id);
+            if (getOrderItems) {
+                query = query.Include(a => a.Orderitems).ThenInclude(o => o.Product);
+            }
+            if (getShipments)
+            {
+                query = query.Include(s => s.Shipment);
+            }
+            return await query.FirstOrDefaultAsync(e => e.Id == id);
         }
 
         public IQueryable<Sellerorder?> GetSellerOrdersBySellerId(uint id)
