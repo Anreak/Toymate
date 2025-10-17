@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OData.Query;
 using Microsoft.AspNetCore.OData.Routing.Controllers;
@@ -32,6 +33,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = "SellerOrAdminOrStaff")]
         public async Task<IActionResult> Insert([FromBody] InsertProductInDto productDto)
         {
             var result = await _productService.InsertProduct(productDto);
@@ -41,6 +43,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPut]
+        [Authorize(Policy = "SellerOrAdminOrStaff")]
         public async Task<IActionResult> Update([FromBody] UpdateProductInDto productDto)
         {
             var result = await _productService.UpdateProduct(productDto);
@@ -51,6 +54,7 @@ namespace WebApi.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = "SellerOrAdminOrStaff")]
         public async Task<IActionResult> Delete(uint id)
         {
             var result = await _productService.DeleteProduct(id);
@@ -70,6 +74,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost("upload/{productId}")]
+        [Authorize(Policy = "SellerOrAdminOrStaff")]
         public async Task<IActionResult> UploadProductImage(uint productId, IFormFile file)
         {
             if (file == null || file.Length == 0)
@@ -77,10 +82,9 @@ namespace WebApi.Controllers
                 return BadRequest("No file uploaded.");
             }
 
-            // **The crucial step: Convert IFormFile to the required parameters**
             using (var fileStream = file.OpenReadStream())
             {
-                if (fileStream.Length > 2 * 1024 * 1024) // 5MB limit
+                if (fileStream.Length > 2 * 1024 * 1024)
                 {
                     return BadRequest("File size exceeds the 5MB limit.");
                 }
@@ -104,6 +108,7 @@ namespace WebApi.Controllers
         }
 
         [HttpDelete("upload/{id}")]
+        [Authorize(Policy = "SellerOrAdminOrStaff")]
         public async Task<IActionResult> DeleteProductImage(uint id)
         {
             var res = await _imageService.DeleteImagesByImageId(id);

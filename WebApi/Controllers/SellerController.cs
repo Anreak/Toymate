@@ -4,6 +4,7 @@ using Shared.Dtos;
 using Shared.Dtos.SellerDtos;
 using Shared.Dtos.UserDtos;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http; // Needed for IFormFile and Path
 using System.IO; // Needed for Path
 
@@ -30,6 +31,7 @@ namespace WebApi.Controllers
         
         // PUT /api/seller/info - Update bank/security information
         [HttpPut("info")]
+        [Authorize(Policy = "Seller")]
         public async Task<ActionResult<BaseResponseDto>> AlterInformationBank([FromBody] SellerSecuredDto dto)
         {
             // Use ClaimTypes.NameIdentifier for the secure ID
@@ -42,6 +44,7 @@ namespace WebApi.Controllers
 
         // POST /api/seller/create - Create new shop for the authenticated user
         [HttpPost("create")]
+        [Authorize(Policy = "Seller")]
         public async Task<ActionResult<BaseResponseDto>> CreateNewShop([FromBody] InsertSellerDto dto)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -53,7 +56,8 @@ namespace WebApi.Controllers
 
         // GET /api/seller/shop - Get shop details for the authenticated user
         // Using NameIdentifier consistently
-        [HttpGet("shop")] 
+        [HttpGet("shop")]
+        [Authorize(Policy = "Seller")]
         public async Task<ActionResult<BaseResponseDto>> GetCurrentSeller()
         {
             var id = User.FindFirstValue(ClaimTypes.Name);
@@ -64,7 +68,8 @@ namespace WebApi.Controllers
         }
 
         // PUT /api/seller/shop/info - Update general shop information
-        [HttpPut("shop/info")] 
+        [HttpPut("shop/info")]
+        [Authorize(Policy = "Seller")]
         public async Task<ActionResult<BaseResponseDto>> UpdateShopInformation([FromBody] UpdateShopInformationDto dto)
         {
             var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -76,7 +81,8 @@ namespace WebApi.Controllers
 
         // PUT /api/seller/shop/address - Update seller/shop address (Changed from POST to PUT/PATCH)
         // Note: I assumed UpdateSellerAddress handles setting the user ID within the service or DTO.
-        [HttpPut("shop/address")] 
+        [HttpPut("shop/address")]
+        [Authorize(Policy = "Seller")]
         public async Task<ActionResult<BaseResponseDto>> UpdateShopAddress([FromBody] UserAddressDto dto)
         {
             var result = await _sellerService.UpdateSellerAddress(dto); 
@@ -84,7 +90,8 @@ namespace WebApi.Controllers
         }
         
         // POST /api/seller/shop/address - Add a new seller address
-        [HttpPost("shop/address")] 
+        [HttpPost("shop/address")]
+        [Authorize(Policy = "Seller")]
         public async Task<ActionResult<BaseResponseDto>> AddSellerAddress([FromBody] UserAddressDto userAddressInDto)
         {
             // DTO may need the userId, depending on service implementation
@@ -94,6 +101,7 @@ namespace WebApi.Controllers
 
         // GET /api/seller/financial - Get financial info for the authenticated seller
         [HttpGet("financial")]
+        [Authorize(Policy = "SellerOrAdminOrStaff")]
         public async Task<ActionResult<BaseResponseDto>> GetSellerFinancial()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -105,7 +113,8 @@ namespace WebApi.Controllers
 
         // GET /api/seller/products - Get all products for the authenticated seller
         // Action and service method renamed to be Async
-        [HttpGet("products")] 
+        [HttpGet("products")]
+        [Authorize(Policy = "Seller")]
         public ActionResult<BaseResponseDto> GetAllProductsForSeller()
         {
             var id = User.FindFirstValue(ClaimTypes.Name);
@@ -117,6 +126,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost("upload/")]
+        [Authorize(Policy = "Seller")]
         public async Task<ActionResult<BaseResponseDto>> AddUserID( IFormFile file, bool front)
         {
             var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -145,7 +155,8 @@ namespace WebApi.Controllers
         
         // POST /api/seller/verification-request - Request verification (Changed to POST on sub-resource)
         // Since this is a self-action, sellerId is retrieved from claims
-        [HttpPost("verification-request")] 
+        [HttpPost("verification-request")]
+        [Authorize(Policy = "Seller")]
         public async Task<ActionResult<BaseResponseDto>> SellerRequestVerified()
         {
             var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -158,7 +169,8 @@ namespace WebApi.Controllers
         // --- PUBLIC / ADMIN ACTIONS (OPERATING ON OTHER SELLERS) ---
 
         // GET /api/seller/all?getPendingVerified=false - Get all sellers (likely admin-only)
-        [HttpGet("all")] 
+        [HttpGet("all")]
+        [Authorize(Policy = "AdminOrStaff")]
         public ActionResult<BaseResponseDto> GetAllSellersAsync([FromQuery] bool getPendingVerified = false)
         {
             var result =  _sellerService.GetAllSellers(getPendingVerified);
@@ -166,7 +178,8 @@ namespace WebApi.Controllers
         }
 
         // GET /api/seller/{sellerId}/detailed - Get detailed seller information
-        [HttpGet("{sellerId}/detailed")] 
+        [HttpGet("{sellerId}/detailed")]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<ActionResult<BaseResponseDto>> GetDetailedSellerAsync(string sellerId)
         {
             var result = await _sellerService.GetDetailedSeller(sellerId);
@@ -174,7 +187,8 @@ namespace WebApi.Controllers
         }
 
         // GET /api/seller/{sellerId}/verification-request - Get pending verification request details (likely admin-only)
-        [HttpGet("{sellerId}/verification-request")] 
+        [HttpGet("{sellerId}/verification-request")]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<ActionResult<BaseResponseDto>> GetSellerVerifiedRequestAsync(string sellerId)
         {
             var result = await _sellerService.GetSellerVerifiedRequest(sellerId);
@@ -182,7 +196,8 @@ namespace WebApi.Controllers
         }
 
         // PUT /api/seller/{sellerId}/verify?state=... - Admin action to verify a seller (likely admin-only)
-        [HttpPut("{sellerId}/verify")] 
+        [HttpPut("{sellerId}/verify")]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<ActionResult<BaseResponseDto>> VerifySellerAsync(string sellerId, [FromQuery] uint state)
         {
             var result = await _sellerService.VerifySeller(sellerId, state);
@@ -190,7 +205,8 @@ namespace WebApi.Controllers
         }
         
         // GET /api/seller/verify-images?fileName=... - Get image for verification (likely admin-only)
-        [HttpGet("verify-images")] 
+        [HttpGet("verify-images")]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> GetImageForVerificationAsync([FromQuery] string fileName)
         {
             if (string.IsNullOrWhiteSpace(fileName))

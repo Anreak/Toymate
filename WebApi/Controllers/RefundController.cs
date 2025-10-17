@@ -21,7 +21,7 @@ namespace WebApi.Controllers
         }
 
         [HttpGet]
-        [Authorize] 
+        [Authorize(Policy = "AdminOrStaff")]
         public IActionResult Get()
         {
             var data = _service.GetAll()
@@ -41,7 +41,7 @@ namespace WebApi.Controllers
         }
 
         [HttpGet("{id}")]
-        [Authorize]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> Get(uint id)
         {
             var result = await _service.GetById(id); 
@@ -62,7 +62,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPut]
-        [Authorize(Roles = "Admin,CS,Finance")]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> Update([FromBody] RefundUpdateDto dto)
         {
             var result = await _service.Update(dto);
@@ -73,7 +73,7 @@ namespace WebApi.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin,CS")]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> Delete(uint id)
         {
             var result = await _service.Delete(id);

@@ -6,11 +6,13 @@ using DAL.Models;
 using Shared.Dtos.ChatmessageDtos;
 using System.Security.Claims;
 using Shared.Dtos.CategoryDtos;
+using Microsoft.AspNetCore.Authorization;
 
 namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class ChatmessageController(IChatmessageService service) : ODataController
     {
         private readonly IChatmessageService _service = service;

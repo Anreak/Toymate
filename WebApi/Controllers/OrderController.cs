@@ -5,6 +5,7 @@ using Services.Interfaces;
 using DAL.Models;
 using Shared.Dtos.OrderDtos;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 
 namespace WebApi.Controllers
 {
@@ -16,12 +17,14 @@ namespace WebApi.Controllers
 
         [HttpGet]
         [EnableQuery]
+        [Authorize(Policy = "AdminOrStaff")]
         public IActionResult Get()
         {
             return Ok(_service.GetAll());
         }
 
         [HttpGet("{id}")]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> Get(uint id)
         {
             var result = await _service.GetById(id);
@@ -32,7 +35,8 @@ namespace WebApi.Controllers
             return BadRequest(result);
         }
 
-        [HttpGet]
+        [HttpGet("seller")]
+        [Authorize(Policy = "SellerOrAdminOrStaff")]
         public async Task<IActionResult> GetOrders()
         {
             var sellerId = User?.Identity?.Name;
@@ -49,7 +53,8 @@ namespace WebApi.Controllers
         }
 
 
-        [HttpGet]
+        [HttpGet("user-sellers")]
+        [Authorize]
         public async Task<IActionResult> GetUserOrderSellers()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -71,6 +76,7 @@ namespace WebApi.Controllers
 
 
         [HttpPost("GetCost")]
+        [Authorize]
         public async Task<IActionResult> GetCost([FromBody] OrderInsertDto entity)
         {
             var result = await _service.GetCost(entity);
@@ -82,6 +88,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> Insert([FromBody] OrderInsertDto entity)
         {
             var result = await _service.Insert(entity);
@@ -93,6 +100,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPut]
+        [Authorize(Policy = "SellerOrAdminOrStaff")]
         public async Task<IActionResult> Update([FromBody] OrderUpdateDto entity)
         {
             var result = await _service.Update(entity);
@@ -106,6 +114,7 @@ namespace WebApi.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = "SellerOrAdminOrStaff")]
         public async Task<IActionResult> Delete(uint id)
         {
             var result = await _service.Delete(id);

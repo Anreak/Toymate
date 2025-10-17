@@ -5,6 +5,7 @@ using Services.Interfaces;
 using DAL.Models;
 using Shared.Dtos.SupportticketDtos;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 
 namespace WebApi.Controllers
 {
@@ -16,12 +17,14 @@ namespace WebApi.Controllers
 
         [HttpGet]
         [EnableQuery]
+        [Authorize(Policy = "AdminOrStaff")]
         public IActionResult Get(bool getProcessing = false, bool getCompleted = false)
         {
             return Ok(_service.GetAll(getProcessing, getCompleted));
         }
 
         [HttpGet("{id}")]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> Get(uint id)
         {
             var result = await _service.GetById(id);
@@ -33,6 +36,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> Insert([FromBody] SupportTicketInDto entity)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -45,6 +49,7 @@ namespace WebApi.Controllers
         }
 
         [HttpGet("Process/{id}")]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> ProcessTicket(uint id)
         {
             var result = await _service.ProcessTicket(id);
@@ -58,6 +63,7 @@ namespace WebApi.Controllers
         }
 
         [HttpGet("Complete/{id}")]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> CompleteTicket(uint id)
         {
             var result = await _service.CompleteTicket(id);

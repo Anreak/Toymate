@@ -49,6 +49,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost("staff/Create")]
+        [Authorize(Policy = "Admin")]   
         public async Task<IActionResult> AddStaff([FromBody] RegisterDto dto)
         {
             var result = await _userService.AddStaff(dto);
@@ -58,6 +59,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost("Staff/Delete/{id}")]
+        [Authorize(Policy = "Admin")]
         public async Task<IActionResult> DeleteStaff(Guid id)
         {
             var result = await _userService.DeleteStaff(id);
@@ -67,6 +69,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost("Staff/Update")]
+        [Authorize(Policy = "Admin")]
         public async Task<IActionResult> UpdateStaff([FromBody] RegisterDto dto)
         {
             var result = await _userService.UpdateStaff(dto);
@@ -76,6 +79,7 @@ namespace WebApi.Controllers
         }
 
         [HttpGet("User/BlackList/{id}")]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> BlackListUser(Guid id)
         {
             var result = await _userService.BlackListUser(id);
@@ -87,6 +91,7 @@ namespace WebApi.Controllers
 
         [HttpGet("user")]
         [EnableQuery(PageSize = 20)]
+        [Authorize(Policy = "AdminOrStaff")]    
         public IActionResult GetAllUser()
         {
             var result = _userService.GetAllUser();

@@ -11,6 +11,7 @@ namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Policy = "AdminOrStaff")]
     public class BlacklistedentryController(IBlacklistedentryService service) : ODataController
     {
         private readonly IBlacklistedentryService _service = service;

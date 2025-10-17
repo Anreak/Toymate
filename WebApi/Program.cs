@@ -1,4 +1,4 @@
-using DAL.Implementations;
+﻿using DAL.Implementations;
 using DAL.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.OData;
@@ -51,26 +51,23 @@ namespace WebApi
 
             builder.Services.AddAuthorization(options =>
             {
-                options.AddPolicy("Staff", policy =>
-                {
-                    policy.RequireClaim(ClaimTypes.Role, RoleConstant.Staff);
+                options.AddPolicy("Admin", p => p.RequireClaim(ClaimTypes.Role, RoleConstant.Admin));
+                options.AddPolicy("Staff", p => p.RequireClaim(ClaimTypes.Role, RoleConstant.Staff));
+                options.AddPolicy("Seller", p => p.RequireClaim(ClaimTypes.Role, RoleConstant.Seller));
+                options.AddPolicy("User", p => p.RequireClaim(ClaimTypes.Role, RoleConstant.User));
 
-                });
-                options.AddPolicy("Admin", policy =>
-                {
-                    policy.RequireClaim(ClaimTypes.Role, RoleConstant.Admin);
+                options.AddPolicy("Authenticated", p => p.RequireAuthenticatedUser());
 
-                });
+                options.AddPolicy("AdminOrStaff", p =>
+                    p.RequireAssertion(ctx =>
+                        ctx.User.HasClaim(ClaimTypes.Role, RoleConstant.Admin) ||
+                        ctx.User.HasClaim(ClaimTypes.Role, RoleConstant.Staff)));
 
-                options.AddPolicy("Admin", policy =>
-                {
-                    policy.RequireClaim(ClaimTypes.Role, RoleConstant.Seller);
-
-                });
-                options.AddPolicy("StaffAndAdmin", policy =>
-                {
-                    policy.RequireRole(RoleConstant.Admin, RoleConstant.Staff);
-                });
+                options.AddPolicy("SellerOrAdminOrStaff", p =>
+                    p.RequireAssertion(ctx =>
+                        ctx.User.HasClaim(ClaimTypes.Role, RoleConstant.Seller) ||
+                        ctx.User.HasClaim(ClaimTypes.Role, RoleConstant.Admin) ||
+                        ctx.User.HasClaim(ClaimTypes.Role, RoleConstant.Staff)));
             });
 
             builder.Services.AddHttpClient<IGhtkShippingService, GhtkShippingService>();
@@ -100,11 +97,7 @@ namespace WebApi
                     Scheme = "Bearer",
                     BearerFormat = "JWT"
                 });
-                options.MapType<IFormFile>(() => new OpenApiSchema
-                {
-                    Type = "string",
-                    Format = "binary"
-                });
+                options.MapType<IFormFile>(() => new OpenApiSchema { Type = "string", Format = "binary" });
                 options.AddSecurityRequirement(new OpenApiSecurityRequirement
                 {
                     { new OpenApiSecurityScheme { Reference = new OpenApiReference
@@ -113,17 +106,13 @@ namespace WebApi
                 options.OperationFilter<BaseResponseSchemaFilter>();
             });
 
-            var policyName = "_myAllowSpecificOrigins"; 
-
+            var policyName = "_myAllowSpecificOrigins";
             builder.Services.AddCors(options =>
             {
-                options.AddPolicy(name: policyName,
-                                  builder =>
-                                  {
-                                      builder.AllowAnyOrigin() // Allows requests from any origin
-                                             .AllowAnyHeader() // Allows all headers
-                                             .WithMethods("GET", "POST", "PUT", "DELETE"); 
-                                  });
+                options.AddPolicy(name: policyName, b =>
+                {
+                    b.AllowAnyOrigin().AllowAnyHeader().WithMethods("GET", "POST", "PUT", "DELETE");
+                });
             });
 
             builder.Services.AddServices();
@@ -136,6 +125,7 @@ namespace WebApi
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
+
             var fileProviderPath = Path.Combine(app.Environment.ContentRootPath, "ProductFiles");
             app.UseStaticFiles(new StaticFileOptions
             {
@@ -146,9 +136,8 @@ namespace WebApi
             app.UseHttpsRedirection();
             app.UseAuthentication();
             app.UseAuthorization();
-            app.UseCors(policyName); 
+            app.UseCors(policyName);
             app.MapControllers();
-
             app.Run();
         }
 

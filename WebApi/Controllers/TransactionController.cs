@@ -5,11 +5,13 @@ using Services.Interfaces;
 using DAL.Models;
 using Shared.Dtos.InsertTransactionDtos;
 using Shared.Dtos.TransactionDtos;
+using Microsoft.AspNetCore.Authorization;
 
 namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Policy = "AdminOrStaff")]
     public class TransactionController(ITransactionService service) : ODataController
     {
         private readonly ITransactionService _service = service;

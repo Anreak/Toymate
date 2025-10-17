@@ -4,6 +4,7 @@ using Shared.Dtos.DiscountDtos.InDto;
 using Shared.Constants;
 using Shared.Dtos.CategoryDtos;
 using DAL.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace WebApi.Controllers
 {
@@ -47,6 +48,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> Insert([FromBody] InsertDiscountInDto discountDto)
         {
             var result = await _discountService.InsertDiscount(discountDto);
@@ -56,6 +58,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPut]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> Update([FromBody] UpdateDiscountInDto discountDto)
         {
             var result = await _discountService.UpdateDiscount(discountDto);
@@ -66,6 +69,7 @@ namespace WebApi.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> Delete(uint id)
         {
             var result = await _discountService.DeleteDiscount(id);

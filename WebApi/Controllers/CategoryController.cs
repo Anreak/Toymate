@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
 using Shared.Dtos.CategoryDtos;
@@ -36,6 +37,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> Insert([FromBody] InsertCategoryInDto categoryDto)
         {
             var result = await _categoryService.InsertCategory(categoryDto);
@@ -45,6 +47,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPut]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> Update([FromBody] UpdateCategoryInDto categoryDto)
         {
             var result = await _categoryService.UpdateCategory(categoryDto);
@@ -55,6 +58,7 @@ namespace WebApi.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> Delete(uint id)
         {
             var result = await _categoryService.DeleteCategory(id);
