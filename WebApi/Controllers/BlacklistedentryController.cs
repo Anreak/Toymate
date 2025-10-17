@@ -6,6 +6,7 @@ using DAL.Models;
 using Shared.Dtos.BlacklistedentryDtos;
 using Shared.Dtos.AddressDtos;
 using Shared.Dtos.ChatmessageDtos;
+using Microsoft.AspNetCore.Authorization;
 
 namespace WebApi.Controllers
 {

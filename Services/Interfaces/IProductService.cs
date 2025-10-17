@@ -9,8 +9,8 @@ namespace Services.Interfaces
     {
         IQueryable<ProductViewOutDto> GetProducts(uint? categoryId, uint[]? collectionId);
         Task<BaseResponseDto> GetProductById(uint productId);
-        Task<BaseResponseDto> UpdateProduct(UpdateProductInDto product);
-        Task<BaseResponseDto> InsertProduct(InsertProductInDto product);
-        Task<BaseResponseDto> DeleteProduct(uint productId);
+        Task<BaseResponseDto> UpdateProduct(UpdateProductInDto product,string sellerId);
+        Task<BaseResponseDto> InsertProduct(InsertProductInDto product, string sellerId);
+        Task<BaseResponseDto> DeleteProduct(uint productId, string sellerId);
     }
 }

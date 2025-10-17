@@ -3,6 +3,7 @@ using DAL.Models;
 using Services.Interfaces;
 using Shared.Constants;
 using Shared.Dtos;
+using Shared.Dtos.AuthenticationDtos.OutDto;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -66,7 +67,11 @@ namespace Services.Implementations
             // Generate a JWT for the user
             var token = _tokenService.CreateToken(user);
             baseResponse.Result = ResultValue.Success;
-            baseResponse.Data = new { token, message = "Login successful." };
+            baseResponse.Data = new LoginResponseDto()
+            {
+                Role = user.Roles.First().Name,
+                Token = token
+            };
             return baseResponse;
         }
 

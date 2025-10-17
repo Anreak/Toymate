@@ -6,6 +6,7 @@ using Services.Interfaces;
 using Shared.Constants;
 using Shared.Dtos;
 using Shared.Dtos.AuthenticationDtos.InDto;
+using Shared.Dtos.AuthenticationDtos.OutDto;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography;
 using System.Text;
@@ -51,25 +52,22 @@ namespace Services.Implementations
         public async Task<BaseResponseDto> LoginAsync(LoginDto loginDto)
         {
             var baseResponse = new BaseResponseDto();
-            var user = await _userDao.GetUserByEmail(loginDto.Email, true);
+            var user = await _userDao.GetUserByEmail(loginDto.Email, true,true);
             if (user == null || !VerifyHashedPassword(loginDto.Password, user.PasswordHash, user.PasswordSalt))
             {
                 baseResponse.Result = ResultValue.Failed;
                 baseResponse.Message = "Invalid email or password.";
                 return baseResponse;
             }
-            if (!(user.IsActive ?? true) || user.IsBlacklisted)
-            {
-                baseResponse.Result = ResultValue.Failed;
-                baseResponse.Message = "Account is not activated. Please verify your email.";
-                return baseResponse;
-            }
             user.LastLogin = DateTime.UtcNow;
             await _userDao.UpdateUser(user);
             var token = _tokenService.CreateToken(user);
             baseResponse.Result = ResultValue.Success;
-            baseResponse.Data = token;
-            return baseResponse;
+            baseResponse.Data = new LoginResponseDto()
+            {
+                Role = user.Roles.First().Name,
+                Token = token
+            }; return baseResponse;
         }
 
         public async Task<BaseResponseDto> RegisterAsync(RegisterDto registerDto)
