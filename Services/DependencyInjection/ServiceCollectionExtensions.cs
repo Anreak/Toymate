@@ -21,6 +21,7 @@ namespace Services.DependencyInjection
             services.AddScoped<UseraddressDAO>();
             services.AddScoped<SellerDAO>();
             services.AddScoped<UserDAO>();
+            services.AddScoped<RoleDao>();
             services.AddScoped<WardDAO>();
             services.AddScoped<DistrictDAO>();
             services.AddScoped<ProvinceDAO>();

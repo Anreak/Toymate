@@ -15,6 +15,7 @@ namespace Services.Implementations
 {
     public class AuthService : IAuthService
     {
+        private readonly RoleDao _roleDAO;
         private readonly UserDAO _userDao;
         private readonly ITokenService _tokenService;
         private readonly VerificationTokenDAO _verificationTokenDao;
@@ -35,8 +36,10 @@ namespace Services.Implementations
             VerificationTokenDAO verificationTokenDao,
             IMailService mailService,
             IConfiguration configuration,
-            ILogger<AuthService> logger)
+            ILogger<AuthService> logger,
+            RoleDao roleDao)
         {
+            _roleDAO = roleDao;
             _userDao = userDao;
             _tokenService = tokenService;
             _verificationTokenDao = verificationTokenDao;
@@ -89,6 +92,13 @@ namespace Services.Implementations
                 registerDto.Email,
                 registerDto.Password
             );
+
+            if (newUser == null)
+            {
+                baseResponse.Result = ResultValue.Failed;
+                baseResponse.Message = ErrorMessage.ServerError;
+
+            }
 
             // 3. Response: Handle post-creation steps (like sending email) and return success
             // Optional: Trigger a verification email process here using the newUser.Id or newUser.Email
@@ -258,6 +268,12 @@ namespace Services.Implementations
             // NOTE: CreatePasswordHash is assumed to be accessible within this service/utility
             CreatePasswordHash(password, out var passwordHash, out var passwordSalt);
 
+            Role? sRole = await _roleDAO.GetRoleByName(RoleConstant.Staff); 
+            Role? uRole = await _roleDAO.GetRoleByName(RoleConstant.User);
+            if (uRole == null|| sRole == null)
+            {
+                return null;
+            }
             // 2. Create the User object
             var user = new User
             {
@@ -268,12 +284,12 @@ namespace Services.Implementations
                 PasswordSalt = passwordSalt,
                 IsActive = false,
                 CreatedAt = DateTime.UtcNow,
-                Roles = isStaff ? new List<Role>
-                {
-                    new Role { Name = RoleConstant.Staff }
-                }:
+                Roles = isStaff ?
                 [
-                    new Role { Name = RoleConstant.User }
+                    sRole
+                ]:
+                [
+                    uRole
                 ]
             };
 

@@ -14,6 +14,10 @@ namespace DAL.Implementations
         {
             return await dbContext.Roles.FirstOrDefaultAsync(u => u.Id == id);
         }
+        public async Task<Role?> GetRoleByName(string name)
+        {
+            return await dbContext.Roles.FirstOrDefaultAsync(u => u.Name == name);
+        }
 
         public async Task AddRole(Role Role)
         {
