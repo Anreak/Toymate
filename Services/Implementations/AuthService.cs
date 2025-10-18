@@ -112,7 +112,7 @@ namespace Services.Implementations
             }
 
             var (plainToken, hashedToken) = await _tokenService.GenerateEmailVerificationToken(user.Id);
-            string verificationLink = $"{_baseUrl}/api/auth/verify-email?token={plainToken}&userId={user.Id}";
+            string verificationLink = $"{_baseUrl}/verify-email?token={plainToken}&userId={user.Id}";
 
             string subject = "Verify Your Email Address";
             string body = $"Please verify your email by clicking the following link: <br/><a href='{verificationLink}'>Click here to verify</a>";
@@ -169,7 +169,7 @@ namespace Services.Implementations
             }
 
             var (plainToken, hashedToken) = await _tokenService.GeneratePasswordResetToken(user.Id);
-            string resetLink = $"{_baseUrl}/api/auth/reset-password?token={plainToken}&userId={user.Id}";
+            string resetLink = $"{_baseUrl}/reset-password?token={plainToken}&userId={user.Id}";
             string subject = "Password Reset Request";
             string body = $"You requested to reset your password. Click the link: <br/><a href='{resetLink}'>Reset password</a>";
 
