@@ -5,8 +5,16 @@ namespace DAL.Implementations
 {
     public class ProductDAO(MarketplaceDbContext dbContext)
     {
-        public IQueryable<Product> GetProducts(uint? sellerId =null)
+        public IQueryable<Product> GetProducts(uint? sellerId =null, bool getImages = false)
         {
+            if (getImages)
+            {
+                if (sellerId.HasValue)
+                {
+                    return dbContext.Products.Include("Category").Include("Collections").Include("Productimages").Where(product => product.SellerId == sellerId.Value);
+                }
+                return dbContext.Products.Include("Category").Include("Collections").Include("Productimages");
+            }
             if (sellerId.HasValue)
             {
                 return dbContext.Products.Include("Category").Include("Collections").Where(product => product.SellerId == sellerId.Value);
@@ -14,8 +22,14 @@ namespace DAL.Implementations
             return dbContext.Products.Include("Category").Include("Collections");
         }
 
-        public async Task<Product?> GetProductById(uint productId)
+        public async Task<Product?> GetProductById(uint productId, bool getImages = false)
         {
+            if (getImages)
+            {
+                return await dbContext.Products
+                    .Include("Productimages")
+                    .FirstOrDefaultAsync(product => product.Id == productId);
+            }
             return await dbContext.Products.FirstOrDefaultAsync(product => product.Id == productId);
         }
 

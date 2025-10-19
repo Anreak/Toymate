@@ -32,6 +32,7 @@ namespace Services.Implementations
             {
                 prod = prod.Where(p => p.Collections.Any(c => collectionId.Contains(c.Id)));
             }
+            prod = prod.Where(p => p.IsAvailable?? false == false);
             var res = prod.Select(a => new ProductViewOutDto
             {
                 CategoryId = a.CategoryId,
@@ -42,7 +43,14 @@ namespace Services.Implementations
                 Quantity = a.Quantity,
                 Name = a.Name,
                 SellerId = a.SellerId,
-                SellerName = a.Seller.ShopName
+                SellerName = a.Seller.ShopName,
+                SoldItem = a.SoldItem,
+                Images = a.Productimages.Select(img => new ProductImagesOutDto
+                {
+                    Id = img.Id,
+                    ImageUrl = img.ImageUrl,
+                    DisplayOrder = img.DisplayOrder
+                }).ToList()
             });
             return res;
         }
@@ -52,7 +60,27 @@ namespace Services.Implementations
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
             {
-                baseResponseDto.Data = await _productDAO.GetProductById(productId);
+                var a = await _productDAO.GetProductById(productId);
+
+                baseResponseDto.Data = new ProductViewOutDto
+                {
+                    CategoryId = a.CategoryId,
+                    CategoryName = a.Category.Name,
+                    Description = a.Description,
+                    Id = a.Id,
+                    Price = a.Price,
+                    Quantity = a.Quantity,
+                    Name = a.Name,
+                    SellerId = a.SellerId,
+                    SellerName = a.Seller.ShopName,
+                    SoldItem = a.SoldItem,
+                    Images = a.Productimages.Select(img => new ProductImagesOutDto
+                    {
+                        Id = img.Id,
+                        ImageUrl = img.ImageUrl,
+                        DisplayOrder = img.DisplayOrder
+                    }).ToList()
+                };
                 baseResponseDto.Result = baseResponseDto.Data == null ? ResultValue.NoData : ResultValue.Success;
             }
             catch (Exception ex)
@@ -194,13 +222,14 @@ namespace Services.Implementations
                     baseResponseDto.Message = ErrorMessage.Unauthorized;
                     return baseResponseDto;
                 }
-                if(product.SellerId != id)
+                if (product.SellerId != id)
                 {
                     baseResponseDto.Result = ResultValue.Unauthorized;
                     baseResponseDto.Message = ErrorMessage.Unauthorized;
                     return baseResponseDto;
-                }   
-                int affectedRow = await _productDAO.DeleteProduct(product);
+                }
+                product.IsAvailable = false;
+                int affectedRow = await _productDAO.UpdateProduct(product);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (DbUpdateException ex)

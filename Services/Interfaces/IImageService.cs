@@ -5,7 +5,6 @@ namespace Services.Interfaces
 {
     public  interface IImageService
     {
-        public BaseResponseDto GetProductImages(uint productId);
         Task<BaseResponseDto> SaveImageAsync(
             uint productId,
             Stream fileStream,

@@ -71,15 +71,6 @@ namespace WebApi.Controllers
             return BadRequest(result);
         }
 
-        [HttpGet("GetImagesById/{id}")]
-        public IActionResult GetImagesById(uint id)
-        {
-            var result = _imageService.GetProductImages(id);
-            if (result.Result == Shared.Constants.ResultValue.Success) return Ok(result);
-            if (result.Result == Shared.Constants.ResultValue.NoData) return NoContent();
-            return BadRequest(result);
-        }
-
         [HttpPost("upload/{productId}")]
         [Authorize(Policy = "SellerOrAdminOrStaff")]
         public async Task<IActionResult> UploadProductImage(uint productId, IFormFile file)

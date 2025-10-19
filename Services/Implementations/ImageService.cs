@@ -138,36 +138,6 @@ namespace Services.Implementations
             }
         }
 
-        public BaseResponseDto GetProductImages(uint productId)
-        {
-            var response = new BaseResponseDto();
-            try
-            {
-                var images = _context.GetImagesByProductId(productId);
-                if (images == null || !images.Any())
-                {
-                    response.Result = ResultValue.NoData;
-                    response.Message = "No images found for the given product ID.";
-                    return response;
-                }
-                var result = images.Select(img => new ProductImagesOutDto
-                {
-                    Id = img.Id,
-                    ProductId = img.ProductId,
-                    ImageUrl = img.ImageUrl,
-                    DisplayOrder = img.DisplayOrder
-                }).ToList();
-                response.Data = images;
-                response.Result = ResultValue.Success;
-            }
-            catch (Exception ex)
-            {
-                response.Result = ResultValue.Failed;
-                response.Message = ErrorMessage.ServerError;
-            }
-            return response;
-        }
-
         public async Task<BaseResponseDto> SaveImageAsync(
             uint productId,
             Stream fileStream,

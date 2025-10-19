@@ -15,8 +15,19 @@
 
         public decimal Price { get; set; }
 
-        public int SoldItem { get; set; }
+        public uint SoldItem { get; set; }
 
         public uint Quantity { get; set; }
+
+        public List<ProductImagesOutDto> Images { get; set; }
+    }
+
+    public class ProductImagesOutDto
+    {
+        public uint Id { get; set; }
+
+        public string ImageUrl { get; set; } = null!;
+
+        public uint DisplayOrder { get; set; }
     }
 }
