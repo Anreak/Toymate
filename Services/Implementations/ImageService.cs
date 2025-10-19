@@ -95,7 +95,7 @@ namespace Services.Implementations
 
 
             response.Result = ResultValue.Success;
-            response.Data = Path.Combine(_customFilesRoot, relativePath);
+            response.Data = relativePath;
 
             return response;
         }
@@ -208,7 +208,7 @@ namespace Services.Implementations
             await _context.InsertImage(newImage);
 
             response.Result = ResultValue.Success;
-            response.Data = relativePath;
+            response.Data = Path.Combine(_customFilesRoot,relativePath);
 
             return response;
         }
