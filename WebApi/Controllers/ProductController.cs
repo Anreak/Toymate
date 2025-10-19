@@ -72,7 +72,6 @@ namespace WebApi.Controllers
         }
 
         [HttpPost("upload/{productId}")]
-        [Authorize(Policy = "SellerOrAdminOrStaff")]
         public async Task<IActionResult> UploadProductImage(uint productId, IFormFile file)
         {
             if (file == null || file.Length == 0)
