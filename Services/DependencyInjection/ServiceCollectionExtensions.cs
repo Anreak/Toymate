@@ -33,7 +33,7 @@ namespace Services.DependencyInjection
                 var configuration = sp.GetRequiredService<IConfiguration>();
                 var cloudName = configuration["Cloudinary:CloudName"];
                 var apiKey = configuration["Cloudinary:ApiKey"];
-                var apiSecret = configuration["ClowdinarySecret"];
+                var apiSecret = configuration["Cloudinary:ApiSecret"];
 
                 // Initialize the Account object
                 var account = new Account(cloudName, apiKey, apiSecret);
