@@ -95,7 +95,7 @@ namespace Services.Implementations
 
 
             response.Result = ResultValue.Success;
-            response.Data = relativePath;
+            response.Data = Path.Combine(_customFilesRoot, relativePath);
 
             return response;
         }
