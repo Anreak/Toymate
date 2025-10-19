@@ -25,15 +25,42 @@ namespace Services.Implementations
         private readonly UserDAO _userDao = userDAO;
         private readonly ShipmentDAO _shipmentDao = shipmentDAO;
 
-        public IQueryable<Order> GetAll()
+        public IQueryable<OrderOutDto> GetAll()
         {
-            return _dao.GetAll();
+            return _dao.GetAll().Select(a=> new OrderOutDto
+            {
+                DiscountAmountApplied=  a.DiscountAmountApplied,
+                DiscountCodeApplied = a.DiscountCodeApplied,
+                FinalAmount = a.FinalAmount,
+                Id = a.Id,
+                OrderDate = a.OrderDate,
+                ReasonForCancelation = a.ReasonForCancelation,
+                ShippingAddressId = a.ShippingAddressId,
+                SubtotalAmount = a.SubtotalAmount,
+                Status = a.Status,
+                TotalShippingFee = a.TotalShippingFee,
+                UserId = a.UserId
+            });
         }
 
         public async Task<BaseResponseDto> GetById(uint id)
         {
             var response = new BaseResponseDto();
-            response.Data = await _dao.GetById(id);
+            var a = await _dao.GetById(id);
+            response.Data = new OrderOutDto
+            {
+                DiscountAmountApplied = a.DiscountAmountApplied,
+                DiscountCodeApplied = a.DiscountCodeApplied,
+                FinalAmount = a.FinalAmount,
+                Id = a.Id,
+                OrderDate = a.OrderDate,
+                ReasonForCancelation = a.ReasonForCancelation,
+                ShippingAddressId = a.ShippingAddressId,
+                SubtotalAmount = a.SubtotalAmount,
+                Status = a.Status,
+                TotalShippingFee = a.TotalShippingFee,
+                UserId = a.UserId
+            };
             response.Result = response.Data == null ? ResultValue.NoData : ResultValue.Success;
             return response;
         }

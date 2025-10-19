@@ -9,7 +9,7 @@ namespace Services.Interfaces
             uint productId,
             Stream fileStream,
             string fileName,
-            string contentType // Optional, but good practice
+            string contentType 
         );
         public Task<BaseResponseDto> SetEncryptedImageAsync(
             Stream fileStream,
