@@ -129,7 +129,7 @@ namespace WebApi.Controllers
         [Authorize(Policy = "Seller")]
         public async Task<ActionResult<BaseResponseDto>> AddUserID( IFormFile file, bool front)
         {
-            var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var sellerId = User.FindFirstValue(ClaimTypes.Name);
             if (string.IsNullOrEmpty(sellerId)) return Unauthorized();
 
             if (file == null || file.Length == 0)
@@ -159,7 +159,7 @@ namespace WebApi.Controllers
         [Authorize(Policy = "Seller")]
         public async Task<ActionResult<BaseResponseDto>> SellerRequestVerified()
         {
-            var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var sellerId = User.FindFirstValue(ClaimTypes.Name);
             if (string.IsNullOrEmpty(sellerId)) return Unauthorized();
 
             var result = await _sellerService.SellerRequestVerified(sellerId);
