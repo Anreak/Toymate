@@ -28,7 +28,13 @@ namespace Services.Implementations
                 response.Result = ResultValue.NoData;
                 return response;
             }
-            response.Data = (await _dao.GetByUserId(sellerId)).Cartitems.Select(x=>
+            var cartItems = (await _dao.GetByUserId(sellerId)).Cartitems;
+            if (cartItems.Count == 0){
+
+                response.Result = ResultValue.NoData;
+                return response;
+            }
+            response.Data = cartItems.Select(x=>
                 new ShoppingCartOutDto
                 {
                     ProductId = x.ProductId,
