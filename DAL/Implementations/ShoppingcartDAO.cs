@@ -15,7 +15,7 @@ namespace DAL.Implementations
             return await dbContext.Shoppingcarts.FirstOrDefaultAsync(e => e.Id == id);
         }
 
-        public async Task<Shoppingcart?> GetByUserId(Guid id, bool getCartItems = false)
+        public async Task<Shoppingcart?> GetByUserId(Guid id, bool getCartItems = false, bool getProduct = false)
         {
             if (getCartItems)
             {
@@ -23,6 +23,14 @@ namespace DAL.Implementations
                     .Include(c => c.Cartitems)
                     .FirstOrDefaultAsync(e => e.UserId == id);
             }
+            if (getProduct)
+            {
+                return await dbContext.Shoppingcarts
+                    .Include(c => c.Cartitems)
+                    .ThenInclude(ci => ci.Product)
+                    .FirstOrDefaultAsync(e => e.UserId == id);
+            }
+
             return await dbContext.Shoppingcarts.FirstOrDefaultAsync(e => e.UserId == id);
         }
 

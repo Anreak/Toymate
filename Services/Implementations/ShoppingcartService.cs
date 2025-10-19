@@ -23,7 +23,7 @@ namespace Services.Implementations
         public async Task<BaseResponseDto> GetByUserId(Guid sellerId)
         {
             var response = new BaseResponseDto();
-            if(await _dao.GetByUserId(sellerId, true) == null)
+            if(await _dao.GetByUserId(sellerId, true, true) == null)
             {
                 response.Result = ResultValue.NoData;
                 return response;
@@ -33,6 +33,8 @@ namespace Services.Implementations
                 {
                     ProductId = x.ProductId,
                     Quantity = x.Quantity,
+                    Price = x.Product.Price,
+                    ProductName = x.Product.Name,   
                 });
 
             response.Result = response.Data == null ? ResultValue.NoData : ResultValue.Success;
