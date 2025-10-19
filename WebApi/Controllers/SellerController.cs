@@ -224,7 +224,6 @@ namespace WebApi.Controllers
             var extension = Path.GetExtension(fileName).ToLowerInvariant();
             var contentType = GetContentType(extension);
 
-            // Important: Decrypted stream must be returned as File stream
             return File(decryptedStream, contentType);
         }
 

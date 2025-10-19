@@ -1,3 +1,4 @@
+using CloudinaryDotNet;
 using DAL.Implementations;
 using DAL.Models;
 using Microsoft.EntityFrameworkCore;
@@ -14,11 +15,23 @@ namespace Services.Implementations
     {
         private readonly ProductDAO _productDAO;
         private readonly SellerDAO _sellerDAO;
-
-        public ProductService(ProductDAO productDAO, SellerDAO sellerDAO)
+        private readonly Cloudinary _cloudinary; // New field
+        public ProductService(ProductDAO productDAO, SellerDAO sellerDAO, Cloudinary cloudinary)
         {
             _productDAO = productDAO;
             _sellerDAO = sellerDAO;
+            _cloudinary = cloudinary;
+        }
+
+        private string GetCloudinaryImageUrl(string publicId)
+        {
+            if (string.IsNullOrWhiteSpace(publicId)) return string.Empty;
+
+            // Use a transformation for optimal display in product listings (e.g., width 500)
+            // You can customize the transformation as needed for different views.
+            return _cloudinary.Api.UrlImgUp
+                .Transform(new Transformation().Width(500).Crop("limit"))
+                .BuildUrl(publicId);
         }
 
         public IQueryable<ProductViewOutDto> GetProducts(uint? categoryId, uint[]? collectionId)
@@ -32,8 +45,11 @@ namespace Services.Implementations
             {
                 prod = prod.Where(p => p.Collections.Any(c => collectionId.Contains(c.Id)));
             }
-            prod = prod.Where(p => p.IsAvailable?? false == false);
-            var res = prod.Select(a => new ProductViewOutDto
+            // Corrected filter logic assuming IsAvailable = true means it's available for listing
+            prod = prod.Where(p => p.IsAvailable == true);
+
+            // 1. SELECT THE DTO (keeping the ImageUrl as the Public ID for now)
+            var resQuery = prod.Select(a => new ProductViewOutDto
             {
                 CategoryId = a.CategoryId,
                 CategoryName = a.Category.Name,
@@ -48,11 +64,24 @@ namespace Services.Implementations
                 Images = a.Productimages.Select(img => new ProductImagesOutDto
                 {
                     Id = img.Id,
-                    ImageUrl = img.ImageUrl,
+                    ImageUrl = img.ImageUrl, // This is still the Public ID
                     DisplayOrder = img.DisplayOrder
                 }).ToList()
             });
-            return res;
+
+            var productsList = resQuery.ToList();
+
+            // 3. MAP THE PUBLIC IDs TO CLOUDINARY URLs
+            foreach (var productDto in productsList)
+            {
+                foreach (var imageDto in productDto.Images)
+                {
+                    // Update the ImageUrl using the C# helper method
+                    imageDto.ImageUrl = GetCloudinaryImageUrl(imageDto.ImageUrl);
+                }
+            }
+
+            return productsList.AsQueryable();
         }
 
         public async Task<BaseResponseDto> GetProductById(uint productId)
@@ -60,8 +89,16 @@ namespace Services.Implementations
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
             {
+                // 1. Fetch the entity
                 var a = await _productDAO.GetProductById(productId);
 
+                if (a == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    return baseResponseDto;
+                }
+
+                // 2. Map to DTO and convert ImageUrl
                 baseResponseDto.Data = new ProductViewOutDto
                 {
                     CategoryId = a.CategoryId,
@@ -77,14 +114,16 @@ namespace Services.Implementations
                     Images = a.Productimages.Select(img => new ProductImagesOutDto
                     {
                         Id = img.Id,
-                        ImageUrl = img.ImageUrl,
+                        ImageUrl = GetCloudinaryImageUrl(img.ImageUrl),
                         DisplayOrder = img.DisplayOrder
                     }).ToList()
                 };
-                baseResponseDto.Result = baseResponseDto.Data == null ? ResultValue.NoData : ResultValue.Success;
+
+                baseResponseDto.Result = ResultValue.Success;
             }
             catch (Exception ex)
             {
+                // Log the exception (ex)
                 baseResponseDto.Result = ResultValue.Failed;
                 baseResponseDto.Message = ErrorMessage.ServerError;
             }

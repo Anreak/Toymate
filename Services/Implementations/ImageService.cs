@@ -1,11 +1,12 @@
 ﻿using DAL.Implementations;
 using DAL.Models;
-using Microsoft.Extensions.Hosting;
 using Services.Interfaces;
 using Shared.Constants;
 using Shared.Dtos;
-using Shared.Dtos.ProductDtos.InDto;
 using System.Security.Cryptography;
+using CloudinaryDotNet; // New!
+using CloudinaryDotNet.Actions; // New!
+using Microsoft.Extensions.Configuration;
 
 namespace Services.Implementations
 {
@@ -13,33 +14,30 @@ namespace Services.Implementations
     {
         private readonly ProductimageDAO _context;
         private readonly SellerdetailDAO _sellerContext;
-        private readonly string _customFilesRoot;
-        private readonly string _securedFileRoot;
         private readonly IEncryptionService _encryptionService;
 
-        public ImageService(IHostEnvironment hostEnvironment, ProductimageDAO context, IEncryptionService encryptionService, SellerdetailDAO sellerContext)
+        // NEW: Cloudinary client
+        private readonly Cloudinary _cloudinary;
+        private readonly string _cloudName; // Useful for generating URLs
+
+        // Constructor changes to use Cloudinary and IConfiguration
+        public ImageService(
+            Cloudinary cloudinary, // New
+            IConfiguration configuration, // New
+            ProductimageDAO context,
+            IEncryptionService encryptionService,
+            SellerdetailDAO sellerContext)
         {
             _context = context;
-            // Use the same path defined in Program.cs
-            _customFilesRoot = Path.Combine(hostEnvironment.ContentRootPath, "ProductFiles");
-            _securedFileRoot = Path.Combine(hostEnvironment.ContentRootPath, "FileXps");
-
-            if (!Directory.Exists(_customFilesRoot))
-            {
-                Directory.CreateDirectory(_customFilesRoot);
-            }
-            if (!Directory.Exists(_securedFileRoot))
-            {
-                Directory.CreateDirectory(_securedFileRoot);
-            }
-
+            _cloudinary = cloudinary;
             _encryptionService = encryptionService;
             _sellerContext = sellerContext;
+
+            _cloudName = configuration["Cloudinary:CloudName"]
+                          ?? throw new InvalidOperationException("Cloudinary:CloudName not configured.");
         }
 
-        /// <summary>
-        /// Validates, encrypts, and saves the image file to the secure local storage.
-        /// </summary>
+
         public async Task<BaseResponseDto> SetEncryptedImageAsync(
             Stream fileStream,
             string fileName,
@@ -54,19 +52,114 @@ namespace Services.Implementations
                 return response;
             }
 
-            // 2. Define paths and file name
-            var imageDirectory = "images";
-            var absoluteUploadsFolder = Path.Combine(_securedFileRoot, imageDirectory);
-
-            if (!Directory.Exists(absoluteUploadsFolder))
+            if (fileStream.CanSeek)
             {
-                Directory.CreateDirectory(absoluteUploadsFolder);
+                fileStream.Seek(0, SeekOrigin.Begin);
+            }
+            else
+            {
+                response.Message = "Image Corrupted or non-seekable stream.";
+                response.Result = ResultValue.Failed;
+                return response;
             }
 
-            var extension = Path.GetExtension(fileName);
-            var uniqueFileName = $"{Guid.NewGuid()}{extension}";
-            var absoluteFilePath = Path.Combine(absoluteUploadsFolder, uniqueFileName);
-            var relativePath = Path.Combine(imageDirectory, uniqueFileName).Replace("\\", "/");
+            var uniquePublicId = $"filexps/{Guid.NewGuid()}";
+
+            try
+            {
+                // 1. Encrypt the data into a MemoryStream
+                using (var encryptedStream = new MemoryStream())
+                {
+                    await _encryptionService.EncryptStreamAsync(fileStream, encryptedStream);
+                    encryptedStream.Seek(0, SeekOrigin.Begin);
+
+                    // 2. Upload the encrypted stream as a private RAW file to Cloudinary
+                    var uploadParams = new RawUploadParams()
+                    {
+                        File = new FileDescription(fileName, encryptedStream),
+                        PublicId = uniquePublicId,
+                        // This makes the file inaccessible via a simple URL, requiring a secure signed URL
+                        Type = "private"
+                    };
+
+                    var uploadResult = await _cloudinary.UploadAsync(uploadParams);
+
+                    if (uploadResult.Error != null)
+                    {
+                        response.Message = $"Cloudinary upload failed: {uploadResult.Error.Message}";
+                        response.Result = ResultValue.Failed;
+                        return response;
+                    }
+                } // MemoryStream is disposed
+            }
+            catch (Exception ex)
+            {
+                // Log the exception (ex)
+                response.Message = "An error occurred during file encryption and Cloudinary saving.";
+                response.Result = ResultValue.Failed;
+                return response;
+            }
+
+            response.Result = ResultValue.Success;
+            response.Data = uniquePublicId; // Store the Public ID
+            return response;
+        }
+
+        // --------------------------------------------------------------------------------------------------
+        // --- GetDecryptedImageStreamAsync (Retrieving and Decrypting from Cloudinary) ---------------------
+        // --------------------------------------------------------------------------------------------------
+        public async Task<Stream?> GetDecryptedImageStreamAsync(string publicId)
+        {
+            if (string.IsNullOrWhiteSpace(publicId)) return null;
+
+            try
+            {
+                // 1. Get the private raw file's URL
+                var privateUrl = _cloudinary.Api.UrlImgUp.Type("private").ResourceType("raw").BuildUrl(publicId);
+
+                // 2. Download the file content (the encrypted stream)
+                using (var httpClient = new HttpClient())
+                {
+                    var encryptedFileStream = await httpClient.GetStreamAsync(privateUrl);
+
+                    // 3. Decrypt the downloaded stream
+                    // IMPORTANT: The decrypted stream is what is returned. The caller is responsible for disposal.
+                    return await _encryptionService.DecryptStreamAsync(encryptedFileStream);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the exception (e.g., CryptographicException or file not found/download error)
+                return null;
+            }
+        }
+
+        public async Task<BaseResponseDto> SaveImageAsync(
+            uint productId,
+            Stream fileStream,
+            string fileName,
+            string contentType)
+        {
+            BaseResponseDto response = new();
+
+            // ... (Image limit and validation checks remain the same) ...
+            if (await _context.GetCount(productId) >= 12)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = "Image limit reached. Maximum of 12 images allowed per product.";
+                return response;
+            }
+            if (!IsValidFile(fileStream, fileName, contentType))
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = "Invalid file upload attempt detected.";
+                return response;
+            }
+            // ... (End of validation checks) ...
+
+            // 1. Define the unique Public ID (like the S3 Key)
+            var folder = "product_images";
+            var uniquePublicId = $"{folder}/{Guid.NewGuid()}";
 
             if (fileStream.CanSeek)
             {
@@ -81,160 +174,80 @@ namespace Services.Implementations
 
             try
             {
-                using (var outputStream = new FileStream(absoluteFilePath, FileMode.Create))
+                // 2. UPLOAD TO CLOUDINARY
+                var uploadParams = new ImageUploadParams()
                 {
-                    await _encryptionService.EncryptStreamAsync(fileStream, outputStream);
+                    File = new FileDescription(fileName, fileStream),
+                    PublicId = uniquePublicId,
+                    // Optional: You can specify transformations on upload if needed
+                    // Transformation = new Transformation().Width(500).Crop("limit")
+                };
+
+                var uploadResult = await _cloudinary.UploadAsync(uploadParams);
+
+                if (uploadResult.Error != null)
+                {
+                    response.Message = $"Cloudinary upload failed: {uploadResult.Error.Message}";
+                    response.Result = ResultValue.Failed;
+                    return response;
                 }
             }
             catch (Exception ex)
             {
-                response.Message = "An error occurred during file encryption and saving.";
+                // Log the exception (ex)
+                response.Message = "An error occurred during Cloudinary upload.";
                 response.Result = ResultValue.Failed;
                 return response;
             }
 
 
-            response.Result = ResultValue.Success;
-            response.Data = relativePath;
-
-            return response;
-        }
-
-        public async Task<Stream?> GetDecryptedImageStreamAsync(string relativePath)
-        {
-            if (string.IsNullOrWhiteSpace(relativePath))
-            {
-                return null;
-            }
-
-            if (relativePath.Contains("..") || relativePath.StartsWith("/") || relativePath.StartsWith("\\"))
-            {
-                return null;
-            }
-
-            var absoluteFilePath = Path.Combine(_securedFileRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
-
-            if (!System.IO.File.Exists(absoluteFilePath))
-            {
-                return null;
-            }
-
-            using (var encryptedFileStream = new FileStream(absoluteFilePath, FileMode.Open, FileAccess.Read))
-            {
-                try
-                {
-                    return await _encryptionService.DecryptStreamAsync(encryptedFileStream);
-                }
-                catch (CryptographicException)
-                {
-                    // CRITICAL: Log a decryption failure (indicates file corruption or key mismatch)
-                    return null;
-                }
-                catch (Exception)
-                {
-                    // Log other read/stream errors
-                    return null;
-                }
-            }
-        }
-
-        public async Task<BaseResponseDto> SaveImageAsync(
-            uint productId,
-            Stream fileStream,
-            string fileName,
-            string contentType)
-        {
-            BaseResponseDto response = new();
-
-            if (await _context.GetCount(productId) >= 12)
-            {
-                response.Result = ResultValue.Failed;
-                response.Message = "Image limit reached. Maximum of 12 images allowed per product.";
-                return response;
-            }
-
-            if (!IsValidFile(fileStream, fileName, contentType))
-            {
-                response.Result = ResultValue.Failed;
-                response.Message = "Invalid file upload attempt detected.";
-                return response;
-            }
-
-            // 1. Define paths and file name
-            var imageDirectory = "images";
-            var absoluteUploadsFolder = Path.Combine(_customFilesRoot, imageDirectory);
-
-            if (!Directory.Exists(absoluteUploadsFolder))
-            {
-                Directory.CreateDirectory(absoluteUploadsFolder);
-            }
-
-            // Use the passed-in fileName to get the correct extension
-            var extension = Path.GetExtension(fileName);
-            var uniqueFileName = $"{Guid.NewGuid()}{extension}";
-            var absoluteFilePath = Path.Combine(absoluteUploadsFolder, uniqueFileName);
-            var relativePath = Path.Combine(imageDirectory, uniqueFileName).Replace("\\", "/");
-
-            if (fileStream.CanSeek)
-            {
-                fileStream.Seek(0, SeekOrigin.Begin);
-            }
-            else
-            {
-                response.Message = "Image Corrupted";
-                response.Result = ResultValue.Failed;
-                return response;
-            }
-
-            // 2. Save the file from the Stream
-            using (var outputStream = new FileStream(absoluteFilePath, FileMode.Create))
-            {
-                // Copy the content from the input Stream to the output FileStream
-                await fileStream.CopyToAsync(outputStream);
-            }
-
-            // 3. Create and save the new database record (same as before)
+            // 3. Create and save the new database record
             var maxOrder = await _context.GetMaxOrders(productId);
-
             var nextOrder = maxOrder + 1;
 
             var newImage = new Productimage
             {
                 ProductId = productId,
-                ImageUrl = relativePath,
+                ImageUrl = uniquePublicId, // Store the Public ID
                 DisplayOrder = nextOrder
             };
 
             await _context.InsertImage(newImage);
 
             response.Result = ResultValue.Success;
-            response.Data = Path.Combine(_customFilesRoot,relativePath);
+            response.Data = uniquePublicId;
 
             return response;
         }
 
-        // ... DeletePhysicalFile method remains the same ...
-        public bool DeletePhysicalFile(string relativePath)
+        public bool DeletePhysicalFile(string publicId)
         {
-            // ... (The code from the previous response for deletion) ...
-            var absolutePath = Path.Combine(_customFilesRoot, relativePath);
+            if (string.IsNullOrEmpty(publicId)) return true; // Nothing to delete
 
-            if (System.IO.File.Exists(absolutePath))
+            try
             {
-                try
+                // The DeleteResourcesParams takes a list of public IDs
+                var deletionParams = new DelResParams()
                 {
-                    System.IO.File.Delete(absolutePath);
-                    return true;
-                }
-                catch (Exception)
-                {
-                    // Log and return false on failure
-                    return false;
-                }
+                    PublicIds = new List<string> { publicId },
+                    // Set ResourceType to "raw" if deleting files uploaded by SetEncryptedImageAsync
+                    ResourceType = ResourceType.Image
+                };
+
+                var deletionResult = _cloudinary.DeleteResources(deletionParams);
+
+                return deletionResult.Error == null;
             }
-            return false;
+            catch (Exception)
+            {
+                // Log and return false on failure
+                return false;
+            }
         }
 
+        // --------------------------------------------------------------------------------------------------
+        // --- DeleteImagesByImageId (This is a simplified version, assuming DeletePhysicalFile is updated) ---
+        // --------------------------------------------------------------------------------------------------
         public async Task<BaseResponseDto> DeleteImagesByImageId(uint id)
         {
             var response = new BaseResponseDto();
@@ -247,9 +260,10 @@ namespace Services.Implementations
                     response.Message = "No images found for the given product ID.";
                     return response;
                 }
-                // Delete physical file
+                // Delete physical file (now from S3)
                 if (!string.IsNullOrEmpty(image.ImageUrl))
                 {
+                    // image.ImageUrl is now the S3 Key
                     DeletePhysicalFile(image.ImageUrl);
                 }
                 // Delete database records
@@ -269,7 +283,6 @@ namespace Services.Implementations
             }
             return response;
         }
-
 
         #region validation
         // Define the allowed file extensions and their corresponding file signatures (Magic Numbers).

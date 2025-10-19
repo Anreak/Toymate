@@ -1,4 +1,6 @@
-﻿using DAL.Implementations;
+﻿using CloudinaryDotNet;
+using DAL.Implementations;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Services.Implementations;
 using Services.Interfaces;
@@ -26,6 +28,19 @@ namespace Services.DependencyInjection
             services.AddScoped<DistrictDAO>();
             services.AddScoped<ProvinceDAO>();
             services.AddScoped<VerificationTokenDAO>();
+            services.AddSingleton(sp =>
+            {
+                var configuration = sp.GetRequiredService<IConfiguration>();
+                var cloudName = configuration["Cloudinary:CloudName"];
+                var apiKey = configuration["Cloudinary:ApiKey"];
+                var apiSecret = configuration["ClowdinarySecret"];
+
+                // Initialize the Account object
+                var account = new Account(cloudName, apiKey, apiSecret);
+
+                // Create and return the Cloudinary client
+                return new Cloudinary(account);
+            });
 
             // Add missing DAOs
             services.AddScoped<BlacklistedentryDAO>();
