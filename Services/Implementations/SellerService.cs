@@ -407,11 +407,11 @@ namespace Services.Implementations
             return response;
         }
 
-        public async Task<BaseResponseDto> GetSeller(string userId)
+        public async Task<BaseResponseDto> GetSeller(string sellerId)
         {
             var response = new BaseResponseDto();
 
-            if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out Guid id))
+            if (string.IsNullOrEmpty(sellerId) || !uint.TryParse(sellerId, out uint id))
             {
                 response = new BaseResponseDto()
                 {
@@ -422,13 +422,7 @@ namespace Services.Implementations
             }
             try
             {
-                if (await _userDAO.GetUserById(id, true) == null)
-                {
-                    response.Result = ResultValue.Failed;
-                    response.Message = "User not found";
-                    return response;
-                }
-                var entity = await _sellerDao.GetByUserId(id, true);
+                var entity = await _sellerDao.GetById(id, true);
                 if (entity == null)
                 {
                     response.Result = ResultValue.Failed;
