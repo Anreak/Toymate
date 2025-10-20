@@ -100,34 +100,6 @@ namespace WebApi.Controllers
             return BadRequest(result);
         }
 
-        [HttpPut]
-        [Authorize(Policy = "SellerOrAdminOrStaff")]
-        public async Task<IActionResult> Update([FromBody] OrderUpdateDto entity)
-        {
-            var result = await _service.Update(entity);
-            if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok(result);
-            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
-                return NoContent();
-            if (result.Result == Shared.Constants.ResultValue.ModificationError)
-                return Conflict(result);
-            return BadRequest(result);
-        }
-
-        [HttpDelete("{id}")]
-        [Authorize(Policy = "SellerOrAdminOrStaff")]
-        public async Task<IActionResult> Delete(uint id)
-        {
-            var result = await _service.Delete(id);
-            if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok(result);
-            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
-                return NoContent();
-            if (result.Result == Shared.Constants.ResultValue.ModificationError)
-                return Conflict(result);
-            return BadRequest(result);
-        }
-
 
         [HttpGet("/GetOrders")]
         [Authorize(Policy = "Seller")]
