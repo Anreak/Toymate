@@ -18,6 +18,8 @@
         public uint SoldItem { get; set; }
 
         public uint Quantity { get; set; }
+        public decimal Weight { get; set; }
+        public bool? IsAvailable { get; set; }
 
         public List<ProductImagesOutDto> Images { get; set; }
     }

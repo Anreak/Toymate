@@ -61,6 +61,8 @@ namespace Services.Implementations
                 SellerId = a.SellerId,
                 SellerName = a.Seller.ShopName,
                 SoldItem = a.SoldItem,
+                IsAvailable = a.IsAvailable,
+                Weight = a.Weight,
                 Images = a.Productimages.Select(img => new ProductImagesOutDto
                 {
                     Id = img.Id,
@@ -111,6 +113,8 @@ namespace Services.Implementations
                     SellerId = a.SellerId,
                     SellerName = a.Seller.ShopName,
                     SoldItem = a.SoldItem,
+                    Weight = a.Weight,
+                    IsAvailable = a.IsAvailable,
                     Images = a.Productimages.Select(img => new ProductImagesOutDto
                     {
                         Id = img.Id,
