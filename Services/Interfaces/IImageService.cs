@@ -5,6 +5,7 @@ namespace Services.Interfaces
 {
     public  interface IImageService
     {
+        Task<BaseResponseDto> DeleteEncryptedImageAsync(string publicId);
         Task<BaseResponseDto> SaveImageAsync(
             uint productId,
             Stream fileStream,

@@ -360,6 +360,15 @@ namespace Services.Implementations
             try
             {
                 var sellerDetail = await _sellerDao.GetById(uint.Parse(sellerId), true);
+                var oldImage = front ? sellerDetail.Sellerdetail.CitizenIdFrontUrl : sellerDetail.Sellerdetail.CitizenIdBackUrl;
+                if (oldImage != null)
+                {
+                    var res = await _imageService.DeleteEncryptedImageAsync(oldImage);
+                    if (res.Result != ResultValue.Success)
+                    {
+                        return res;
+                    }
+                }
                 if (sellerDetail == null)
                 {
                     response.Result = ResultValue.Failed;
@@ -379,6 +388,7 @@ namespace Services.Implementations
                     response.Message = pathResponse.Message;
                     return response;
                 }
+
                 if (sellerDetail.Sellerdetail != null)
                 {
                     if (front)

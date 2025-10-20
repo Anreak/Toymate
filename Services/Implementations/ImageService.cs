@@ -37,6 +37,57 @@ namespace Services.Implementations
                           ?? throw new InvalidOperationException("Cloudinary:CloudName not configured.");
         }
 
+        public async Task<BaseResponseDto> DeleteEncryptedImageAsync(string publicId)
+        {
+            BaseResponseDto response = new();
+
+            if (string.IsNullOrWhiteSpace(publicId))
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = "Public ID cannot be null or empty for deletion.";
+                return response;
+            }
+
+            try
+            {
+                // Cloudinary uses the DestroyParams to delete a resource.
+                var destroyParams = new DeletionParams(publicId)
+                {
+                    // Specify the resource type as 'raw' because the file was uploaded as RAW
+                    ResourceType = ResourceType.Raw,
+                    // Specify the type as 'private' because the file was uploaded with Type = "private"
+                    Type = "private"
+                };
+
+                var destroyResult = await _cloudinary.DestroyAsync(destroyParams);
+
+                // Check the result status. A status of "ok" means the file was deleted successfully.
+                // A status of "not found" is also a success from the perspective of "file is gone."
+                if (destroyResult.Result == "ok" || destroyResult.Result == "not found")
+                {
+                    response.Result = ResultValue.Success;
+                    response.Message = $"File with Public ID '{publicId}' successfully deleted.";
+                    // You might want to set response.Data to the destroy result for diagnostics, 
+                    // but keeping it simple for this response.
+                }
+                else
+                {
+                    // Handle other potential errors (e.g., API limits, Cloudinary server errors)
+                    response.Result = ResultValue.Failed;
+                    response.Message = $"Cloudinary deletion failed for ID '{publicId}'. Status: {destroyResult.Result}. Error: {destroyResult.Error?.Message}";
+                    return response;
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the exception (ex)
+                response.Message = $"An error occurred during file deletion for Public ID '{publicId}'.";
+                response.Result = ResultValue.Failed;
+                return response;
+            }
+
+            return response;
+        }
 
         public async Task<BaseResponseDto> SetEncryptedImageAsync(
             Stream fileStream,
@@ -71,8 +122,7 @@ namespace Services.Implementations
                 using (var encryptedStream = new MemoryStream())
                 {
                     await _encryptionService.EncryptStreamAsync(fileStream, encryptedStream);
-                    encryptedStream.Seek(0, SeekOrigin.Begin);
-
+                    encryptedStream.Seek(0, SeekOrigin.Begin); 
                     // 2. Upload the encrypted stream as a private RAW file to Cloudinary
                     var uploadParams = new RawUploadParams()
                     {

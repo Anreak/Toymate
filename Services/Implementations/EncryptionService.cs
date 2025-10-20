@@ -43,7 +43,7 @@ namespace Services.Implementations
                 await outputStream.WriteAsync(aes.IV, 0, aes.IV.Length);
 
                 using (var encryptor = aes.CreateEncryptor(aes.Key, aes.IV))
-                using (var cryptoStream = new CryptoStream(outputStream, encryptor, CryptoStreamMode.Write))
+                using (var cryptoStream = new CryptoStream(outputStream, encryptor, CryptoStreamMode.Write,true))
                 {
                     await inputStream.CopyToAsync(cryptoStream);
 
