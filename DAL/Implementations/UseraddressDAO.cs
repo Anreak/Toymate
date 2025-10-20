@@ -28,8 +28,7 @@ namespace DAL.Implementations
 
         public async Task<int> Update(Useraddress address)
         {
-            dbContext.Attach(address);
-            dbContext.Entry(address).State = EntityState.Modified;
+            dbContext.Update(address);
             return await dbContext.SaveChangesAsync();
         }
 

@@ -23,8 +23,7 @@ namespace DAL.Implementations
 
         public async Task<int> UpdateCategory(Category category)
         {
-            dbContext.Attach(category);
-            dbContext.Entry(category).State = EntityState.Modified;
+            dbContext.Update(category);
             return await dbContext.SaveChangesAsync();
         }
 

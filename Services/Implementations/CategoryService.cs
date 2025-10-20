@@ -75,15 +75,16 @@ namespace Services.Implementations
         public async Task<BaseResponseDto> UpdateCategory(UpdateCategoryInDto categoryDto)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
-            var category = AutoMapperConfig.Mapper.Map<Category>(categoryDto);
             try
             {
-                if (_categoryDAO.GetCategoryById(category.Id) == null)
+                var existing = await _categoryDAO.GetCategoryById(categoryDto.Id);
+                if (existing == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                 }
-                int affectedRow = await _categoryDAO.UpdateCategory(category);
+                var category = AutoMapperConfig.Mapper.Map(categoryDto,existing);
+                int affectedRow = await _categoryDAO.UpdateCategory(existing);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (DbUpdateException ex)

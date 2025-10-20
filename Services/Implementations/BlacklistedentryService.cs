@@ -56,7 +56,6 @@ namespace Services.Implementations
         public async Task<BaseResponseDto> Update(BlacklistedentryUpdateDto entity)
         {
             var baseResponseDto = new BaseResponseDto();
-            var convertedEntity = AutoMapperConfig.Mapper.Map<Blacklistedentry>(entity);
             try
             {
                 var existing = await _dao.GetById(entity.Id);
@@ -66,7 +65,7 @@ namespace Services.Implementations
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                     return baseResponseDto;
                 }
-                convertedEntity.AddedAt = existing.AddedAt;
+                var convertedEntity = AutoMapperConfig.Mapper.Map(entity,existing);
                 baseResponseDto.Result = await _dao.Update(convertedEntity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
             }
             catch (DbUpdateException ex)

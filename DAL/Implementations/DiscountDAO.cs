@@ -28,8 +28,7 @@ namespace DAL.Implementations
 
         public async Task<int> UpdateDiscount(Discount discount)
         {
-            dbContext.Attach(discount);
-            dbContext.Entry(discount).State = EntityState.Modified;
+            dbContext.Update(discount);
             return await dbContext.SaveChangesAsync();
         }
 

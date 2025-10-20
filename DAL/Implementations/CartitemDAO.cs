@@ -17,8 +17,7 @@ namespace DAL.Implementations
 
         public async Task<int> UpdateCart(Cartitem cartitem)
         {
-            dbContext.Attach(cartitem);
-            dbContext.Entry(cartitem).State = EntityState.Modified;
+            dbContext.Update(cartitem);
             return await dbContext.SaveChangesAsync();
         }
 

@@ -41,8 +41,7 @@ namespace DAL.Implementations
 
         public async Task<int> UpdateImage(Productimage image)
         {
-            dbContext.Attach(image);
-            dbContext.Entry(image).State = EntityState.Modified;
+            dbContext.Update(image);
             return await dbContext.SaveChangesAsync();
         }
 

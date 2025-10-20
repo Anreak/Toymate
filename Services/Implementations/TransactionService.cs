@@ -43,9 +43,17 @@ namespace Services.Implementations
         public async Task<BaseResponseDto> Update(TransactionUpdateDto entity)
         {
             var response = new BaseResponseDto();
-            var product = AutoMapperConfig.Mapper.Map<Transaction>(entity);
 
-            response.Result = await _dao.Update(product) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
+            var existingEntity = await _dao.GetById(entity.Id); 
+            if(existingEntity == null)
+            {
+                response.Result = ResultValue.NoData;
+                return response;
+            }
+            AutoMapperConfig.Mapper.Map(entity,existingEntity);
+
+
+            response.Result = await _dao.Update(existingEntity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
             return response;
         }
 

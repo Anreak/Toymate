@@ -75,15 +75,22 @@ namespace Services.Implementations
         public async Task<BaseResponseDto> UpdateDiscount(UpdateDiscountInDto discountDto)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
-            var discount = AutoMapperConfig.Mapper.Map<Discount>(discountDto);
             try
             {
-                if (_discountDAO.GetDiscountById(discount.Id) == null)
+                if(await _discountDAO.GetDiscountByCode(discountDto.Code) != null)
+                {
+                    baseResponseDto.Result = ResultValue.ModificationError;
+                    baseResponseDto.Message = "Discountcode is already existed";
+                    return baseResponseDto;
+                }
+                var existingDiscount = await _discountDAO.GetDiscountById(discountDto.Id);
+                if (existingDiscount == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                 }
-                int affectedRow = await _discountDAO.UpdateDiscount(discount);
+                var discount = AutoMapperConfig.Mapper.Map(discountDto, existingDiscount);
+                int affectedRow = await _discountDAO.UpdateDiscount(existingDiscount);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (DbUpdateException ex)

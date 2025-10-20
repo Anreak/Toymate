@@ -765,19 +765,18 @@ namespace Services.Implementations
                     baseResponseDto.Message = "Business address not found.";
                     return baseResponseDto;
                 }
-                var entity = AutoMapperConfig.Mapper.Map<Useraddress>(userAddressInDto);
-                entity.AddressType = AddressType.Business;
-                entity.Id = useraddress.Id; // keep the same id
-                if (user.PhoneNumber == null && entity.RecipientPhoneNumber == null)
+                AutoMapperConfig.Mapper.Map(userAddressInDto, useraddress);
+                useraddress.AddressType = AddressType.Business;
+                if (user.PhoneNumber == null && useraddress.RecipientPhoneNumber == null)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
                     baseResponseDto.Message = "Phone number is required.";
                     return baseResponseDto;
                 }
-                entity.RecipientPhoneNumber ??= user.PhoneNumber;
-                entity.RecipientName ??= user.UserName;
+                useraddress.RecipientPhoneNumber ??= user.PhoneNumber;
+                useraddress.RecipientName ??= user.UserName;
 
-                int affectedRow = await _useraddressDAO.Update(entity);
+                int affectedRow = await _useraddressDAO.Update(useraddress);
                 if (affectedRow == 0)
                 {
                     baseResponseDto.Result = ResultValue.NoColumnChanged;
@@ -786,7 +785,7 @@ namespace Services.Implementations
                 }
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
                 var detail = seller.Sellerdetail;
-                detail.BusinessAddressId = entity.Id;
+                detail.BusinessAddressId = useraddress.Id;
                 int res = await _sellerdetailDAO.Update(detail);
                 if (res == 0)
                 {

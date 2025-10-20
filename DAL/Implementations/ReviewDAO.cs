@@ -33,8 +33,7 @@ namespace DAL.Implementations
 
         public async Task<int> UpdateReview(Review review)
         {
-            dbContext.Attach(review);
-            dbContext.Entry(review).State = EntityState.Modified;
+            dbContext.Update(review);
             return await dbContext.SaveChangesAsync();
         }
 

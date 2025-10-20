@@ -123,20 +123,20 @@ namespace Services.Implementations
         public async Task<BaseResponseDto> Update(ChatmessageUpdateDto entity)
         {
             var baseResponseDto = new BaseResponseDto();
-            var product = AutoMapperConfig.Mapper.Map<Chatmessage>(entity);
             try
             {
-                var conversa = await _daoConversation.GetById(product.ConversationId);
+                var conversa = await _daoConversation.GetById(entity.ConversationId);
                 if (conversa != null)
                 {
-                    var existing = await _dao.GetById(product.Id);
+                    var existing = await _dao.GetById(entity.Id);
                     if (existing != null)
                     {
                         conversa.LastUpdated = DateTime.Now;
                         await _daoConversation.Update(conversa);
-                        product.SentAt = DateTime.Now;
-                        product.SentAt = existing.SentAt;
-                        int affectedRow = await _dao.Update(product);
+                        AutoMapperConfig.Mapper.Map(entity, existing);
+                        existing.SentAt = DateTime.Now;
+                        existing.SentAt = existing.SentAt;
+                        int affectedRow = await _dao.Update(existing);
                         baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
                     }
                 }

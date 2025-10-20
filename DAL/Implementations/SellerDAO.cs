@@ -54,8 +54,7 @@ namespace DAL.Implementations
 
         public async Task<int> Update(Seller seller)
         {
-            dbContext.Attach(seller);
-            dbContext.Entry(seller).State = EntityState.Modified;
+            dbContext.Update(seller);
             return await dbContext.SaveChangesAsync();
         }
 

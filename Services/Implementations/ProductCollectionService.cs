@@ -64,15 +64,16 @@ namespace Services.Implementations
         public async Task<BaseResponseDto> UpdateCollection(UpdateProductCollectionInDto dto)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
-            var entity = AutoMapperConfig.Mapper.Map<Productcollection>(dto);
             try
             {
-                if (_collectionDAO.GetCollectionById(entity.Id) == null)
+                var existing = await _collectionDAO.GetCollectionById(dto.Id);   
+                if (existing == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
                 }
-                int affectedRow = await _collectionDAO.UpdateCollection(entity);
+                AutoMapperConfig.Mapper.Map(dto, existing);
+                int affectedRow = await _collectionDAO.UpdateCollection(existing);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (DbUpdateException ex)

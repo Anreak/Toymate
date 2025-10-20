@@ -28,8 +28,7 @@ namespace DAL.Implementations
 
         public async Task<int> UpdateCollection(Productcollection collection)
         {
-            dbContext.Attach(collection);
-            dbContext.Entry(collection).State = EntityState.Modified;
+            dbContext.Update(collection);
             return await dbContext.SaveChangesAsync();
         }
 
