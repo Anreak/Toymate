@@ -89,6 +89,7 @@ namespace Services.Implementations
             return response;
         }
 
+
         public async Task<BaseResponseDto> SetEncryptedImageAsync(
             Stream fileStream,
             string fileName,
@@ -116,6 +117,8 @@ namespace Services.Implementations
 
             var uniquePublicId = $"filexps/{Guid.NewGuid()}";
 
+            string fileDescriptionName = System.IO.Path.GetFileNameWithoutExtension(fileName)
+                             ?? "file"; // Use a safe name
             try
             {
                 // 1. Encrypt the data into a MemoryStream
@@ -126,7 +129,7 @@ namespace Services.Implementations
                     // 2. Upload the encrypted stream as a private RAW file to Cloudinary
                     var uploadParams = new RawUploadParams()
                     {
-                        File = new FileDescription(fileName, encryptedStream),
+                        File = new FileDescription(fileDescriptionName, encryptedStream),
                         PublicId = uniquePublicId,
                         // This makes the file inaccessible via a simple URL, requiring a secure signed URL
                         Type = "private"
@@ -164,22 +167,25 @@ namespace Services.Implementations
 
             try
             {
-                // 1. Get the private raw file's URL
-                var privateUrl = _cloudinary.Api.UrlImgUp.Type("private").ResourceType("raw").BuildUrl(publicId);
+                var signedUrl = _cloudinary.Api.Url
+                    .ResourceType("raw")   
+                    .Type("private")       
+                    .Signed(true)          
+                    .BuildUrl(publicId);
 
                 // 2. Download the file content (the encrypted stream)
                 using (var httpClient = new HttpClient())
                 {
-                    var encryptedFileStream = await httpClient.GetStreamAsync(privateUrl);
+                    // Download from the SECURE, SIGNED URL
+                    var encryptedFileStream = await httpClient.GetStreamAsync(signedUrl);
 
                     // 3. Decrypt the downloaded stream
-                    // IMPORTANT: The decrypted stream is what is returned. The caller is responsible for disposal.
                     return await _encryptionService.DecryptStreamAsync(encryptedFileStream);
                 }
             }
             catch (Exception ex)
             {
-                // Log the exception (e.g., CryptographicException or file not found/download error)
+                // Log the exception (ex)
                 return null;
             }
         }

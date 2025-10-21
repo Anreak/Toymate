@@ -221,10 +221,7 @@ namespace WebApi.Controllers
                 return NotFound();
             }
 
-            var extension = Path.GetExtension(fileName).ToLowerInvariant();
-            var contentType = GetContentType(extension);
-
-            return File(decryptedStream, contentType);
+            return File(decryptedStream, "image/png");
         }
 
         // --- HELPER METHOD (Moved to bottom and made internal/private static) ---

@@ -30,7 +30,6 @@ namespace Services.Implementations
             // Use a transformation for optimal display in product listings (e.g., width 500)
             // You can customize the transformation as needed for different views.
             return _cloudinary.Api.UrlImgUp
-                .Transform(new Transformation().Width(500).Crop("limit"))
                 .BuildUrl(publicId);
         }
 
