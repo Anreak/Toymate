@@ -253,7 +253,7 @@ namespace Services.Implementations
                     response.Message = "Seller detail not found";
                     return response;
                 }
-                if (sellerDetail.Sellerdetail.IsVerified != SellerIsVerifiedState.Unverified || sellerDetail.Sellerdetail.IsVerified != SellerIsVerifiedState.Rejected)
+                if (sellerDetail.Sellerdetail.IsVerified != SellerIsVerifiedState.Unverified && sellerDetail.Sellerdetail.IsVerified != SellerIsVerifiedState.Rejected)
                 {
                     response.Result = ResultValue.Failed;
                     response.Message = "Seller is already verified";
