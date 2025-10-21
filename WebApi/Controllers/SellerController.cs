@@ -44,7 +44,7 @@ namespace WebApi.Controllers
 
         // POST /api/seller/create - Create new shop for the authenticated user
         [HttpPost("create")]
-        [Authorize(Policy = "Seller")]
+        [Authorize]
         public async Task<ActionResult<BaseResponseDto>> CreateNewShop([FromBody] InsertSellerDto dto)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
