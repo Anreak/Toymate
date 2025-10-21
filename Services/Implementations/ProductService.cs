@@ -193,13 +193,7 @@ namespace Services.Implementations
                     baseResponseDto.Message = ErrorMessage.Unauthorized;
                     return baseResponseDto;
                 }
-                if (productDto.SellerId != id)
-                {
-                    baseResponseDto.Result = ResultValue.Unauthorized;
-                    baseResponseDto.Message = ErrorMessage.Unauthorized;
-                    return baseResponseDto;
-                }
-                var seller = await _sellerDAO.GetById(productDto.SellerId, true, false, true, true);
+                var seller = await _sellerDAO.GetById(id, true, false, true, true);
                 if (seller == null)
                 {
                     baseResponseDto.Result = ResultValue.Unauthorized;
@@ -225,7 +219,7 @@ namespace Services.Implementations
                     return baseResponseDto;
                 }
                 var product = AutoMapperConfig.Mapper.Map<Product>(productDto);
-
+                product.SellerId = id;
                 int affectedRow = await _productDAO.InsertProduct(product);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }

@@ -61,6 +61,12 @@ namespace Services.Implementations
             var discount = AutoMapperConfig.Mapper.Map<Discount>(discountDto);
             try
             {
+                if (await _discountDAO.GetDiscountByCode(discountDto.Code) != null)
+                {
+                    baseResponseDto.Result = ResultValue.ModificationError;
+                    baseResponseDto.Message = "Discountcode is already existed";
+                    return baseResponseDto;
+                }
                 int affectedRow = await _discountDAO.InsertDiscount(discount);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
@@ -77,13 +83,14 @@ namespace Services.Implementations
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
             {
-                if(await _discountDAO.GetDiscountByCode(discountDto.Code) != null)
+                var existingDiscount = await _discountDAO.GetDiscountById(discountDto.Id);
+
+                if (await _discountDAO.GetDiscountByCode(discountDto.Code) != null && discountDto.Code!=existingDiscount.Code)
                 {
                     baseResponseDto.Result = ResultValue.ModificationError;
                     baseResponseDto.Message = "Discountcode is already existed";
                     return baseResponseDto;
                 }
-                var existingDiscount = await _discountDAO.GetDiscountById(discountDto.Id);
                 if (existingDiscount == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;

@@ -39,6 +39,14 @@ namespace WebApi.Controllers
             if (string.IsNullOrEmpty(sellerId)) return Unauthorized();
 
             var result = await _sellerService.AlterInformationBank(dto, sellerId);
+            if(result.Result == Shared.Constants.ResultValue.Unauthorized)
+            {
+                return Unauthorized();
+            }
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+            {
+                return NoContent();
+            }
             return Ok(result);
         }
 
@@ -220,7 +228,7 @@ namespace WebApi.Controllers
             {
                 return NotFound();
             }
-
+    
             return File(decryptedStream, "image/png");
         }
 

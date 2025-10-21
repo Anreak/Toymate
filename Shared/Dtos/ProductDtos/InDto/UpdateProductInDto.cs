@@ -6,8 +6,6 @@ namespace Shared.Dtos.ProductDtos.InDto
     {
         [Required]
         public uint Id { get; set; }
-        [Required]
-        public int SellerId { get; set; }
 
         [Required]
         public int CategoryId { get; set; }

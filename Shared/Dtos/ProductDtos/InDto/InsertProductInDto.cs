@@ -4,8 +4,6 @@ namespace Shared.Dtos.ProductDtos.InDto
 {
     public class InsertProductInDto
     {
-        [Required]
-        public uint SellerId { get; set; }
 
         [Required]
         public uint CategoryId { get; set; }
