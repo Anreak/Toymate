@@ -100,6 +100,15 @@ namespace WebApi.Controllers
             return BadRequest(result);
         }
 
+        [HttpGet("User_Profile")]
+        public IActionResult GetUserProfile(Guid userId)
+        {
+            var result =  _userService.GetUserProfile(userId);
+            if (result.Result == ResultValue.Success) return Ok(result);
+            if (result.Result == ResultValue.NoColumnChanged) return NoContent();
+            return BadRequest(result);
+        }
+
         [HttpPost("User_Profile/UpdatePassWord")]
         public async Task<IActionResult> UpdatePassword(UserPasswordChangeDto dto)
         {

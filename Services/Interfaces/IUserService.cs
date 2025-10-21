@@ -13,6 +13,7 @@ namespace Services.Interfaces
         public Task<BaseResponseDto> UpdateStaff(RegisterDto registerDto);
         public BaseResponseDto GetAllUser();
         public Task<BaseResponseDto> BlackListUser(Guid userId);
+        public BaseResponseDto GetUserProfile(Guid userId);
         public Task<BaseResponseDto> UpdatePassword(UserPasswordChangeDto userAddressInDto, string userId);
         public Task<BaseResponseDto> UpdateUserProfile(UserProfileUpdateDto userAddressInDto, string userId);
         public Task<BaseResponseDto> UpdateUserAddress(UserAddressUpdateDto userAddressInDto);

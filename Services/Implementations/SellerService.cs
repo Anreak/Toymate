@@ -119,7 +119,10 @@ namespace Services.Implementations
                     Id = seller.Id,
                     IsVerified = seller.Sellerdetail?.IsVerified ?? 0,
                     ReceiptEmail = seller.ReceiptEmail,
-                    ShopName = seller.ShopName
+                    ShopName = seller.ShopName,
+                    UserId = seller.UserId,
+                    CreatedAt = seller.CreatedAt,
+
                 }).ToList();
                 response.Data = result;
                 response.Result = ResultValue.Success;
@@ -178,7 +181,6 @@ namespace Services.Implementations
                     }
                      : null,
                     CurrentBalance = sellerDetail.Sellerfinancial?.CurrentBalance ?? 0,
-                    LastUpdated = sellerDetail.Sellerfinancial?.LastUpdated ?? DateTime.MinValue,
                     YtdRevenue = sellerDetail.Sellerfinancial?.YtdRevenue ?? 0
                 };
                 response.Data = result;
@@ -417,35 +419,43 @@ namespace Services.Implementations
             return response;
         }
 
-        public async Task<BaseResponseDto> GetSeller(string sellerId)
+        public async Task<BaseResponseDto> GetSeller(uint sellerId)
         {
             var response = new BaseResponseDto();
-
-            if (string.IsNullOrEmpty(sellerId) || !uint.TryParse(sellerId, out uint id))
-            {
-                response = new BaseResponseDto()
-                {
-                    Result = ResultValue.Unauthorized,
-                    Message = "Invalid user ID"
-                };
-                return response;
-            }
             try
             {
-                var entity = await _sellerDao.GetById(id, true);
-                if (entity == null)
+                var sellerDetail = await _sellerDao.GetById(sellerId, true,false,true);
+                if (sellerDetail == null)
                 {
                     response.Result = ResultValue.Failed;
                     response.Message = "Seller not found";
                     return response;
                 }
-                var result = new SellerOutDto
+                var ua = await _useraddressDAO.GetById(sellerDetail.Sellerdetail.BusinessAddressId??0);
+
+                var result = new SellerByIdOutDto
                 {
-                    Description = entity.Description,
-                    Id = entity.Id,
-                    IsVerified = entity.Sellerdetail?.IsVerified ?? 0,
-                    ReceiptEmail = entity.ReceiptEmail,
-                    ShopName = entity.ShopName
+                    Description = sellerDetail.Description,
+                    Id = sellerDetail.Id,
+                    IsVerified = sellerDetail.Sellerdetail?.IsVerified ?? 0,
+                    ShopName = sellerDetail.ShopName,
+                    CreatedAt = sellerDetail.CreatedAt,
+                    UserId = sellerDetail.UserId,
+                    BusinessAddress = ua != null ?
+                    new UserAddressOutDto
+                    {
+                        AddressLine = ua.AddressLine,
+                        DistrictId = ua.DistrictId,
+                        DistrictName = ua.District.Name,
+                        IsDefault = ua.IsDefault,
+                        ProvinceName = ua.Province.Name,
+                        ProvinceId = ua.ProvinceId,
+                        RecipientName = ua.RecipientName,
+                        RecipientPhoneNumber = ua.RecipientPhoneNumber,
+                        WardId = ua.WardId,
+                        WardName = ua.Ward.Name
+                    }
+                     : null
                 };
                 response.Data = result;
                 response.Result = ResultValue.Success;

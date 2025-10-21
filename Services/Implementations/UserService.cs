@@ -327,6 +327,38 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
+        public BaseResponseDto GetUserProfile(Guid userId)
+        {
+            var baseResponseDto = new BaseResponseDto();
+            try
+            {
+                var user = _userDAO.GetUserById(userId).Result;
+                if (user == null)
+                {
+                    baseResponseDto.Result = ResultValue.NoData;
+                    baseResponseDto.Message = "User not found.";
+                    return baseResponseDto;
+                }
+                var userProfile = new UserOutDto
+                {
+                    Id = user.Id,
+                    UserName = user.UserName,
+                    Email = user.Email,
+                    CreatedAt = user.CreatedAt,
+                    IsActive = user.IsActive,
+                    LastLogin = user.LastLogin,
+                };
+                baseResponseDto.Data = userProfile;
+                baseResponseDto.Result = ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                baseResponseDto.Result = ResultValue.Failed;
+                baseResponseDto.Message = ErrorMessage.ServerError;
+            }
+            return baseResponseDto;
+        }
+
         public async Task<BaseResponseDto> BlackListUser(Guid userId)
         {
             var baseResponseDto = new BaseResponseDto();

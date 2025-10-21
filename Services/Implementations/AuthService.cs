@@ -69,7 +69,8 @@ namespace Services.Implementations
             baseResponse.Data = new LoginResponseDto()
             {
                 Role = user.Roles.First().Name,
-                Token = token
+                Token = token,
+                UserId = user.Id
             }; return baseResponse;
         }
 

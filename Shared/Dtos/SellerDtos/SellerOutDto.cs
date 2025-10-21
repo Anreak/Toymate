@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Shared.Dtos.UserDtos;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -17,6 +18,10 @@ namespace Shared.Dtos.SellerDtos
         public string? Description { get; set; }
 
         public string ReceiptEmail { get; set; } = null!;
+        public DateTime CreatedAt { get; set; }
+
+
         public uint IsVerified { get; set; }
+
     }
 }

@@ -11,7 +11,7 @@ using System.IO; // Needed for Path
 namespace WebApi.Controllers
 {
     // Base route is now "api/seller"
-    [Route("api/[controller]")] 
+    [Route("api/[controller]/")] 
     [ApiController]
     public class SellerController : ControllerBase
     {
@@ -64,14 +64,10 @@ namespace WebApi.Controllers
 
         // GET /api/seller/shop - Get shop details for the authenticated user
         // Using NameIdentifier consistently
-        [HttpGet("shop")]
-        [Authorize(Policy = "Seller")]
-        public async Task<ActionResult<BaseResponseDto>> GetCurrentSeller()
+        [HttpGet("shop/{sellerId}")]
+        public async Task<ActionResult<BaseResponseDto>> GetSeller(uint sellerId)
         {
-            var id = User.FindFirstValue(ClaimTypes.Name);
-            if (string.IsNullOrEmpty(id)) return Unauthorized();
-
-            var result = await _sellerService.GetSeller(id);
+            var result = await _sellerService.GetSeller(sellerId);
             return Ok(result);
         }
 

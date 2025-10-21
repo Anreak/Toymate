@@ -25,9 +25,6 @@ namespace Shared.Dtos.SellerDtos
 
         public decimal YtdRevenue { get; set; }
 
-        public DateTime LastUpdated { get; set; }
-
-
         public string? BankCode { get; set; }
         public string? BankAccountNumber { get; set; }
 
