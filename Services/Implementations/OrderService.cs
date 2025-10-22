@@ -620,15 +620,34 @@ namespace Services.Implementations
 
             try
             {
-                if (_sellerDao.GetById(sellerIdNum) == null)
+                if (await _sellerDao.GetById(sellerIdNum) == null)
                 {
                     response.Result = ResultValue.Failed;
                     response.Message = "Seller not found";
                     return response;
                 }
                 var orders = await _sellerOrderDao.GetBySellerId(sellerIdNum);
+
+                response.Data = orders.Select(a => new SellerOrderByUserOutDtos
+                {
+                    ConfirmedAt = a.ConfirmedAt,
+                    CreatedAt = a.CreatedAt,
+                    ShippingFee = a.ShippingFee,
+                    Id = a.Id,
+                    TotalSellerAmount = a.TotalSellerAmount,
+                    SellerId = a.SellerId,
+                    SellerOrderStatus = a.SellerOrderStatus,
+                    TrackingCode = a.Shipment != null ? a.Shipment.TrackingCode : "Not available",
+                    OrderItems = a.Orderitems.Select(oi => new OrderItemBySellerOrderOutDtos
+                    {
+                        Id = oi.Product.Id,
+                        Price = oi.Product.Price,
+                        ProductName = oi.Product.Name,
+                        Quantity = oi.Quantity,
+                        TotalPrice = oi.PriceAtTime * oi.Quantity
+                    }).ToList(),
+                });
                 response.Result = orders == null ? ResultValue.NoData : ResultValue.Success;
-                response.Data = orders;
 
             }
             catch (Exception ex)

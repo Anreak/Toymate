@@ -141,6 +141,10 @@ namespace WebApi.Controllers
         [Authorize(Policy = "Seller")]
         public async Task<ActionResult<BaseResponseDto>> UpdateShopAddress([FromBody] UserAddressDto dto)
         {
+
+            var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(id)) return Unauthorized();
+
             var result = await _sellerService.UpdateSellerAddress(dto);
             if (result == null)
                 return BadRequest(result);

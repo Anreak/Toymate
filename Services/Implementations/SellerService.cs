@@ -696,6 +696,8 @@ namespace Services.Implementations
                 if (!await ValidateUserAddress(baseResponseDto, userAddressInDto.UserId,
                     userAddressInDto.ProvinceId, userAddressInDto.DistrictId, userAddressInDto.WardId))
                 {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = ErrorMessage.InvalidInput;
                     return baseResponseDto;
                 }
                 var user = await _userDAO.GetUserById(userAddressInDto.UserId, true);
@@ -763,6 +765,8 @@ namespace Services.Implementations
                 if (!await ValidateUserAddress(baseResponseDto, userAddressInDto.UserId,
                     userAddressInDto.ProvinceId, userAddressInDto.DistrictId, userAddressInDto.WardId))
                 {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = ErrorMessage.InvalidInput;
                     return baseResponseDto;
                 }
                 var user = await _userDAO.GetUserById(userAddressInDto.UserId, true);
@@ -774,12 +778,6 @@ namespace Services.Implementations
                 }
 
                 var seller = await _sellerDao.GetByUserId(userAddressInDto.UserId, true);
-                if (seller.Sellerdetail?.BusinessAddressId != null)
-                {
-                    baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "Seller already has a business address.";
-                    return baseResponseDto;
-                }
                 Useraddress useraddress = await _useraddressDAO.GetById(seller.Sellerdetail.BusinessAddressId ?? 0);
                 if (useraddress == null)
                 {

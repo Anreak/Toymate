@@ -43,7 +43,7 @@ namespace DAL.Implementations
             if (getFinancial)
                 query = query.Include(s => s.Sellerfinancial);
 
-            return await dbContext.Sellers.FirstOrDefaultAsync(s => s.UserId == userId);
+            return await query.FirstOrDefaultAsync(s => s.UserId == userId);
         }
 
         public async Task<int> Insert(Seller seller)
