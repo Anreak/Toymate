@@ -73,24 +73,26 @@ namespace Services.Implementations
             var response = new BaseResponseDto();
             try
             {
-                var orders = await _dao.GetByUserId(userId);
+                var orders = _dao.GetByUserId(userId);
                 if (orders == null)
                 {
                     response.Result = ResultValue.NoData;
                     return response;
                 }
-                //TODO: Get state from ghtk
-                response.Data = orders.Sellerorders.Select(a => new SellerOrderByUserOutDtos
+                List<SellerOrderByUserOutDtos> temp = new List<SellerOrderByUserOutDtos>();
+                foreach (var order in orders)
                 {
-                    ConfirmedAt = a.ConfirmedAt,
-                    CreatedAt = a.CreatedAt,
-                    ShippingFee = a.ShippingFee,
-                    Id = a.Id,
-                    TotalSellerAmount = a.TotalSellerAmount,
-                    SellerId = a.SellerId,
-                    SellerOrderStatus = a.SellerOrderStatus,
-                    DelveringDate = a.Shipment!=null? DateTime.Parse(a.Shipment.ReceiveDate):null,
-                    OrderItems = [.. a.Orderitems.Select(oi => new OrderItemBySellerOrderOutDtos
+                    temp.AddRange(order.Sellerorders.Select(a => new SellerOrderByUserOutDtos
+                    {
+                        ConfirmedAt = a.ConfirmedAt,
+                        CreatedAt = a.CreatedAt,
+                        ShippingFee = a.ShippingFee,
+                        Id = a.Id,
+                        TotalSellerAmount = a.TotalSellerAmount,
+                        SellerId = a.SellerId,
+                        SellerOrderStatus = a.SellerOrderStatus,
+                        DelveringDate = a.Shipment != null ? DateTime.Parse(a.Shipment.ReceiveDate) : null,
+                        OrderItems = [.. a.Orderitems.Select(oi => new OrderItemBySellerOrderOutDtos
                     {
                         Id = oi.Product.Id,
                         Price = oi.Product.Price,
@@ -98,7 +100,9 @@ namespace Services.Implementations
                         Quantity = oi.Quantity,
                         TotalPrice = oi.PriceAtTime * oi.Quantity
                     })],
-                });
+                    }));
+                }
+                response.Data = temp;
                 response.Result = ResultValue.Success;
             }
             catch (Exception ex)

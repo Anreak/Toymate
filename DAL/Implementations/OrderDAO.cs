@@ -12,15 +12,19 @@ namespace DAL.Implementations
             return dbContext.Orders;
         }
 
-        public async Task<Order?> GetByUserId(Guid id)
+        public IQueryable<Order?> GetByUserId(Guid id)
         {
-            return await dbContext.Orders
-    .Include(o => o.Sellerorders)
-        .ThenInclude(s => s.Shipment)
-    .Include(o => o.Sellerorders)
-        .ThenInclude(s => s.Orderitems)
-            .ThenInclude(item => item.Product)
-    .FirstOrDefaultAsync(e => e.UserId == id);
+            return dbContext.Orders
+            // Start by Including Sellerorders
+            .Include(o => o.Sellerorders)
+                // From Sellerorders, include Shipment
+                .ThenInclude(s => s.Shipment)
+            // Now, go back to Sellerorders (the *current* inclusion)
+            // and start a *new* deep dive chain
+            .Include(o => o.Sellerorders)
+                .ThenInclude(s => s.Orderitems)
+                    .ThenInclude(item => item.Product)
+            .Where(e => e.UserId == id);
         }
 
         public async Task<Order?> GetByUserIdAndOrderId(Guid userId, uint orderId)
