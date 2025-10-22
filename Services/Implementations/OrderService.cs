@@ -65,6 +65,8 @@ namespace Services.Implementations
             return response;
         }
 
+
+
         public async Task<BaseResponseDto> GetUserSellerOrders(Guid userId)
         {
             var response = new BaseResponseDto();
@@ -349,6 +351,7 @@ namespace Services.Implementations
                         return response;
                     }
                 }
+
                 orderCostOutDto.FinalPrice = orderCostOutDto.Price + orderCostOutDto.ShippingFees - orderCostOutDto.DiscountedPrice;
                 response.Result = ResultValue.Success;
 
@@ -367,7 +370,7 @@ namespace Services.Implementations
 
             try
             {
-                if(uId!=null || !Guid.TryParse(uId,out Guid UserId))
+                if(string.IsNullOrEmpty(uId) || !Guid.TryParse(uId,out Guid UserId))
                 {
                     response.Result = ResultValue.Unauthorized;
                     response.Message = "User is not authenticated";
@@ -736,13 +739,18 @@ namespace Services.Implementations
                     response.Message = "Only pending orders can be cancelled";
                     return response;
                 }
-                var res = await _ghtkService.CancelShipmentAsync(sellerOrder.Shipment.TrackingCode);
-                if(!res.Success)
+                sellerOrder.SellerOrderStatus = StatusConstant.Cancelled;
+                if(StatusConstant.Processing == sellerOrder.SellerOrderStatus)
                 {
-                    response.Result = ResultValue.Failed;
-                    response.Message = res.Message;
-                    return response;
+                    var res = await _ghtkService.CancelShipmentAsync(sellerOrder.Shipment.TrackingCode);
+                    if (!res.Success)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = res.Message;
+                        return response;
+                    }
                 }
+                await _sellerOrderDao.Update(sellerOrder);
                 response.Result = ResultValue.Success;
                 return response;
             }
