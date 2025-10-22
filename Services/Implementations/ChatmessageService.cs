@@ -25,7 +25,7 @@ namespace Services.Implementations
             var response = new BaseResponseDto();
 
             Guid id = Guid.Empty;
-            if (string.IsNullOrEmpty(userId) && Guid.TryParse(userId, out id))
+            if (!string.IsNullOrEmpty(userId) && !Guid.TryParse(userId, out id))
             {
                 response.Result = ResultValue.Failed;
                 response.Message = "SenderId is required";
