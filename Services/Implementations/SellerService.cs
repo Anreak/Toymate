@@ -211,7 +211,7 @@ namespace Services.Implementations
                 if (sellerDetail.Sellerdetail?.BusinessAddressId == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller detail not found";
+                    response.Message = "Seller address not found";
                     return response;
                 }
                 var ua = await _useraddressDAO.GetById(sellerDetail.Sellerdetail?.BusinessAddressId ?? 0);
