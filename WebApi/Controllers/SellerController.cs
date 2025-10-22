@@ -71,6 +71,21 @@ namespace WebApi.Controllers
             return Ok(result);
         }
 
+
+
+        // GET /api/seller/shop - Get shop details for the authenticated user
+        // Using NameIdentifier consistently
+        [HttpGet("shop/")]
+        [Authorize(Policy = "Seller")]
+        public async Task<ActionResult<BaseResponseDto>> GetSeller()
+        {
+            var id = User.FindFirstValue(ClaimTypes.Name);
+            if (string.IsNullOrEmpty(id) || !uint.TryParse(id,out uint sId)) return Unauthorized();
+
+            var result = await _sellerService.GetSeller(sId);
+            return Ok(result);
+        }
+
         // PUT /api/seller/shop/info - Update general shop information
         [HttpPut("shop/info")]
         [Authorize(Policy = "Seller")]

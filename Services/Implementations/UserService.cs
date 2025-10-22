@@ -33,6 +33,7 @@ namespace Services.Implementations
                 return [.. userAddresses
                 .Select(ua => new UserAddressOutDto
                 {
+                    AddressId = ua.Id,
                     AddressLine = ua.AddressLine,
                     DistrictId = ua.DistrictId,
                     DistrictName = ua.District.Name,

@@ -168,6 +168,7 @@ namespace Services.Implementations
                     BusinessAddress = ua != null ?
                     new UserAddressOutDto
                     {
+                        AddressId = ua.Id,
                         AddressLine = ua.AddressLine,
                         DistrictId = ua.DistrictId,
                         DistrictName = ua.District.Name,
@@ -444,6 +445,7 @@ namespace Services.Implementations
                     BusinessAddress = ua != null ?
                     new UserAddressOutDto
                     {
+                        AddressId = ua.Id,
                         AddressLine = ua.AddressLine,
                         DistrictId = ua.DistrictId,
                         DistrictName = ua.District.Name,

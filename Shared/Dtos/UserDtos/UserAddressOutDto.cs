@@ -2,6 +2,7 @@
 {
     public class UserAddressOutDto
     {
+        public uint AddressId { get; set; }
         public string AddressLine { get; set; } = null!;
 
         public uint ProvinceId { get; set; }
