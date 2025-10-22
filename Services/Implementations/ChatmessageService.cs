@@ -31,7 +31,7 @@ namespace Services.Implementations
                 response.Message = "SenderId is required";
                 return response;
             }
-            response.Data = _daoConversation.GetById(id).Select(a=>new ChatconversatiOutDto
+            response.Data = _daoConversation.GetById(id).Select(a => new ChatconversatiOutDto
             {
                 CreatedAt = a.CreatedAt,
                 Id = a.Id,
@@ -47,14 +47,22 @@ namespace Services.Implementations
         public async Task<BaseResponseDto> GetChatMessages(Guid receiverId, string userId)
         {
             var response = new BaseResponseDto();
-            var id = Guid.NewGuid();
-            if (string.IsNullOrEmpty(userId) && Guid.TryParse(userId, out id))
+            Guid id = Guid.Empty;
+            if (!string.IsNullOrEmpty(userId) && !Guid.TryParse(userId, out id))
             {
                 response.Result = ResultValue.Failed;
                 response.Message = "SenderId is required";
                 return response;
             }
-            response.Data =(await _daoConversation.GetConversationBetweenUsers(id, receiverId)).Chatmessages.Select(a => new ChatMessageOutDto
+            var chatConversa = (await _daoConversation.GetConversationBetweenUsers(id, receiverId));
+            if (chatConversa == null)
+            {
+                response.Result = ResultValue.NoData;
+                return response;
+            }
+
+            response.Data = chatConversa.Chatmessages.Select(
+            a => new ChatMessageOutDto
             {
                 Id = a.Id,
                 Message = a.Message,
@@ -64,7 +72,7 @@ namespace Services.Implementations
             return response;
         }
 
-        private async Task<BaseResponseDto> Initialize(ChatmessageInsertDto entity,Guid uid)
+        private async Task<BaseResponseDto> Initialize(ChatmessageInsertDto entity, Guid uid)
         {
             var baseResponseDto = new BaseResponseDto();
             try
@@ -109,8 +117,8 @@ namespace Services.Implementations
                 var conversation = await _daoConversation.GetConversationBetweenUsers(id, entity.UserId);
                 if (conversation == null)
                 {
-                    baseResponseDto =await Initialize(entity, id);
-                    if(baseResponseDto.Result != ResultValue.Success)
+                    baseResponseDto = await Initialize(entity, id);
+                    if (baseResponseDto.Result != ResultValue.Success)
                     {
                         return baseResponseDto;
                     }
@@ -184,7 +192,7 @@ namespace Services.Implementations
             try
             {
                 Guid uid = Guid.Empty;
-                if (string.IsNullOrEmpty(userId) && Guid.TryParse(userId, out uid))
+                if (!string.IsNullOrEmpty(userId) && !Guid.TryParse(userId, out uid))
                 {
                     response.Result = ResultValue.Failed;
                     response.Message = "SenderId is required";
@@ -203,7 +211,8 @@ namespace Services.Implementations
                     return response;
                 }
                 response.Result = await _daoConversation.Delete(entity) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
-            }catch (Exception ex)
+            }
+            catch (Exception ex)
             {
                 response.Result = ResultValue.Failed;
                 response.Message = ErrorMessage.ServerError;
