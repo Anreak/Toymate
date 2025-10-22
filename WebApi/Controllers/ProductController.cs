@@ -89,19 +89,24 @@ namespace WebApi.Controllers
                 var fileName = file.FileName;
                 var contentType = file.ContentType;
 
-                var res = await _imageService.SaveImageAsync(
+                var result = await _imageService.SaveImageAsync(
                     productId,
                     fileStream,
                     fileName,
                     contentType
                 );
 
-                if(res.Result != Shared.Constants.ResultValue.Success)
-                {
-                    return BadRequest(res);
-                }
+                if (result == null)
+                    return BadRequest(result);
+                if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                    return Unauthorized(result);
+                if (result.Result == Shared.Constants.ResultValue.Success)
+                    return Ok(result);
+                if (result.Result == Shared.Constants.ResultValue.NoData)
+                    return NoContent();
+                else
+                    return BadRequest(result);
 
-                return Ok(res);
             }
         }
 
@@ -109,12 +114,17 @@ namespace WebApi.Controllers
         [Authorize(Policy = "SellerOrAdminOrStaff")]
         public async Task<IActionResult> DeleteProductImage(uint id)
         {
-            var res = await _imageService.DeleteImagesByImageId(id);
-            if (res.Result != Shared.Constants.ResultValue.Success)
-            {
-                return BadRequest(res);
-            }
-            return Ok(res);
+            var result = await _imageService.DeleteImagesByImageId(id);
+            if (result == null)
+                return BadRequest(result);
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            else
+                return BadRequest(result);
         }
     }
 }

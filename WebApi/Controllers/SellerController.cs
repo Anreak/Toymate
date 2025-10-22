@@ -39,15 +39,16 @@ namespace WebApi.Controllers
             if (string.IsNullOrEmpty(sellerId)) return Unauthorized();
 
             var result = await _sellerService.AlterInformationBank(dto, sellerId);
-            if(result.Result == Shared.Constants.ResultValue.Unauthorized)
-            {
-                return Unauthorized();
-            }
+            if (result == null)
+                return BadRequest(result);
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoData)
-            {
                 return NoContent();
-            }
-            return Ok(result);
+            else
+                return BadRequest(result);
         }
 
         // POST /api/seller/create - Create new shop for the authenticated user
@@ -59,7 +60,16 @@ namespace WebApi.Controllers
             if (string.IsNullOrEmpty(userId)) return Unauthorized();
             
             var result = await _sellerService.CreateNewShop(dto, userId);
-            return Ok(result);
+            if (result == null)
+                return BadRequest(result);
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            else
+                return BadRequest(result);
         }
 
         // GET /api/seller/shop - Get shop details for the authenticated user
@@ -68,7 +78,16 @@ namespace WebApi.Controllers
         public async Task<ActionResult<BaseResponseDto>> GetSeller(uint sellerId)
         {
             var result = await _sellerService.GetSeller(sellerId);
-            return Ok(result);
+            if (result == null)
+                return BadRequest(result);
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            else
+                return BadRequest(result);
         }
 
 
@@ -83,7 +102,16 @@ namespace WebApi.Controllers
             if (string.IsNullOrEmpty(id) || !uint.TryParse(id,out uint sId)) return Unauthorized();
 
             var result = await _sellerService.GetSeller(sId);
-            return Ok(result);
+            if (result == null)
+                return BadRequest(result);
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            else
+                return BadRequest(result);
         }
 
         // PUT /api/seller/shop/info - Update general shop information
@@ -95,7 +123,16 @@ namespace WebApi.Controllers
             if (string.IsNullOrEmpty(id)) return Unauthorized();
 
             var result = await _sellerService.UpdateShopInformation(dto, id);
-            return Ok(result);
+            if (result == null)
+                return BadRequest(result);
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            else
+                return BadRequest(result);
         }
 
         // PUT /api/seller/shop/address - Update seller/shop address (Changed from POST to PUT/PATCH)
@@ -104,8 +141,17 @@ namespace WebApi.Controllers
         [Authorize(Policy = "Seller")]
         public async Task<ActionResult<BaseResponseDto>> UpdateShopAddress([FromBody] UserAddressDto dto)
         {
-            var result = await _sellerService.UpdateSellerAddress(dto); 
-            return Ok(result);
+            var result = await _sellerService.UpdateSellerAddress(dto);
+            if (result == null)
+                return BadRequest(result);
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            else
+                return BadRequest(result);
         }
         
         // POST /api/seller/shop/address - Add a new seller address
@@ -114,8 +160,17 @@ namespace WebApi.Controllers
         public async Task<ActionResult<BaseResponseDto>> AddSellerAddress([FromBody] UserAddressDto userAddressInDto)
         {
             // DTO may need the userId, depending on service implementation
-            var result = await _sellerService.AddSellerAddress(userAddressInDto); 
-            return Ok(result);
+            var result = await _sellerService.AddSellerAddress(userAddressInDto);
+            if (result == null)
+                return BadRequest(result);
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            else
+                return BadRequest(result);
         }
 
         // GET /api/seller/financial - Get financial info for the authenticated seller
@@ -127,7 +182,16 @@ namespace WebApi.Controllers
             if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
             var result = await _sellerService.GetSellerFinancial(userId);
-            return Ok(result);
+            if (result == null)
+                return BadRequest(result);
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            else
+                return BadRequest(result);
         }
 
         // GET /api/seller/products - Get all products for the authenticated seller
@@ -140,8 +204,17 @@ namespace WebApi.Controllers
             if (string.IsNullOrEmpty(id)) return Unauthorized();
 
             // Awaiting the service call to prevent blocking I/O
-            var result =  _sellerService.GetAllProductsForSeller(id); 
-            return Ok(result);
+            var result =  _sellerService.GetAllProductsForSeller(id);
+            if (result == null)
+                return BadRequest(result);
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            else
+                return BadRequest(result);
         }
 
         [HttpPost("upload/")]
@@ -161,14 +234,18 @@ namespace WebApi.Controllers
             
             using (var fileStream = file.OpenReadStream())
             {
-                var res = await _sellerService.AddUserID(fileStream, file.FileName, file.ContentType, front, sellerId);
+                var result = await _sellerService.AddUserID(fileStream, file.FileName, file.ContentType, front, sellerId);
 
-                if (res.Result != Shared.Constants.ResultValue.Success)
-                {
-                    return BadRequest(res);
-                }
-
-                return Ok(res);
+                if (result == null)
+                    return BadRequest(result);
+                if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                    return Unauthorized(result);
+                if (result.Result == Shared.Constants.ResultValue.Success)
+                    return Ok(result);
+                if (result.Result == Shared.Constants.ResultValue.NoData)
+                    return NoContent();
+                else
+                    return BadRequest(result);
             }
         }
         
@@ -182,7 +259,16 @@ namespace WebApi.Controllers
             if (string.IsNullOrEmpty(sellerId)) return Unauthorized();
 
             var result = await _sellerService.SellerRequestVerified(sellerId);
-            return Ok(result);
+            if (result == null)
+                return BadRequest(result);
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            else
+                return BadRequest(result);
         }
 
         // --- PUBLIC / ADMIN ACTIONS (OPERATING ON OTHER SELLERS) ---
@@ -193,7 +279,16 @@ namespace WebApi.Controllers
         public ActionResult<BaseResponseDto> GetAllSellersAsync([FromQuery] bool getPendingVerified = false)
         {
             var result =  _sellerService.GetAllSellers(getPendingVerified);
-            return Ok(result);
+            if (result == null)
+                return BadRequest(result);
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            else
+                return BadRequest(result);
         }
 
         // GET /api/seller/{sellerId}/detailed - Get detailed seller information
@@ -202,7 +297,16 @@ namespace WebApi.Controllers
         public async Task<ActionResult<BaseResponseDto>> GetDetailedSellerAsync(string sellerId)
         {
             var result = await _sellerService.GetDetailedSeller(sellerId);
-            return Ok(result);
+            if (result == null)
+                return BadRequest(result);
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            else
+                return BadRequest(result);
         }
 
         // GET /api/seller/{sellerId}/verification-request - Get pending verification request details (likely admin-only)
@@ -211,7 +315,16 @@ namespace WebApi.Controllers
         public async Task<ActionResult<BaseResponseDto>> GetSellerVerifiedRequestAsync(string sellerId)
         {
             var result = await _sellerService.GetSellerVerifiedRequest(sellerId);
-            return Ok(result);
+            if (result == null)
+                return BadRequest(result);
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            else
+                return BadRequest(result);
         }
 
         // PUT /api/seller/{sellerId}/verify?state=... - Admin action to verify a seller (likely admin-only)
@@ -220,7 +333,16 @@ namespace WebApi.Controllers
         public async Task<ActionResult<BaseResponseDto>> VerifySellerAsync(string sellerId, [FromQuery] uint state)
         {
             var result = await _sellerService.VerifySeller(sellerId, state);
-            return Ok(result);
+            if (result == null)
+                return BadRequest(result);
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+                return Unauthorized(result);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData)
+                return NoContent();
+            else
+                return BadRequest(result);
         }
         
         // GET /api/seller/verify-images?fileName=... - Get image for verification (likely admin-only)
@@ -242,15 +364,5 @@ namespace WebApi.Controllers
     
             return File(decryptedStream, "image/png");
         }
-
-        // --- HELPER METHOD (Moved to bottom and made internal/private static) ---
-
-        private static string GetContentType(string extension) => extension switch
-        {
-            ".jpg" or ".jpeg" => "image/jpeg",
-            ".png" => "image/png",
-            ".gif" => "image/gif",
-            _ => "application/octet-stream"
-        };
     }
 }
