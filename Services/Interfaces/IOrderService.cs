@@ -10,8 +10,7 @@ namespace Services.Interfaces
         Task<BaseResponseDto> GetById(uint id);
         Task<BaseResponseDto> GetUserSellerOrders(Guid id);
         Task<BaseResponseDto> GetCost(OrderInsertDto entity);
-        Task<BaseResponseDto> Insert(OrderInsertDto entity);
-        Task<BaseResponseDto> Update(OrderUpdateDto entity);
+        Task<BaseResponseDto> Insert(OrderInsertDto entity,string uId);
         Task<BaseResponseDto> GetOrders(string sellerId);
         Task<BaseResponseDto> Delete(uint id);
         BaseResponseDto GetSellerSellerOrders(string sellerId);

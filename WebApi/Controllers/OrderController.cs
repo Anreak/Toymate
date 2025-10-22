@@ -92,7 +92,9 @@ namespace WebApi.Controllers
         [Authorize]
         public async Task<IActionResult> Insert([FromBody] OrderInsertDto entity)
         {
-            var result = await _service.Insert(entity);
+            var user = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var result = await _service.Insert(entity,user);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)

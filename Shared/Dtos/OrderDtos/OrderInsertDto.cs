@@ -4,8 +4,6 @@ namespace Shared.Dtos.OrderDtos
 {
     public class OrderInsertDto
     {
-        [Required]
-        public Guid UserId { get; set; }
 
         [Required]
         public uint ShippingAddressId { get; set; }

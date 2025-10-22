@@ -361,19 +361,25 @@ namespace Services.Implementations
             return response;
         }
 
-        public async Task<BaseResponseDto> Insert(OrderInsertDto entity)
+        public async Task<BaseResponseDto> Insert(OrderInsertDto entity, string uId)
         {
             var response = new BaseResponseDto();
 
             try
             {
-                if(entity.UserId == Guid.Empty || entity.OrderItems == null || entity.OrderItems.Count == 0)
+                if(uId!=null || !Guid.TryParse(uId,out Guid UserId))
+                {
+                    response.Result = ResultValue.Unauthorized;
+                    response.Message = "User is not authenticated";
+                    return response;
+                }
+                if (entity.OrderItems == null || entity.OrderItems.Count == 0)
                 {
                     response.Result = ResultValue.Failed;
                     response.Message = "Invalid input data";
                     return response;
                 }
-                var user = await _userDao.GetUserById(entity.UserId);
+                var user = await _userDao.GetUserById(UserId);
                 if(user == null)
                 {
                     response.Result = ResultValue.Failed;
@@ -442,7 +448,7 @@ namespace Services.Implementations
                 // Create main order
                 var newOrder = new Order
                 {
-                    UserId = entity.UserId,
+                    UserId = UserId,
                     DiscountCodeApplied = entity.DiscountCodeApplied,
                     ShippingAddressId = entity.ShippingAddressId,
                     OrderDate = DateTime.UtcNow,
@@ -597,12 +603,6 @@ namespace Services.Implementations
             return response;
         }
 
-        public async Task<BaseResponseDto> Update(OrderUpdateDto entity)
-        {
-            var response = new BaseResponseDto();
-
-            return response;
-        }
 
         public async Task<BaseResponseDto> GetOrders(string sellerId)
         {
