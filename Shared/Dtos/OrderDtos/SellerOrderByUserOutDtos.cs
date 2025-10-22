@@ -16,7 +16,6 @@
         public string TrackingCode { get; set; } = null!;
 
         public DateTime? ConfirmedAt { get; set; }
-        public DateTime? PickingDate { get; set; }
         public DateTime? DelveringDate { get; set; }
         public List<OrderItemBySellerOrderOutDtos> OrderItems { get; set; } = new List<OrderItemBySellerOrderOutDtos>();
     }

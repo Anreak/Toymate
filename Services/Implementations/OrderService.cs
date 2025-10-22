@@ -89,6 +89,7 @@ namespace Services.Implementations
                     TotalSellerAmount = a.TotalSellerAmount,
                     SellerId = a.SellerId,
                     SellerOrderStatus = a.SellerOrderStatus,
+                    DelveringDate = a.Shipment!=null? DateTime.Parse(a.Shipment.ReceiveDate):null,
                     OrderItems = [.. a.Orderitems.Select(oi => new OrderItemBySellerOrderOutDtos
                     {
                         Id = oi.Product.Id,
