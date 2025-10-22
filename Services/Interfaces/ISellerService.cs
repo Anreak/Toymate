@@ -20,7 +20,7 @@ namespace Services.Interfaces
         public Task<BaseResponseDto> GetSeller(uint sellerId);
         public Task<BaseResponseDto> GetSellerFinancial(string userId);
         public Task<BaseResponseDto> UpdateShopInformation(UpdateShopInformationDto dto,string userId);
-        public BaseResponseDto GetAllProductsForSeller(string sellerId);
+        public Task<BaseResponseDto> GetAllProductsForSeller(string sellerId);
         public Task<BaseResponseDto> AddSellerAddress(UserAddressDto userAddressInDto);
         public Task<BaseResponseDto> AddUserID(
             Stream fileStream,

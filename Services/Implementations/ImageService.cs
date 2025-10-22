@@ -451,3 +451,14 @@ namespace Services.Implementations
         #endregion
     }
 }
+public static class ImageUrlHelper
+{
+    public static string GetCloudinaryImageUrl(Cloudinary cloudinary, string publicId)
+    {
+        if (string.IsNullOrWhiteSpace(publicId)) return string.Empty;
+
+        // This method is STATIC and takes all dependencies as parameters.
+        return cloudinary.Api.UrlImgUp
+            .BuildUrl(publicId);
+    }
+}

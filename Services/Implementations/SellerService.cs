@@ -12,13 +12,15 @@ using System.Threading.Tasks;
 using DAL.Implementations;
 using Shared.Dtos.SellerDtos;
 using Shared.Dtos.AuthenticationDtos.InDto;
+using Shared.Dtos.ProductDtos.OutDto;
+using CloudinaryDotNet;
 
 namespace Services.Implementations
 {
     public class SellerService(UseraddressDAO useraddressDAO, ProvinceDAO provinceDAO,
         DistrictDAO districtDAO, WardDAO wardDAO, UserDAO userDAO, SellerDAO sellerDAO,
         ProductDAO productDAO, SellerdetailDAO sellerdetailDAO, SellerfinancialDAO sellerfinancialDAO,
-        IImageService imageService) : ISellerService
+        IImageService imageService, Cloudinary cloudinary) : ISellerService
     {
 
         private readonly UseraddressDAO _useraddressDAO = useraddressDAO;
@@ -31,6 +33,8 @@ namespace Services.Implementations
         private readonly SellerdetailDAO _sellerdetailDAO = sellerdetailDAO;
         private readonly SellerfinancialDAO _sellerfinancialDAO = sellerfinancialDAO;
         private readonly IImageService _imageService = imageService;
+        private readonly Cloudinary _cloudinary = cloudinary; // New field
+
 
         #region Staff/Manage
         public async Task<BaseResponseDto> VerifySeller(string sellerId, uint state)
@@ -640,7 +644,7 @@ namespace Services.Implementations
 
         }
 
-        public BaseResponseDto GetAllProductsForSeller(string sellerId)
+        public async Task<BaseResponseDto> GetAllProductsForSeller(string sellerId)
         {
             var response = new BaseResponseDto();
 
@@ -653,7 +657,7 @@ namespace Services.Implementations
 
             try
             {
-                if (_sellerDao.GetById(sellerIdNum) == null)
+                if (await _sellerDao.GetById(sellerIdNum) == null)
                 {
                     response.Result = ResultValue.Failed;
                     response.Message = "Seller not found";
@@ -661,7 +665,26 @@ namespace Services.Implementations
                 }
                 var prods = _productDAO.GetProducts(sellerIdNum);
                 response.Result = prods == null ? ResultValue.NoData : ResultValue.Success;
-                response.Data = prods;
+                response.Data = prods.Select(a =>new ProductSellerOutDto
+                {
+                    CategoryId = a.CategoryId,
+                    CategoryName = a.Category.Name,
+                    Description = a.Description,
+                    Id = a.Id,
+                    Price = a.Price,
+                    Quantity = a.Quantity,
+                    Name = a.Name,
+                    CreatedAt = a.CreatedAt,
+                    SoldItem = a.SoldItem,
+                    Weight = a.Weight,
+                    IsAvailable = a.IsAvailable,
+                    Images = a.Productimages.Select(img => new ProductImagesOutDto
+                    {
+                        Id = img.Id,
+                        ImageUrl = ImageUrlHelper.GetCloudinaryImageUrl(_cloudinary, img.ImageUrl),
+                        DisplayOrder = img.DisplayOrder
+                    }).ToList()
+                });
 
             }
             catch (Exception ex)

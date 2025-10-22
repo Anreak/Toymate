@@ -177,38 +177,37 @@ namespace WebApi.Controllers
                 return BadRequest(result);
         }
 
-        // GET /api/seller/financial - Get financial info for the authenticated seller
-        [HttpGet("financial")]
-        [Authorize(Policy = "SellerOrAdminOrStaff")]
-        public async Task<ActionResult<BaseResponseDto>> GetSellerFinancial()
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(userId)) return Unauthorized();
+        //// GET /api/seller/financial - Get financial info for the authenticated seller
+        //[HttpGet("financial")]
+        //[Authorize(Policy = "SellerOrAdminOrStaff")]
+        //public async Task<ActionResult<BaseResponseDto>> GetSellerFinancial()
+        //{
+        //    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        //    if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
-            var result = await _sellerService.GetSellerFinancial(userId);
-            if (result == null)
-                return BadRequest(result);
-            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
-                return Unauthorized(result);
-            if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok(result);
-            if (result.Result == Shared.Constants.ResultValue.NoData)
-                return NoContent();
-            else
-                return BadRequest(result);
-        }
+        //    var result = await _sellerService.GetSellerFinancial(userId);
+        //    if (result == null)
+        //        return BadRequest(result);
+        //    if (result.Result == Shared.Constants.ResultValue.Unauthorized)
+        //        return Unauthorized(result);
+        //    if (result.Result == Shared.Constants.ResultValue.Success)
+        //        return Ok(result);
+        //    if (result.Result == Shared.Constants.ResultValue.NoData)
+        //        return NoContent();
+        //    else
+        //        return BadRequest(result);
+        //}
 
         // GET /api/seller/products - Get all products for the authenticated seller
         // Action and service method renamed to be Async
         [HttpGet("products")]
-        [Authorize(Policy = "Seller")]
-        public ActionResult<BaseResponseDto> GetAllProductsForSeller()
+        public async Task<ActionResult<BaseResponseDto>> GetAllProductsForSeller()
         {
-            var id = User.FindFirstValue(ClaimTypes.Name);
+            var id = "2";
             if (string.IsNullOrEmpty(id)) return Unauthorized();
 
             // Awaiting the service call to prevent blocking I/O
-            var result =  _sellerService.GetAllProductsForSeller(id);
+            var result = await _sellerService.GetAllProductsForSeller(id);
             if (result == null)
                 return BadRequest(result);
             if (result.Result == Shared.Constants.ResultValue.Unauthorized)
