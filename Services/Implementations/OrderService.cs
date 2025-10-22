@@ -7,6 +7,7 @@ using Shared.Dtos.OrderDtos;
 using System.Security.Claims;
 using System.Collections;
 using System.Numerics;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Services.Implementations
 {
@@ -297,14 +298,18 @@ namespace Services.Implementations
                 foreach (var kvp in sellerOrderDict)
                 {
                     var sellerId = kvp.Key;
+                    var seller = await _sellerDao.GetById(sellerId,true);
                     var sellerOrder = kvp.Value;
                     sellerOrder.SellerId = sellerId;
-                    sellerOrder.SellerName = (await _sellerDao.GetById(sellerId))?.ShopName;
+                    sellerOrder.SellerName = (seller )?.ShopName;
                     sellerOrder.ShippingFees = await _ghtkService.CalculateShippingFeeAsync(
                         address,
                         sellerOrder.SellerOrderItems,
                         sellerOrder.Price
                     );
+                    var time = AddressService.CalculateDeliveryTime(address, seller.Sellerdetail.BusinessAddress);
+                    sellerOrder.EstimatedEndReceiveDate =time.EstimatedEndReceiveDate ;
+                    sellerOrder.EstimatedStartReceiveDate = time.EstimatedStartReceiveDate;
                     orderCostOutDto.ShippingFees += sellerOrder.ShippingFees;
                     orderCostOutDto.OrderSeller.Add(sellerOrder);
                 }
