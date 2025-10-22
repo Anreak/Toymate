@@ -5,7 +5,7 @@ namespace DAL.Implementations
 {
     public class ProductDAO(MarketplaceDbContext dbContext)
     {
-        public IQueryable<Product> GetProducts(uint? sellerId =null, bool getImages = false)
+        public IQueryable<Product> GetProducts(uint? sellerId = null, bool getImages = false)
         {
             if (getImages)
             {
@@ -22,15 +22,23 @@ namespace DAL.Implementations
             return dbContext.Products.Include("Category").Include("Collections");
         }
 
-        public async Task<Product?> GetProductById(uint productId, bool getImages = false)
+        public async Task<Product?> GetProductById(uint productId, bool getImages = false, bool getCategory = false, bool getSeller = false)
         {
+            var query = dbContext.Products.AsQueryable();
             if (getImages)
             {
-                return await dbContext.Products
-                    .Include("Productimages")
-                    .FirstOrDefaultAsync(product => product.Id == productId);
+                query = query.Include("Productimages");
             }
-            return await dbContext.Products.FirstOrDefaultAsync(product => product.Id == productId);
+            if (getCategory)
+            {
+                query = query
+                    .Include(a=>a.Category);
+            }
+            if (getSeller)
+            {
+                query = query.Include(a => a.Seller);
+            }
+            return await query.FirstOrDefaultAsync(product => product.Id == productId);
         }
 
         public async Task<int> UpdateProduct(Product product)

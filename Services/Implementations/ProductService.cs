@@ -91,7 +91,7 @@ namespace Services.Implementations
             try
             {
                 // 1. Fetch the entity
-                var a = await _productDAO.GetProductById(productId);
+                var a = await _productDAO.GetProductById(productId,true,true,true);
 
                 if (a == null)
                 {
