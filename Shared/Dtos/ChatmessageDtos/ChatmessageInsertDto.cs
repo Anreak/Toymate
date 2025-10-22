@@ -4,9 +4,7 @@ namespace Shared.Dtos.ChatmessageDtos
 {
     public class ChatmessageInsertDto
     {
-
-        [Required]
-        public int ConversationId { get; set; }
+        public Guid UserId { get; set; }
 
         [Required]
         public string Message { get; set; } = null!;

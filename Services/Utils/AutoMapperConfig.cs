@@ -25,6 +25,10 @@ namespace Services.Utils
         {
             var config = new MapperConfiguration(cfg =>
             {
+                cfg.ForAllMaps((typeMap, mappingExpression) =>
+                {
+                    mappingExpression.ForAllOtherMembers(opt => opt.Ignore());
+                });
                 cfg.CreateMap<InsertProductInDto, Product>(MemberList.Source);
                 cfg.CreateMap<UpdateProductInDto, Product>(MemberList.Source);
                 cfg.CreateMap<InsertCategoryInDto, Category>(MemberList.Source);
@@ -38,7 +42,6 @@ namespace Services.Utils
                 cfg.CreateMap<RefundUpdateDto, Refund>(MemberList.Source);
                 cfg.CreateMap<Refund, RefundViewOutDto>();
                 cfg.CreateMap<ShoppingcartUpdateDto, Shoppingcart>(MemberList.Source);
-                cfg.CreateMap<ChatmessageInsertDto, Chatmessage>(MemberList.Source);
                 cfg.CreateMap<ChatmessageUpdateDto, Chatmessage>(MemberList.Source);
                 cfg.CreateMap<PayoutInsertDto, Payout>(MemberList.Source);
                 cfg.CreateMap<PayoutUpdateDto, Payout>(MemberList.Source);

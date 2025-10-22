@@ -5,6 +5,7 @@ using Services.Utils;
 using Shared.Constants;
 using Shared.Dtos;
 using Shared.Dtos.ChatmessageDtos;
+using System.Threading.Tasks;
 
 namespace Services.Implementations
 {
@@ -41,28 +42,37 @@ namespace Services.Implementations
             response.Result = response.Data == null ? ResultValue.NoData : ResultValue.Success;
             return response;
         }
-        public async Task<BaseResponseDto> Initialize(ChatconversationInsertDto entity,string userId)
+
+
+        public async Task<BaseResponseDto> GetChatMessages(Guid receiverId, string userId)
+        {
+            var response = new BaseResponseDto();
+            var id = Guid.NewGuid();
+            if (string.IsNullOrEmpty(userId) && Guid.TryParse(userId, out id))
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = "SenderId is required";
+                return response;
+            }
+            response.Data =(await _daoConversation.GetConversationBetweenUsers(id, receiverId)).Chatmessages.Select(a => new ChatMessageOutDto
+            {
+                Id = a.Id,
+                Message = a.Message,
+                SentAt = a.SentAt
+            });
+            response.Result = response.Data == null ? ResultValue.NoData : ResultValue.Success;
+            return response;
+        }
+
+        private async Task<BaseResponseDto> Initialize(ChatmessageInsertDto entity,Guid uid)
         {
             var baseResponseDto = new BaseResponseDto();
             try
             {
-                Guid uid = Guid.Empty;
-                if (string.IsNullOrEmpty(userId) && Guid.TryParse(userId, out uid))
-                {
-                    baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "UserId is required";
-                    return baseResponseDto;
-                }
                 if (uid == entity.UserId)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
                     baseResponseDto.Message = "Cannot create conversation with yourself";
-                    return baseResponseDto;
-                }
-                if(await _daoConversation.GetConversationBetweenUsers(uid, entity.UserId) != null)
-                {
-                    baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "Conversation between these users already exists";
                     return baseResponseDto;
                 }
 
@@ -83,27 +93,41 @@ namespace Services.Implementations
             }
             return baseResponseDto;
         }
+
         public async Task<BaseResponseDto> SendMessage(ChatmessageInsertDto entity, string senderId)
         {
             var baseResponseDto = new BaseResponseDto();
-            var product = AutoMapperConfig.Mapper.Map<Chatmessage>(entity);
             try
             {
                 Guid id = Guid.Empty;
-                if (string.IsNullOrEmpty(senderId) && Guid.TryParse(senderId, out id))
+                if (!string.IsNullOrEmpty(senderId) && !Guid.TryParse(senderId, out id))
                 {
                     baseResponseDto.Result = ResultValue.Failed;
                     baseResponseDto.Message = "SenderId is required";
                     return baseResponseDto;
                 }
-                var conversa =await _daoConversation.GetById(product.ConversationId);
+                var conversation = await _daoConversation.GetConversationBetweenUsers(id, entity.UserId);
+                if (conversation == null)
+                {
+                    baseResponseDto =await Initialize(entity, id);
+                    if(baseResponseDto.Result != ResultValue.Success)
+                    {
+                        return baseResponseDto;
+                    }
+                }
+                var conversa = await _daoConversation.GetConversationBetweenUsers(id, entity.UserId);
                 if (conversa != null)
                 {
                     conversa.LastUpdated = DateTime.Now;
                     await _daoConversation.Update(conversa);
-                    product.SentAt = DateTime.Now;
-                    product.SenderId = id;
-                    int affectedRow = await _dao.Insert(product);
+                    var message = new Chatmessage()
+                    {
+                        ConversationId = conversa.Id,
+                        Message = entity.Message,
+                        SenderId = id,
+                        SentAt = DateTime.Now,
+                    };
+                    int affectedRow = await _dao.Insert(message);
                     baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
                 }
                 else

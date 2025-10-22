@@ -90,6 +90,8 @@ namespace Services.Implementations
                 if (!await ValidateUserAddress(baseResponseDto, userAddressInDto.UserId,
                     userAddressInDto.ProvinceId, userAddressInDto.DistrictId, userAddressInDto.WardId))
                 {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "The Address is not validated";
                     return baseResponseDto;
                 }
                 var existingReview = await _useraddressDAO.GetById(userAddressInDto.Id);
@@ -97,6 +99,7 @@ namespace Services.Implementations
                 {
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                    return baseResponseDto;
                 }
                 if (existingReview.UserId != userAddressInDto.UserId)
                 {

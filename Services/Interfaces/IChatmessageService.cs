@@ -7,9 +7,9 @@ namespace Services.Interfaces
     public interface IChatmessageService
     {
         BaseResponseDto GetByUserId(string id);
-        Task<BaseResponseDto> Initialize(ChatconversationInsertDto entity, string userId);
         Task<BaseResponseDto> SendMessage(ChatmessageInsertDto entity, string userId);
         Task<BaseResponseDto> Update(ChatmessageUpdateDto entity);
         Task<BaseResponseDto> Delete(uint id, string userId);
+        Task<BaseResponseDto> GetChatMessages(Guid receiverId, string userId);
     }
 }

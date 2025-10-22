@@ -31,10 +31,10 @@ namespace WebApi.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Initialize([FromBody] ChatconversationInsertDto entity)
+        public async Task<IActionResult> Insert([FromBody] ChatmessageInsertDto entity)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var result = await _service.Initialize(entity,userId);
+            var result = await _service.SendMessage(entity, userId);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok();
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
@@ -42,11 +42,12 @@ namespace WebApi.Controllers
             return BadRequest(result);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> Insert([FromBody] ChatmessageInsertDto entity)
+
+        [HttpGet("/messageTo/{receiverId}")]
+        public async Task<IActionResult> Insert(Guid receiverId)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var result = await _service.SendMessage(entity, userId);
+            var result = await _service.GetChatMessages(receiverId, userId);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok();
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
