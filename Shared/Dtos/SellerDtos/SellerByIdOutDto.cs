@@ -1,9 +1,4 @@
 ﻿using Shared.Dtos.UserDtos;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Shared.Dtos.SellerDtos
 {
@@ -20,6 +15,13 @@ namespace Shared.Dtos.SellerDtos
         public DateTime CreatedAt { get; set; }
 
         public uint IsVerified { get; set; }
+
+        public string? BankCode { get; set; }
+
+        public string? BankAccountNumber { get; set; }
+
+        public string? CitizenIdNumber { get; set; }
+
         public UserAddressOutDto? BusinessAddress { get; set; }
     }
 }

@@ -437,6 +437,9 @@ namespace Services.Implementations
                     ShopName = sellerDetail.ShopName,
                     CreatedAt = sellerDetail.CreatedAt,
                     UserId = sellerDetail.UserId,
+                    BankAccountNumber = sellerDetail.Sellerdetail?.BankAccountNumber,
+                    BankCode = sellerDetail.Sellerdetail?.BankCode,
+                    CitizenIdNumber = sellerDetail.Sellerdetail?.CitizenIdNumber,
                     BusinessAddress = ua != null ?
                     new UserAddressOutDto
                     {
