@@ -201,9 +201,10 @@ namespace WebApi.Controllers
         // GET /api/seller/products - Get all products for the authenticated seller
         // Action and service method renamed to be Async
         [HttpGet("products")]
+        [Authorize(Policy = "Seller")]
         public async Task<ActionResult<BaseResponseDto>> GetAllProductsForSeller()
         {
-            var id = "2";
+            var id = User.FindFirstValue(ClaimTypes.Name);
             if (string.IsNullOrEmpty(id)) return Unauthorized();
 
             // Awaiting the service call to prevent blocking I/O
