@@ -63,24 +63,15 @@ namespace Services.Implementations
                     response.Message = "Seller is not in pending state";
                     return response;
                 }
-                if (state == SellerIsVerifiedState.Pending || state == SellerIsVerifiedState.Rejected)
+                sellerDetail.Sellerdetail.IsVerified = state;
+                var result = await _sellerdetailDAO.Update(sellerDetail.Sellerdetail);
+                if (result == 0)
                 {
-                    sellerDetail.Sellerdetail.IsVerified = state;
-                    var result = await _sellerdetailDAO.Update(sellerDetail.Sellerdetail);
-                    if (result == 0)
-                    {
-                        response.Result = ResultValue.NoColumnChanged;
-                        response.Message = "No column changed";
-                        return response;
-                    }
-                    response.Result = ResultValue.Success;
-                }
-                else
-                {
-                    response.Result = ResultValue.Failed;
-                    response.Message = "Invalid state transition";
+                    response.Result = ResultValue.NoColumnChanged;
+                    response.Message = "No column changed";
                     return response;
                 }
+                response.Result = ResultValue.Success;
 
             }
             catch (Exception ex)
@@ -153,7 +144,7 @@ namespace Services.Implementations
                     response.Message = "Seller detail not found";
                     return response;
                 }
-                var ua =await _useraddressDAO.GetById(sellerDetail.Sellerdetail?.BusinessAddressId ?? 0);
+                var ua = await _useraddressDAO.GetById(sellerDetail.Sellerdetail?.BusinessAddressId ?? 0);
                 var result = new DetailedSellerOutDto
                 {
                     Description = sellerDetail.Description,
@@ -224,7 +215,7 @@ namespace Services.Implementations
                     CitizenIdFrontUrl = sellerDetail.Sellerdetail?.CitizenIdFrontUrl,
                     CitizenIdNumber = sellerDetail.Sellerdetail?.CitizenIdNumber,
                     ShopName = sellerDetail.ShopName,
-                    UserId = sellerDetail.UserId 
+                    UserId = sellerDetail.UserId
                 };
                 response.Data = result;
                 response.Result = ResultValue.Success;
@@ -425,14 +416,14 @@ namespace Services.Implementations
             var response = new BaseResponseDto();
             try
             {
-                var sellerDetail = await _sellerDao.GetById(sellerId, true,false,true);
+                var sellerDetail = await _sellerDao.GetById(sellerId, true, false, true);
                 if (sellerDetail == null)
                 {
                     response.Result = ResultValue.Failed;
                     response.Message = "Seller not found";
                     return response;
                 }
-                var ua = await _useraddressDAO.GetById(sellerDetail.Sellerdetail.BusinessAddressId??0);
+                var ua = await _useraddressDAO.GetById(sellerDetail.Sellerdetail.BusinessAddressId ?? 0);
 
                 var result = new SellerByIdOutDto
                 {
