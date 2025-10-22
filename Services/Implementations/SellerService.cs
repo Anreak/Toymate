@@ -63,7 +63,7 @@ namespace Services.Implementations
                     response.Message = "Seller is not in pending state";
                     return response;
                 }
-                if (state == SellerIsVerifiedState.Pending && state == SellerIsVerifiedState.Rejected)
+                if (state == SellerIsVerifiedState.Pending || state == SellerIsVerifiedState.Rejected)
                 {
                     sellerDetail.Sellerdetail.IsVerified = state;
                     var result = await _sellerdetailDAO.Update(sellerDetail.Sellerdetail);
@@ -99,7 +99,7 @@ namespace Services.Implementations
                 var sellers = new List<Seller>();
                 if (getPendingVerified)
                 {
-                    sellers = _sellerDao.GetAllSellers()
+                    sellers = _sellerDao.GetAllSellers(true)
                         .Where(s => s.Sellerdetail != null && s.Sellerdetail.IsVerified == SellerIsVerifiedState.Pending)
                         .ToList();
                 }

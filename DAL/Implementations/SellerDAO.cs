@@ -5,8 +5,12 @@ namespace DAL.Implementations
 {
     public class SellerDAO(MarketplaceDbContext dbContext)
     {
-        public IQueryable<Seller> GetAllSellers()
+        public IQueryable<Seller> GetAllSellers(bool sellerDetails=false)
         {
+            if(sellerDetails)
+            {
+                return dbContext.Sellers.Include(s => s.Sellerdetail);
+            }
             return dbContext.Sellers;
         }
 
