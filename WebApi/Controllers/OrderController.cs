@@ -1,20 +1,24 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OData.Query;
 using Microsoft.AspNetCore.OData.Routing.Controllers;
 using Services.Interfaces;
-using DAL.Models;
 using Shared.Dtos.OrderDtos;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-using Shared.Dtos;
+using Shared.Constants; // <== THÊM using này
 
 namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class OrderController(IOrderService service) : ODataController
+    public class OrderController : ODataController
     {
-        private readonly IOrderService _service = service;
+        private readonly IOrderService _service;
+
+        public OrderController(IOrderService service)
+        {
+            _service = service;
+        }
 
         [HttpGet]
         [EnableQuery]
@@ -42,9 +46,9 @@ namespace WebApi.Controllers
         {
             var sellerId = User?.Identity?.Name;
             var result = await _service.GetOrders(sellerId);
-            if(result == null)
+            if (result == null)
                 return BadRequest(result);
-            if(result.Result == Shared.Constants.ResultValue.Unauthorized)
+            if (result.Result == Shared.Constants.ResultValue.Unauthorized)
                 return Unauthorized(result);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok(result);
@@ -52,7 +56,6 @@ namespace WebApi.Controllers
                 return NoContent();
             return BadRequest(result);
         }
-
 
         [HttpGet("user-sellers")]
         [Authorize]
@@ -75,7 +78,6 @@ namespace WebApi.Controllers
             return BadRequest(result);
         }
 
-
         [HttpPost("GetCost")]
         [Authorize]
         public async Task<IActionResult> GetCost([FromBody] OrderInsertDto entity)
@@ -93,8 +95,7 @@ namespace WebApi.Controllers
         public async Task<IActionResult> Insert([FromBody] OrderInsertDto entity)
         {
             var user = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            var result = await _service.Insert(entity,user);
+            var result = await _service.Insert(entity, user);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
@@ -102,13 +103,11 @@ namespace WebApi.Controllers
             return BadRequest(result);
         }
 
-
         [HttpGet("/GetOrders")]
         [Authorize(Policy = "Seller")]
         public IActionResult GetSellerSellerOrders()
         {
             var sellerId = User.FindFirstValue(ClaimTypes.Name);
-
             var result = _service.GetSellerSellerOrders(sellerId);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok(result);
@@ -122,7 +121,6 @@ namespace WebApi.Controllers
         public async Task<IActionResult> ConfirmRequest([FromRoute] uint SellerOrderId)
         {
             var sellerId = User.FindFirstValue(ClaimTypes.Name);
-
             var result = await _service.ConfirmRequest(sellerId, SellerOrderId);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok(result);
@@ -136,7 +134,6 @@ namespace WebApi.Controllers
         public async Task<IActionResult> DenyOrder([FromRoute] uint SellerOrderId)
         {
             var sellerId = User.FindFirstValue(ClaimTypes.Name);
-
             var result = await _service.DenyOrder(sellerId, SellerOrderId);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok(result);
@@ -150,7 +147,6 @@ namespace WebApi.Controllers
         public async Task<IActionResult> CancelOrder([FromRoute] uint SellerOrderId)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
             var result = await _service.CancelOrder(userId, SellerOrderId);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok(result);
@@ -158,5 +154,31 @@ namespace WebApi.Controllers
                 return NoContent();
             return BadRequest(result);
         }
+
+        [HttpPatch("seller-order/{sellerOrderId}/status")]
+        [Authorize(Policy = "AdminOrStaff")]
+        public async Task<IActionResult> ChangeSellerOrderStatus(uint sellerOrderId, [FromBody] SellerOrderChangeStatusDto dto)
+        {
+            if (dto == null) return BadRequest("Thiếu dữ liệu.");
+            if (dto.SellerOrderId == 0) dto.SellerOrderId = sellerOrderId;
+            if (dto.SellerOrderId != sellerOrderId) return BadRequest("ID không khớp.");
+
+            var isBackoffice =
+                User.IsInRole(RoleConstant.Admin) ||
+                User.Claims.Any(c => c.Type == ClaimTypes.Role && c.Value == RoleConstant.Admin) ||
+                User.IsInRole(RoleConstant.Staff) ||
+                User.Claims.Any(c => c.Type == ClaimTypes.Role && c.Value == RoleConstant.Staff);
+
+            if (!isBackoffice) return Forbid();
+            var result = await _service.ChangeSellerOrderStatus(dto, actorSellerId: null, actorIsAdmin: true);
+
+            if (result.Result == Shared.Constants.ResultValue.Success) return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoData) return NoContent();
+            if (result.Result == Shared.Constants.ResultValue.ModificationError) return Conflict(result);
+            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
+                return StatusCode(StatusCodes.Status304NotModified, result);
+            return BadRequest(result);
+        }
+
     }
 }

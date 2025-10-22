@@ -72,6 +72,11 @@ namespace WebApi
                         ctx.User.HasClaim(ClaimTypes.Role, RoleConstant.Seller) ||
                         ctx.User.HasClaim(ClaimTypes.Role, RoleConstant.Admin) ||
                         ctx.User.HasClaim(ClaimTypes.Role, RoleConstant.Staff)));
+
+                options.AddPolicy("AdminOrSeller", p =>
+                    p.RequireAssertion(ctx =>
+                        ctx.User.HasClaim(ClaimTypes.Role, RoleConstant.Admin) ||
+                        ctx.User.HasClaim(ClaimTypes.Role, RoleConstant.Seller)));
             });
 
             builder.Services.AddHttpClient<IGhtkShippingService, GhtkShippingService>();
