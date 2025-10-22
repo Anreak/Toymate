@@ -16,7 +16,7 @@ namespace Services.Interfaces
         BaseResponseDto GetSellerSellerOrders(string sellerId);
         Task<BaseResponseDto> ConfirmRequest(string SellerId, uint SellerOrderId);
         Task<BaseResponseDto> DenyOrder(string SellerId, uint SellerOrderId);
-        Task<BaseResponseDto> CancelOrder(string userId, uint SellerOrderId);
+        Task<BaseResponseDto> CustmerChangeOrder(string userId, uint SellerOrderId, string OrderState);
         Task<BaseResponseDto> ChangeSellerOrderStatus(SellerOrderChangeStatusDto dto, string? actorSellerId, bool actorIsAdmin);
 
     }

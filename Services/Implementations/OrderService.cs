@@ -708,7 +708,7 @@ namespace Services.Implementations
             }
         }
 
-        public async Task<BaseResponseDto> CancelOrder(string userId, uint SellerOrderId)
+        public async Task<BaseResponseDto> CustmerChangeOrder(string userId, uint SellerOrderId , string OrderState)
         {
             var response = new BaseResponseDto();
             try
@@ -733,26 +733,39 @@ namespace Services.Implementations
                     response.Message = "Seller order not found";
                     return response;
                 }
-                if (sellerOrder.SellerOrderStatus != StatusConstant.Pending)
+                if (OrderState == StatusConstant.Cancelled)
                 {
-                    response.Result = ResultValue.Failed;
-                    response.Message = "Only pending orders can be cancelled";
-                    return response;
-                }
-                sellerOrder.SellerOrderStatus = StatusConstant.Cancelled;
-                if (sellerOrder.Shipment != null &&
-                !string.IsNullOrEmpty(sellerOrder.Shipment.TrackingCode) &&
-                sellerOrder.SellerOrderStatus == StatusConstant.Processing)
-                {
-                    var res = await _ghtkService.CancelShipmentAsync(sellerOrder.Shipment.TrackingCode);
-                    if (!res.Success)
+                    if (sellerOrder.SellerOrderStatus != StatusConstant.Pending)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = res.Message;
+                        response.Message = "Only pending orders can be cancelled";
                         return response;
                     }
+                    sellerOrder.SellerOrderStatus = OrderState;
+                    if (sellerOrder.Shipment != null &&
+                    !string.IsNullOrEmpty(sellerOrder.Shipment.TrackingCode) &&
+                    sellerOrder.SellerOrderStatus == StatusConstant.Processing)
+                    {
+                        var res = await _ghtkService.CancelShipmentAsync(sellerOrder.Shipment.TrackingCode);
+                        if (!res.Success)
+                        {
+                            response.Result = ResultValue.Failed;
+                            response.Message = res.Message;
+                            return response;
+                        }
+                    }
                 }
-                await _sellerOrderDao.Update(sellerOrder);
+                if(OrderState == StatusConstant.Unpaid)
+                {
+                    sellerOrder.SellerOrderStatus = OrderState;
+                }
+                else
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Không có quyền chỉnh sửa!";
+                    return response;
+                }
+                    await _sellerOrderDao.Update(sellerOrder);
                 response.Result = ResultValue.Success;
                 return response;
             }

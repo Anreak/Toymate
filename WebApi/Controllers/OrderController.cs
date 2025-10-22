@@ -142,12 +142,12 @@ namespace WebApi.Controllers
             return BadRequest(result);
         }
 
-        [HttpGet("/CancelOrder/{SellerOrderId}")]
+        [HttpGet("/UserChangeOrder/{SellerOrderId}/{OrderState}")]
         [Authorize]
-        public async Task<IActionResult> CancelOrder([FromRoute] uint SellerOrderId)
+        public async Task<IActionResult> CancelOrder([FromRoute] uint SellerOrderId, string OrderState)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var result = await _service.CancelOrder(userId, SellerOrderId);
+            var result = await _service.CustmerChangeOrder(userId, SellerOrderId, OrderState);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
