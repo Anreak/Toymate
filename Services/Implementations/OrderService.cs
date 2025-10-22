@@ -733,7 +733,7 @@ namespace Services.Implementations
                     response.Message = "Seller order not found";
                     return response;
                 }
-                if (sellerOrder.SellerOrderStatus != StatusConstant.Processing && sellerOrder.SellerOrderStatus != StatusConstant.Pending)
+                if (sellerOrder.SellerOrderStatus != StatusConstant.Pending)
                 {
                     response.Result = ResultValue.Failed;
                     response.Message = "Only pending orders can be cancelled";

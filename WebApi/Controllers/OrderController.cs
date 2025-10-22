@@ -155,7 +155,7 @@ namespace WebApi.Controllers
             return BadRequest(result);
         }
 
-        [HttpPatch("seller-order/{sellerOrderId}/status")]
+        [HttpPost("seller-order/{sellerOrderId}/status")]
         [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> ChangeSellerOrderStatus(uint sellerOrderId, [FromBody] SellerOrderChangeStatusDto dto)
         {
