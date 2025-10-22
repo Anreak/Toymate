@@ -60,7 +60,7 @@ public partial class MarketplaceDbContext : DbContext
 
     public virtual DbSet<Sellerfinancial> Sellerfinancials { get; set; }
 
-    public virtual DbSet<Sellerorder> Sellerorders { get; set; }
+    public virtual DbSet<Sellerorder> SellerOrders { get; set; }
 
     public virtual DbSet<Sellertaxstatus> Sellertaxstatuses { get; set; }
 
@@ -615,7 +615,7 @@ public partial class MarketplaceDbContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("PRIMARY");
 
-            entity.ToTable("sellerorders");
+            entity.ToTable("SellerOrders");
 
             entity.HasIndex(e => e.ParentOrderId, "ParentOrderId");
 
