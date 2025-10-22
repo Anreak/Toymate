@@ -105,7 +105,7 @@ namespace Services.Implementations
                 }
                 else
                 {
-                    sellers = _sellerDao.GetAllSellers().ToList();
+                    sellers = _sellerDao.GetAllSellers(true).ToList();
                 }
                 if (sellers == null || sellers.Count == 0)
                 {
