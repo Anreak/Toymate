@@ -127,7 +127,7 @@ namespace Services.Implementations
                     response.Message = "Invalid seller ID";
                     return response;
                 }
-                var sellerOrder = await _sellerOrderDao.GetById(SellerOrderId);
+                var sellerOrder = await _sellerOrderDao.GetById(SellerOrderId,true,true);
                 if (sellerOrder == null || sellerOrder.SellerId != sellerIdNum)
                 {
                     response.Result = ResultValue.NoData;
@@ -169,7 +169,12 @@ namespace Services.Implementations
                 }
                 var res = await _ghtkService.CreateGhtkOrderAsync(SellerOrderId.ToString(), uAddress.RecipientName
                     , uAddress.RecipientPhoneNumber, seller.Sellerdetail.BusinessAddressId ?? 0, temp, sellerOrder.NetPayoutAmount);
-
+                if (!res.Success)
+                {
+                    response.Message = res.Message;
+                    response.Result = ResultValue.Failed;
+                    return response;
+                }
                 Shipment shipment = new Shipment
                 {
                     SellerOrderId = sellerOrder.Id,

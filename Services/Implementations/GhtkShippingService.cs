@@ -145,8 +145,13 @@ namespace Services.Implementations
             }
             else
             {
-                var errorBody = await response.Content.ReadAsStringAsync();
-                throw new HttpRequestException($"Lỗi HTTP gọi GHTK: {(int)response.StatusCode}. Chi tiết: {errorBody}");
+                var result = await response.Content.ReadFromJsonAsync<GhtkOrderErrorDto>();
+                var ret = new GhtkOrderDto
+                {
+                    Message = result.Message,
+                    Success = result.Success,
+                };
+                return ret;
             }
         }
         public async Task<decimal> CalculateShippingFeeAsync(
