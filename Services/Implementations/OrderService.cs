@@ -79,10 +79,10 @@ namespace Services.Implementations
                     response.Result = ResultValue.NoData;
                     return response;
                 }
-                List<SellerOrderByUserOutDtos> temp = new List<SellerOrderByUserOutDtos>();
+                List<SellerOrderByIdOutDtos> temp = new List<SellerOrderByIdOutDtos>();
                 foreach (var order in orders)
                 {
-                    temp.AddRange(order.Sellerorders.Select(a => new SellerOrderByUserOutDtos
+                    temp.AddRange(order.Sellerorders.Select(a => new SellerOrderByIdOutDtos
                     {
                         ConfirmedAt = a.ConfirmedAt,
                         CreatedAt = a.CreatedAt,
@@ -91,7 +91,9 @@ namespace Services.Implementations
                         TotalSellerAmount = a.TotalSellerAmount,
                         SellerId = a.SellerId,
                         SellerOrderStatus = a.SellerOrderStatus,
-                        DelveringDate = a.Shipment != null ? DateTime.Parse(a.Shipment.ReceiveDate) : null,
+                        TrackingCode = a.Shipment != null ? a.Shipment.TrackingCode : "Not available",
+                        DelveringDate = a.Shipment != null ? a.Shipment.ReceiveDate : "Not available",
+                        PickingDate = a.Shipment != null ? a.Shipment.PickDate : "Not available",
                         OrderItems = [.. a.Orderitems.Select(oi => new OrderItemBySellerOrderOutDtos
                     {
                         Id = oi.Product.Id,
@@ -227,14 +229,8 @@ namespace Services.Implementations
                     SellerId = a.SellerId,
                     SellerOrderStatus = a.SellerOrderStatus,
                     TrackingCode = a.Shipment != null ? a.Shipment.TrackingCode : "Not available",
-                    OrderItems = a.Orderitems.Select(oi => new OrderItemBySellerOrderOutDtos
-                    {
-                        Id = oi.Product.Id,
-                        Price = oi.Product.Price,
-                        ProductName = oi.Product.Name,
-                        Quantity = oi.Quantity,
-                        TotalPrice = oi.PriceAtTime * oi.Quantity
-                    }).ToList(),
+                    DelveringDate = a.Shipment != null ? a.Shipment.ReceiveDate : "Not available",
+                    PickingDate = a.Shipment != null ? a.Shipment.PickDate : "Not available"
                 });
                 response.Result = ResultValue.Success;
             }
@@ -246,6 +242,60 @@ namespace Services.Implementations
             return response;
         }
 
+
+        public async Task<BaseResponseDto> GetSellerSellerOrdersById(string sellerId, uint sellerOrdersId)
+        {
+            var response = new BaseResponseDto();
+            try
+            {
+                if (sellerId == null || !uint.TryParse(sellerId, out uint id))
+                {
+                    response.Result = ResultValue.Unauthorized;
+                    response.Message = "Invalid seller ID";
+                    return response;
+                }
+                var a = await _sellerOrderDao.GetSellerOrdersById(sellerOrdersId);
+                if (a == null)
+                {
+                    response.Result = ResultValue.NoData;
+                    return response;
+                }
+                if (a.SellerId != id)
+                {
+                    response.Result = ResultValue.Unauthorized;
+                    response.Message = ErrorMessage.Unauthorized;
+                    return response;
+                }
+                response.Data = new SellerOrderByIdOutDtos
+                {
+                    ConfirmedAt = a.ConfirmedAt,
+                    CreatedAt = a.CreatedAt,
+                    ShippingFee = a.ShippingFee,
+                    Id = a.Id,
+                    TotalSellerAmount = a.TotalSellerAmount,
+                    SellerId = a.SellerId,
+                    SellerOrderStatus = a.SellerOrderStatus,
+                    TrackingCode = a.Shipment != null ? a.Shipment.TrackingCode : "Not available",
+                    DelveringDate = a.Shipment != null ? a.Shipment.ReceiveDate : "Not available",
+                    PickingDate = a.Shipment != null ? a.Shipment.PickDate : "Not available",
+                    OrderItems = a.Orderitems.Select(oi => new OrderItemBySellerOrderOutDtos
+                    {
+                        Id = oi.Product.Id,
+                        Price = oi.Product.Price,
+                        ProductName = oi.Product.Name,
+                        Quantity = oi.Quantity,
+                        TotalPrice = oi.PriceAtTime * oi.Quantity
+                    }).ToList(),
+                };
+                response.Result = ResultValue.Success;
+            }
+            catch (Exception ex)
+            {
+                response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
+            }
+            return response;
+        }
         public async Task<BaseResponseDto> GetCost(OrderInsertDto entity)
         {
             var response = new BaseResponseDto();
@@ -303,17 +353,17 @@ namespace Services.Implementations
                 foreach (var kvp in sellerOrderDict)
                 {
                     var sellerId = kvp.Key;
-                    var seller = await _sellerDao.GetById(sellerId,true);
+                    var seller = await _sellerDao.GetById(sellerId, true);
                     var sellerOrder = kvp.Value;
                     sellerOrder.SellerId = sellerId;
-                    sellerOrder.SellerName = (seller )?.ShopName;
+                    sellerOrder.SellerName = (seller)?.ShopName;
                     sellerOrder.ShippingFees = await _ghtkService.CalculateShippingFeeAsync(
                         address,
                         sellerOrder.SellerOrderItems,
                         sellerOrder.Price
                     );
                     var time = AddressService.CalculateDeliveryTime(address, seller.Sellerdetail.BusinessAddress);
-                    sellerOrder.EstimatedEndReceiveDate =time.EstimatedEndReceiveDate ;
+                    sellerOrder.EstimatedEndReceiveDate = time.EstimatedEndReceiveDate;
                     sellerOrder.EstimatedStartReceiveDate = time.EstimatedStartReceiveDate;
                     orderCostOutDto.ShippingFees += sellerOrder.ShippingFees;
                     orderCostOutDto.OrderSeller.Add(sellerOrder);
@@ -638,7 +688,7 @@ namespace Services.Implementations
                 }
                 var orders = await _sellerOrderDao.GetBySellerId(sellerIdNum);
 
-                response.Data = orders.Select(a => new SellerOrderByUserOutDtos
+                response.Data = orders.Select(a => new SellerOrderByIdOutDtos
                 {
                     ConfirmedAt = a.ConfirmedAt,
                     CreatedAt = a.CreatedAt,
@@ -648,6 +698,8 @@ namespace Services.Implementations
                     SellerId = a.SellerId,
                     SellerOrderStatus = a.SellerOrderStatus,
                     TrackingCode = a.Shipment != null ? a.Shipment.TrackingCode : "Not available",
+                    DelveringDate = a.Shipment != null ? a.Shipment.ReceiveDate : "Not available",
+                    PickingDate = a.Shipment != null ? a.Shipment.PickDate : "Not available",
                     OrderItems = a.Orderitems.Select(oi => new OrderItemBySellerOrderOutDtos
                     {
                         Id = oi.Product.Id,
@@ -737,7 +789,7 @@ namespace Services.Implementations
             }
         }
 
-        public async Task<BaseResponseDto> CustmerChangeOrder(string userId, uint SellerOrderId , string OrderState)
+        public async Task<BaseResponseDto> CustmerChangeOrder(string userId, uint SellerOrderId, string OrderState)
         {
             var response = new BaseResponseDto();
             try
@@ -784,7 +836,7 @@ namespace Services.Implementations
                         }
                     }
                 }
-                if(OrderState == StatusConstant.Unpaid)
+                if (OrderState == StatusConstant.Unpaid)
                 {
                     sellerOrder.SellerOrderStatus = OrderState;
                 }
@@ -794,7 +846,7 @@ namespace Services.Implementations
                     response.Message = "Không có quyền chỉnh sửa!";
                     return response;
                 }
-                    await _sellerOrderDao.Update(sellerOrder);
+                await _sellerOrderDao.Update(sellerOrder);
                 response.Result = ResultValue.Success;
                 return response;
             }

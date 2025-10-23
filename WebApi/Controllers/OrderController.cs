@@ -5,7 +5,8 @@ using Services.Interfaces;
 using Shared.Dtos.OrderDtos;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-using Shared.Constants; // <== THÊM using này
+using Shared.Constants;
+using System.Threading.Tasks; // <== THÊM using này
 
 namespace WebApi.Controllers
 {
@@ -113,6 +114,20 @@ namespace WebApi.Controllers
                 return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
                 return NoContent();
+            return BadRequest(result);
+        }
+
+        [HttpGet("/GetOrdersById/{sellerOrdersId}")]
+        public async Task<IActionResult> GetSellerSellerOrdersById(uint sellerOrdersId)
+        {
+            var sellerId = "2";
+            var result = await _service.GetSellerSellerOrdersById(sellerId, sellerOrdersId);
+            if (result.Result == Shared.Constants.ResultValue.Success)
+                return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
+                return NoContent();
+            if(result.Result == ResultValue.Unauthorized)
+                return Unauthorized();
             return BadRequest(result);
         }
 
