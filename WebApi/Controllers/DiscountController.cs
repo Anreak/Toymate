@@ -52,7 +52,7 @@ namespace WebApi.Controllers
         public async Task<IActionResult> Insert([FromBody] InsertDiscountInDto discountDto)
         {
             var result = await _discountService.InsertDiscount(discountDto);
-            if (result.Result == ResultValue.Success) return Ok();
+            if (result.Result == ResultValue.Success) return Ok(result);
             if (result.Result == ResultValue.NoColumnChanged) return NoContent();
             return BadRequest(result);
         }
@@ -62,7 +62,7 @@ namespace WebApi.Controllers
         public async Task<IActionResult> Update([FromBody] UpdateDiscountInDto discountDto)
         {
             var result = await _discountService.UpdateDiscount(discountDto);
-            if (result.Result == ResultValue.Success) return Ok();
+            if (result.Result == ResultValue.Success) return Ok(result);
             if (result.Result == ResultValue.NoColumnChanged) return NoContent();
             if (result.Result == ResultValue.ModificationError) return Conflict(result);
             return BadRequest(result);
@@ -73,7 +73,7 @@ namespace WebApi.Controllers
         public async Task<IActionResult> Delete(uint id)
         {
             var result = await _discountService.DeleteDiscount(id);
-            if (result.Result == ResultValue.Success) return Ok();
+            if (result.Result == ResultValue.Success) return Ok(result);
             if (result.Result == ResultValue.NoColumnChanged) return NoContent();
             if (result.Result == ResultValue.ModificationError) return Conflict(result);
             return BadRequest(result);

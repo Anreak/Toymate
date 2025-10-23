@@ -42,7 +42,7 @@ namespace WebApi.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var result = await _service.Insert(entity, userId);
             if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
+                return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
                 return NoContent();
             return BadRequest(result);
@@ -54,7 +54,7 @@ namespace WebApi.Controllers
         {
             var result = await _service.ProcessTicket(id);
             if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
+                return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
                 return NoContent();
             if (result.Result == Shared.Constants.ResultValue.ModificationError)
@@ -68,7 +68,7 @@ namespace WebApi.Controllers
         {
             var result = await _service.CompleteTicket(id);
             if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
+                return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
                 return NoContent();
             if (result.Result == Shared.Constants.ResultValue.ModificationError)

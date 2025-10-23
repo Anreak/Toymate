@@ -77,7 +77,7 @@ namespace WebApi.Controllers
         public async Task<IActionResult> Delete(uint id)
         {
             var result = await _service.Delete(id);
-            if (result.Result == ResultValue.Success) return Ok();
+            if (result.Result == ResultValue.Success) return Ok(result);
             if (result.Result == ResultValue.NoColumnChanged) return NoContent();
             if (result.Result == ResultValue.ModificationError) return Conflict(result);
             return BadRequest(result);

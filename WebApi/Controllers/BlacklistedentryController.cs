@@ -42,7 +42,7 @@ namespace WebApi.Controllers
         {
             var result = await _service.Insert(entity);
             if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
+                return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
                 return NoContent();
             return BadRequest(result);
@@ -53,7 +53,7 @@ namespace WebApi.Controllers
         {
             var result = await _service.Update(entity);
             if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
+                return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
                 return NoContent();
             if (result.Result == Shared.Constants.ResultValue.ModificationError)
@@ -66,7 +66,7 @@ namespace WebApi.Controllers
         {
             var result = await _service.Delete(id);
             if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
+                return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
                 return NoContent();
             if (result.Result == Shared.Constants.ResultValue.ModificationError)

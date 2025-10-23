@@ -110,6 +110,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost("User_Profile/UpdatePassWord")]
+        [Authorize]
         public async Task<IActionResult> UpdatePassword(UserPasswordChangeDto dto)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -120,6 +121,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost("User_Profile/UpdateProfile")]
+        [Authorize]
         public async Task<IActionResult> UpdateUserProfile(UserProfileUpdateDto dto)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

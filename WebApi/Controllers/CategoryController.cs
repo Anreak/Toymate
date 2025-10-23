@@ -41,7 +41,7 @@ namespace WebApi.Controllers
         public async Task<IActionResult> Insert([FromBody] InsertCategoryInDto categoryDto)
         {
             var result = await _categoryService.InsertCategory(categoryDto);
-            if (result.Result == Shared.Constants.ResultValue.Success) return Ok();
+            if (result.Result == Shared.Constants.ResultValue.Success) return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
             return BadRequest(result);
         }
@@ -51,7 +51,7 @@ namespace WebApi.Controllers
         public async Task<IActionResult> Update([FromBody] UpdateCategoryInDto categoryDto)
         {
             var result = await _categoryService.UpdateCategory(categoryDto);
-            if (result.Result == Shared.Constants.ResultValue.Success) return Ok();
+            if (result.Result == Shared.Constants.ResultValue.Success) return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
             if (result.Result == Shared.Constants.ResultValue.ModificationError) return Conflict(result);
             return BadRequest(result);
@@ -62,7 +62,7 @@ namespace WebApi.Controllers
         public async Task<IActionResult> Delete(uint id)
         {
             var result = await _categoryService.DeleteCategory(id);
-            if (result.Result == Shared.Constants.ResultValue.Success) return Ok();
+            if (result.Result == Shared.Constants.ResultValue.Success) return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
             if (result.Result == Shared.Constants.ResultValue.ModificationError) return Conflict(result);
             return BadRequest(result);

@@ -36,7 +36,7 @@ namespace WebApi.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var result = await _service.SendMessage(entity, userId);
             if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
+                return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
                 return NoContent();
             return BadRequest(result);
@@ -49,7 +49,7 @@ namespace WebApi.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var result = await _service.GetChatMessages(receiverId, userId);
             if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
+                return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
                 return NoContent();
             return BadRequest(result);
@@ -74,7 +74,7 @@ namespace WebApi.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var result = await _service.Delete(id, userId);
             if (result.Result == Shared.Constants.ResultValue.Success)
-                return Ok();
+                return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
                 return NoContent();
             if (result.Result == Shared.Constants.ResultValue.ModificationError)
