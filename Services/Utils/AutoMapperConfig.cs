@@ -9,11 +9,11 @@ using Shared.Dtos.RefundDtos.OutDto;
 using Shared.Dtos.ShoppingcartDtos;
 using Shared.Dtos.ChatmessageDtos;
 using Shared.Dtos.PayoutDtos;
-using Shared.Dtos.InternalbankdepositDtos; 
 using Shared.Dtos.InsertTransactionDtos;
 using Shared.Dtos.TransactionDtos;
 using Shared.Dtos.UserDtos;
 using Shared.Dtos.RefundDtos;
+using Shared.Dtos.BlacklistedentryDtos;
 
 namespace Services.Utils
 {
@@ -44,6 +44,7 @@ namespace Services.Utils
                 cfg.CreateMap<TransactionInsertDto, Transaction>(MemberList.Source);
                 cfg.CreateMap<TransactionUpdateDto, Transaction>(MemberList.Source);
                 cfg.CreateMap<UserAddressDto, Useraddress>(MemberList.Source);
+                cfg.CreateMap<BlacklistedentryUpdateDto, Blacklistedentry>(MemberList.Source);
             });
 
             config.AssertConfigurationIsValid();
