@@ -65,6 +65,7 @@ namespace Services.Implementations
             a => new ChatMessageOutDto
             {
                 Id = a.Id,
+                SenderId = a.SenderId,
                 Message = a.Message,
                 SentAt = a.SentAt
             });

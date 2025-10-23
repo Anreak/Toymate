@@ -7,5 +7,6 @@
         public string Message { get; set; } = null!;
 
         public DateTime SentAt { get; set; }
+        public Guid SenderId { get; set; }
     }
 }
