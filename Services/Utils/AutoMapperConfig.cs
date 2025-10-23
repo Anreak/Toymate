@@ -25,10 +25,6 @@ namespace Services.Utils
         {
             var config = new MapperConfiguration(cfg =>
             {
-                cfg.ForAllMaps((typeMap, mappingExpression) =>
-                {
-                    mappingExpression.ForAllOtherMembers(opt => opt.Ignore());
-                });
                 cfg.CreateMap<InsertProductInDto, Product>(MemberList.Source);
                 cfg.CreateMap<UpdateProductInDto, Product>(MemberList.Source);
                 cfg.CreateMap<InsertCategoryInDto, Category>(MemberList.Source);
