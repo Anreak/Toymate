@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
-using Shared.Dtos.CategoryDtos;
 using Shared.Dtos.CategoryDtos.InDto;
+using Shared.Dtos.CategoryDtos.OutDto;
 using Shared.Dtos.ChatmessageDtos;
 
 namespace WebApi.Controllers

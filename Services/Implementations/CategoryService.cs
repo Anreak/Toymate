@@ -5,8 +5,8 @@ using Services.Interfaces;
 using Services.Utils;
 using Shared.Constants;
 using Shared.Dtos;
-using Shared.Dtos.CategoryDtos;
 using Shared.Dtos.CategoryDtos.InDto;
+using Shared.Dtos.CategoryDtos.OutDto;
 
 namespace Services.Implementations
 {

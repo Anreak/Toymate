@@ -5,8 +5,8 @@ using Services.Interfaces;
 using DAL.Models;
 using Shared.Dtos.ChatmessageDtos;
 using System.Security.Claims;
-using Shared.Dtos.CategoryDtos;
 using Microsoft.AspNetCore.Authorization;
+using Shared.Dtos.CategoryDtos.OutDto;
 
 namespace WebApi.Controllers
 {

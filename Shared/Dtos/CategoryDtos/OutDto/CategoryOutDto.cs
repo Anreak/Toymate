@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Shared.Dtos.CategoryDtos
+namespace Shared.Dtos.CategoryDtos.OutDto
 {
     public class CategoryOutDto
     {

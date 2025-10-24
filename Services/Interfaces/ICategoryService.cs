@@ -1,7 +1,7 @@
 using DAL.Models;
 using Shared.Dtos;
-using Shared.Dtos.CategoryDtos;
 using Shared.Dtos.CategoryDtos.InDto;
+using Shared.Dtos.CategoryDtos.OutDto;
 
 namespace Services.Interfaces
 {
