@@ -33,7 +33,7 @@ namespace Services.Implementations
                 .BuildUrl(publicId);
         }
 
-        public IQueryable<ProductViewOutDto> GetProducts(uint? categoryId, uint[]? collectionId)
+        public IQueryable<ProductViewOutDto> GetProducts(uint? categoryId, uint[]? collectionId, List<string> Roles)
         {
             IQueryable<Product> prod = _productDAO.GetProducts();
             if (categoryId != null)
@@ -46,6 +46,11 @@ namespace Services.Implementations
             }
             // Corrected filter logic assuming IsAvailable = true means it's available for listing
             prod = prod.Where(p => p.IsAvailable == true);
+
+            if (!(Roles.Contains(RoleConstant.Staff) || Roles.Contains(RoleConstant.Admin)))
+            {
+                prod = prod.Where(p => p.IsBanned == false);
+            }
 
             // 1. SELECT THE DTO (keeping the ImageUrl as the Public ID for now)
             var resQuery = prod.Select(a => new ProductViewOutDto
@@ -62,6 +67,7 @@ namespace Services.Implementations
                 SoldItem = a.SoldItem,
                 IsAvailable = a.IsAvailable,
                 Weight = a.Weight,
+                IsBanned = a.IsBanned,
                 Images = a.Productimages.Select(img => new ProductImagesOutDto
                 {
                     Id = img.Id,
@@ -85,18 +91,27 @@ namespace Services.Implementations
             return productsList.AsQueryable();
         }
 
-        public async Task<BaseResponseDto> GetProductById(uint productId)
+        public async Task<BaseResponseDto> GetProductById(uint productId, List<string> Roles)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
             {
                 // 1. Fetch the entity
-                var a = await _productDAO.GetProductById(productId,true,true,true);
+                var a = await _productDAO.GetProductById(productId, true, true, true);
 
                 if (a == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
                     return baseResponseDto;
+                }
+
+                if (!(Roles.Contains(RoleConstant.Staff) || Roles.Contains(RoleConstant.Admin)))
+                {
+                    if (a.IsBanned)
+                    {
+                        baseResponseDto.Result = ResultValue.NoData;
+                        return baseResponseDto;
+                    }
                 }
 
                 // 2. Map to DTO and convert ImageUrl
@@ -114,6 +129,7 @@ namespace Services.Implementations
                     SoldItem = a.SoldItem,
                     Weight = a.Weight,
                     IsAvailable = a.IsAvailable,
+                    IsBanned = a.IsBanned,
                     Images = a.Productimages.Select(img => new ProductImagesOutDto
                     {
                         Id = img.Id,
@@ -133,18 +149,12 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
-        public async Task<BaseResponseDto> UpdateProduct(UpdateProductInDto productDto, string sellerId)
+        public async Task<BaseResponseDto> UpdateProduct(UpdateProductInDto productDto, string sellerId, List<string> Roles)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
             {
 
-                if (string.IsNullOrEmpty(sellerId) || !(uint.TryParse(sellerId, out uint id)))
-                {
-                    baseResponseDto.Result = ResultValue.Unauthorized;
-                    baseResponseDto.Message = ErrorMessage.Unauthorized;
-                    return baseResponseDto;
-                }
                 var product = await _productDAO.GetProductById(productDto.Id);
                 if (product == null)
                 {
@@ -153,18 +163,28 @@ namespace Services.Implementations
                     return baseResponseDto;
                 }
                 var seller = await _sellerDAO.GetById(product.SellerId, true, false, true, true);
-                if (seller == null)
+                if (!(Roles.Contains(RoleConstant.Staff) || Roles.Contains(RoleConstant.Admin)))
                 {
-                    baseResponseDto.Result = ResultValue.Unauthorized;
-                    baseResponseDto.Message = ErrorMessage.Unauthorized;
-                    return baseResponseDto;
+                    if (string.IsNullOrEmpty(sellerId) || !(uint.TryParse(sellerId, out uint id)))
+                    {
+                        baseResponseDto.Result = ResultValue.Unauthorized;
+                        baseResponseDto.Message = ErrorMessage.Unauthorized;
+                        return baseResponseDto;
+                    }
+                    if (seller == null)
+                    {
+                        baseResponseDto.Result = ResultValue.Unauthorized;
+                        baseResponseDto.Message = ErrorMessage.Unauthorized;
+                        return baseResponseDto;
+                    }
+                    if (product.SellerId != id)
+                    {
+                        baseResponseDto.Result = ResultValue.Unauthorized;
+                        baseResponseDto.Message = ErrorMessage.Unauthorized;
+                        return baseResponseDto;
+                    }
                 }
-                if (product.SellerId != id)
-                {
-                    baseResponseDto.Result = ResultValue.Unauthorized;
-                    baseResponseDto.Message = ErrorMessage.Unauthorized;
-                    return baseResponseDto;
-                }
+
                 AutoMapperConfig.Mapper.Map(productDto, product);
                 int affectedRow = await _productDAO.UpdateProduct(product);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
@@ -233,17 +253,12 @@ namespace Services.Implementations
 
 
 
-        public async Task<BaseResponseDto> DeleteProduct(uint productId, string sellerId)
+        public async Task<BaseResponseDto> DeleteProduct(uint productId, string sellerId, List<string> Roles)
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
             {
-                if (string.IsNullOrEmpty(sellerId) || !(uint.TryParse(sellerId, out uint id)))
-                {
-                    baseResponseDto.Result = ResultValue.Unauthorized;
-                    baseResponseDto.Message = ErrorMessage.Unauthorized;
-                    return baseResponseDto;
-                }
+
                 var product = await _productDAO.GetProductById(productId);
                 if (product == null)
                 {
@@ -252,19 +267,28 @@ namespace Services.Implementations
                     return baseResponseDto;
                 }
                 var seller = await _sellerDAO.GetById(product.SellerId, true, false, true, true);
-                if (seller == null)
+                if (!(Roles.Contains(RoleConstant.Staff) || Roles.Contains(RoleConstant.Admin)))
                 {
-                    baseResponseDto.Result = ResultValue.Unauthorized;
-                    baseResponseDto.Message = ErrorMessage.Unauthorized;
-                    return baseResponseDto;
+                    if (string.IsNullOrEmpty(sellerId) || !(uint.TryParse(sellerId, out uint id)))
+                    {
+                        baseResponseDto.Result = ResultValue.Unauthorized;
+                        baseResponseDto.Message = ErrorMessage.Unauthorized;
+                        return baseResponseDto;
+                    }
+                    if (seller == null)
+                    {
+                        baseResponseDto.Result = ResultValue.Unauthorized;
+                        baseResponseDto.Message = ErrorMessage.Unauthorized;
+                        return baseResponseDto;
+                    }
+                    if (product.SellerId != id)
+                    {
+                        baseResponseDto.Result = ResultValue.Unauthorized;
+                        baseResponseDto.Message = ErrorMessage.Unauthorized;
+                        return baseResponseDto;
+                    }
                 }
-                if (product.SellerId != id)
-                {
-                    baseResponseDto.Result = ResultValue.Unauthorized;
-                    baseResponseDto.Message = ErrorMessage.Unauthorized;
-                    return baseResponseDto;
-                }
-                product.IsAvailable = false;
+                product.IsBanned = !product.IsBanned;
                 int affectedRow = await _productDAO.UpdateProduct(product);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }

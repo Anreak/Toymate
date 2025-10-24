@@ -56,11 +56,11 @@ public partial class MarketplaceDbContext : DbContext
 
     public virtual DbSet<Seller> Sellers { get; set; }
 
+    public virtual DbSet<SellerOrder> SellerOrders { get; set; }
+
     public virtual DbSet<Sellerdetail> Sellerdetails { get; set; }
 
     public virtual DbSet<Sellerfinancial> Sellerfinancials { get; set; }
-
-    public virtual DbSet<Sellerorder> SellerOrders { get; set; }
 
     public virtual DbSet<Sellertaxstatus> Sellertaxstatuses { get; set; }
 
@@ -388,6 +388,7 @@ public partial class MarketplaceDbContext : DbContext
             entity.Property(e => e.IsAvailable)
                 .IsRequired()
                 .HasDefaultValueSql("'1'");
+            entity.Property(e => e.IsBanned).HasColumnName("isBanned");
             entity.Property(e => e.Name).HasMaxLength(255);
             entity.Property(e => e.Price).HasPrecision(12, 2);
             entity.Property(e => e.Weight).HasPrecision(12, 2);
@@ -554,6 +555,36 @@ public partial class MarketplaceDbContext : DbContext
                 .HasConstraintName("FK_Sellers_Users");
         });
 
+        modelBuilder.Entity<SellerOrder>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.HasIndex(e => e.ParentOrderId, "ParentOrderId");
+
+            entity.HasIndex(e => e.SellerId, "SellerId");
+
+            entity.Property(e => e.ConfirmedAt).HasColumnType("datetime");
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                .HasColumnType("datetime");
+            entity.Property(e => e.NetPayoutAmount).HasPrecision(10, 2);
+            entity.Property(e => e.SellerOrderStatus)
+                .HasMaxLength(50)
+                .HasDefaultValueSql("'PendingConfirmation'");
+            entity.Property(e => e.ShippingFee).HasPrecision(10, 2);
+            entity.Property(e => e.TaxAmount).HasPrecision(12, 2);
+            entity.Property(e => e.TotalSellerAmount).HasPrecision(10, 2);
+
+            entity.HasOne(d => d.ParentOrder).WithMany(p => p.SellerOrders)
+                .HasForeignKey(d => d.ParentOrderId)
+                .HasConstraintName("SellerOrders_ibfk_1");
+
+            entity.HasOne(d => d.Seller).WithMany(p => p.SellerOrders)
+                .HasForeignKey(d => d.SellerId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("SellerOrders_ibfk_2");
+        });
+
         modelBuilder.Entity<Sellerdetail>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PRIMARY");
@@ -611,38 +642,6 @@ public partial class MarketplaceDbContext : DbContext
                 .HasConstraintName("FK_SellerFinancials_Sellers");
         });
 
-        modelBuilder.Entity<Sellerorder>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PRIMARY");
-
-            entity.ToTable("SellerOrders");
-
-            entity.HasIndex(e => e.ParentOrderId, "ParentOrderId");
-
-            entity.HasIndex(e => e.SellerId, "SellerId");
-
-            entity.Property(e => e.ConfirmedAt).HasColumnType("datetime");
-            entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("CURRENT_TIMESTAMP")
-                .HasColumnType("datetime");
-            entity.Property(e => e.NetPayoutAmount).HasPrecision(10, 2);
-            entity.Property(e => e.SellerOrderStatus)
-                .HasMaxLength(50)
-                .HasDefaultValueSql("'PendingConfirmation'");
-            entity.Property(e => e.ShippingFee).HasPrecision(10, 2);
-            entity.Property(e => e.TaxAmount).HasPrecision(12, 2);
-            entity.Property(e => e.TotalSellerAmount).HasPrecision(10, 2);
-
-            entity.HasOne(d => d.ParentOrder).WithMany(p => p.Sellerorders)
-                .HasForeignKey(d => d.ParentOrderId)
-                .HasConstraintName("sellerorders_ibfk_1");
-
-            entity.HasOne(d => d.Seller).WithMany(p => p.Sellerorders)
-                .HasForeignKey(d => d.SellerId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("sellerorders_ibfk_2");
-        });
-
         modelBuilder.Entity<Sellertaxstatus>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PRIMARY");
@@ -680,9 +679,9 @@ public partial class MarketplaceDbContext : DbContext
                 .HasMaxLength(100)
                 .HasComment("Tên đơn vị vận chuyển");
             entity.Property(e => e.Notes).HasColumnType("text");
+            entity.Property(e => e.PickDate).HasMaxLength(255);
+            entity.Property(e => e.ReceiveDate).HasMaxLength(255);
             entity.Property(e => e.Status).HasMaxLength(50);
-            entity.Property(e => e.PickDate);
-            entity.Property(e => e.ReceiveDate);
             entity.Property(e => e.UpdatedAt)
                 .ValueGeneratedOnAddOrUpdate()
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
@@ -845,6 +844,8 @@ public partial class MarketplaceDbContext : DbContext
             entity.Property(e => e.AddressType)
                 .HasDefaultValueSql("'Shipping'")
                 .HasColumnType("enum('Shipping','Billing','Business')");
+            entity.Property(e => e.PickDate).HasMaxLength(255);
+            entity.Property(e => e.ReceiveDate).HasMaxLength(255);
             entity.Property(e => e.RecipientName).HasMaxLength(255);
             entity.Property(e => e.RecipientPhoneNumber).HasMaxLength(20);
             entity.Property(e => e.Status).HasColumnName("status");

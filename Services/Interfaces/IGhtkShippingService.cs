@@ -16,7 +16,7 @@ namespace Services.Interfaces
             IEnumerable<OrderItemsDto> orderItems,
             decimal subtotalAmount);
         Task<GhtkOrderDto> CreateGhtkOrderAsync(
-            string sellerOrderId, // The internal ID of your order (Maps to "order.id")
+            string SellerOrderId, // The internal ID of your order (Maps to "order.id")
             string customerName, // Maps to "order.name"
             string customerPhone, // Maps to "order.tel"
             uint shippingAddressId,

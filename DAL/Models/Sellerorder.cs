@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace DAL.Models;
 
-public partial class Sellerorder
+public partial class SellerOrder
 {
     public uint Id { get; set; }
 

@@ -59,7 +59,7 @@ namespace Services.DependencyInjection
             services.AddScoped<SupportticketDAO>();
             services.AddScoped<TaxreportDAO>();
             services.AddScoped<TransactionDAO>();
-            services.AddScoped<SellerorderDAO>();
+            services.AddScoped<SellerOrderDAO>();
             services.AddScoped<UseraddressDAO>();
 
             // Register services

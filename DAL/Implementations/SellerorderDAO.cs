@@ -3,14 +3,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DAL.Implementations
 {
-    public class SellerorderDAO(MarketplaceDbContext dbContext)
+    public class SellerOrderDAO(MarketplaceDbContext dbContext)
     {
-        public IQueryable<Sellerorder> GetAll()
+        public IQueryable<SellerOrder> GetAll()
         {
             return dbContext.SellerOrders;
         }
 
-        public async Task<Sellerorder?> GetById(uint id, bool getParentOrder = false, bool getOrderItems = false, bool getShipments = false)
+        public async Task<SellerOrder?> GetById(uint id, bool getParentOrder = false, bool getOrderItems = false, bool getShipments = false)
         {
             var query = dbContext.SellerOrders.AsQueryable();
             if (getParentOrder)
@@ -28,7 +28,7 @@ namespace DAL.Implementations
             return await query.FirstOrDefaultAsync(e => e.Id == id);
         }
 
-        public IQueryable<Sellerorder?> GetSellerOrdersBySellerId(uint id, bool getOrderItems = false)
+        public IQueryable<SellerOrder?> GetSellerOrdersBySellerId(uint id, bool getOrderItems = false)
         {
             if (getOrderItems)
             {
@@ -37,29 +37,29 @@ namespace DAL.Implementations
             return dbContext.SellerOrders.Include(s => s.Shipment).Where(e => e.SellerId == id);
         }
 
-        public Task<Sellerorder?> GetSellerOrdersById(uint id)
+        public Task<SellerOrder?> GetSellerOrdersById(uint id)
         {
             return dbContext.SellerOrders.Include(a => a.Orderitems).ThenInclude(o => o.Product).Include(s => s.Shipment).FirstOrDefaultAsync(e => e.Id == id);
         }
 
-        public async Task<IQueryable<Sellerorder?>> GetBySellerId(uint sellerId)
+        public async Task<IQueryable<SellerOrder?>> GetBySellerId(uint sellerId)
         {
             return dbContext.SellerOrders;
         }
 
-        public async Task<int> Update(Sellerorder entity)
+        public async Task<int> Update(SellerOrder entity)
         {
             dbContext.Update(entity);
             return await dbContext.SaveChangesAsync();
         }
 
-        public async Task<int> Insert(Sellerorder entity)
+        public async Task<int> Insert(SellerOrder entity)
         {
             dbContext.Add(entity);
             return await dbContext.SaveChangesAsync();
         }
 
-        public async Task<int> Delete(Sellerorder entity)
+        public async Task<int> Delete(SellerOrder entity)
         {
             dbContext.Remove(entity);
             return await dbContext.SaveChangesAsync();

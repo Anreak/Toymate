@@ -15,13 +15,13 @@ namespace DAL.Implementations
         public IQueryable<Order?> GetByUserId(Guid id)
         {
             return dbContext.Orders
-            // Start by Including Sellerorders
-            .Include(o => o.Sellerorders)
-                // From Sellerorders, include Shipment
+            // Start by Including SellerOrder
+            .Include(o => o.SellerOrders)
+                // From SellerOrder, include Shipment
                 .ThenInclude(s => s.Shipment)
-            // Now, go back to Sellerorders (the *current* inclusion)
+            // Now, go back to SellerOrder (the *current* inclusion)
             // and start a *new* deep dive chain
-            .Include(o => o.Sellerorders)
+            .Include(o => o.SellerOrders)
                 .ThenInclude(s => s.Orderitems)
                     .ThenInclude(item => item.Product)
             .Where(e => e.UserId == id);
@@ -29,16 +29,16 @@ namespace DAL.Implementations
 
         public async Task<Order?> GetByUserIdAndOrderId(Guid userId, uint orderId)
         {
-            return await dbContext.Orders.Include(o => o.Sellerorders)
+            return await dbContext.Orders.Include(o => o.SellerOrders)
                 .ThenInclude(a => a.Orderitems).ThenInclude(o => o.Product)
                 .FirstOrDefaultAsync(e => e.UserId == userId && e.Id == orderId);
         }
 
         public async Task<Order?> GetByOrderIdAndSellerId(uint orderId, uint sellerId)
         {
-            return await dbContext.Orders.Include(o => o.Sellerorders)
+            return await dbContext.Orders.Include(o => o.SellerOrders)
                 .ThenInclude(a => a.Orderitems).ThenInclude(o => o.Product)
-                .FirstOrDefaultAsync(e => e.Id == orderId && e.Sellerorders.Any(s => s.SellerId == sellerId));
+                .FirstOrDefaultAsync(e => e.Id == orderId && e.SellerOrders.Any(s => s.SellerId == sellerId));
         }
 
 

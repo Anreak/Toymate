@@ -12,7 +12,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 namespace Services.Implementations
 {
     public class OrderService(OrderDAO dao, IGhtkShippingService ghtkService, OrderitemDAO orderitemDAO,
-        UseraddressDAO useraddressDAO, ProductDAO productDAO, DiscountDAO discountDAO, SellerorderDAO sellerorderDAO,
+        UseraddressDAO useraddressDAO, ProductDAO productDAO, DiscountDAO discountDAO, SellerOrderDAO SellerOrderDAO,
         SellerDAO sellerDAO, UserDAO userDAO, ShipmentDAO shipmentDAO) : IOrderService
     {
         private readonly OrderDAO _dao = dao;
@@ -21,7 +21,7 @@ namespace Services.Implementations
         private readonly ProductDAO _productDao = productDAO;
         private readonly DiscountDAO _discountDAO = discountDAO;
         private readonly IGhtkShippingService _ghtkService = ghtkService;
-        private readonly SellerorderDAO _sellerOrderDao = sellerorderDAO;
+        private readonly SellerOrderDAO _SellerOrderDao = SellerOrderDAO;
         private readonly SellerDAO _sellerDao = sellerDAO;
         private readonly UserDAO _userDao = userDAO;
         private readonly ShipmentDAO _shipmentDao = shipmentDAO;
@@ -82,7 +82,7 @@ namespace Services.Implementations
                 List<SellerOrderByIdOutDtos> temp = new List<SellerOrderByIdOutDtos>();
                 foreach (var order in orders)
                 {
-                    temp.AddRange(order.Sellerorders.Select(a => new SellerOrderByIdOutDtos
+                    temp.AddRange(order.SellerOrders.Select(a => new SellerOrderByIdOutDtos
                     {
                         ConfirmedAt = a.ConfirmedAt,
                         CreatedAt = a.CreatedAt,
@@ -127,14 +127,14 @@ namespace Services.Implementations
                     response.Message = "Invalid seller ID";
                     return response;
                 }
-                var sellerOrder = await _sellerOrderDao.GetById(SellerOrderId,true,true);
-                if (sellerOrder == null || sellerOrder.SellerId != sellerIdNum)
+                var SellerOrder = await _SellerOrderDao.GetById(SellerOrderId,true,true);
+                if (SellerOrder == null || SellerOrder.SellerId != sellerIdNum)
                 {
                     response.Result = ResultValue.NoData;
                     response.Message = "Seller order not found";
                     return response;
                 }
-                if (sellerOrder.SellerOrderStatus != StatusConstant.Pending)
+                if (SellerOrder.SellerOrderStatus != StatusConstant.Pending)
                 {
                     response.Result = ResultValue.Failed;
                     response.Message = "Only pending orders can be confirmed";
@@ -147,10 +147,10 @@ namespace Services.Implementations
                     response.Message = "Seller not found";
                     return response;
                 }
-                sellerOrder.SellerOrderStatus = StatusConstant.Processing;
-                sellerOrder.ConfirmedAt = DateTime.UtcNow;
+                SellerOrder.SellerOrderStatus = StatusConstant.Processing;
+                SellerOrder.ConfirmedAt = DateTime.UtcNow;
 
-                var uAddress = sellerOrder.ParentOrder.ShippingAddress;
+                var uAddress = SellerOrder.ParentOrder.ShippingAddress;
                 if (uAddress == null)
                 {
                     response.Result = ResultValue.Failed;
@@ -159,7 +159,7 @@ namespace Services.Implementations
                 }
 
                 var temp = new List<OrderItemsDto>();
-                foreach (var a in sellerOrder.Orderitems)
+                foreach (var a in SellerOrder.Orderitems)
                 {
                     temp.Add(new OrderItemsDto
                     {
@@ -168,7 +168,7 @@ namespace Services.Implementations
                     });
                 }
                 var res = await _ghtkService.CreateGhtkOrderAsync(SellerOrderId.ToString(), uAddress.RecipientName
-                    , uAddress.RecipientPhoneNumber, seller.Sellerdetail.BusinessAddressId ?? 0, temp, sellerOrder.NetPayoutAmount);
+                    , uAddress.RecipientPhoneNumber, seller.Sellerdetail.BusinessAddressId ?? 0, temp, SellerOrder.NetPayoutAmount);
                 if (!res.Success)
                 {
                     response.Message = res.Message;
@@ -177,7 +177,7 @@ namespace Services.Implementations
                 }
                 Shipment shipment = new Shipment
                 {
-                    SellerOrderId = sellerOrder.Id,
+                    SellerOrderId = SellerOrder.Id,
                     Status = ShippingStatus.Pending,
                     UpdatedAt = DateTime.UtcNow,
                     Carrier = "GHTK",
@@ -186,11 +186,11 @@ namespace Services.Implementations
                     ReceiveDate = res.Order.EstimatedDeliverTime,
 
                 };
-                sellerOrder.SellerOrderStatus = StatusConstant.Processing;
+                SellerOrder.SellerOrderStatus = StatusConstant.Processing;
 
                 await _shipmentDao.Insert(shipment);
 
-                var updateResult = await _sellerOrderDao.Update(sellerOrder);
+                var updateResult = await _SellerOrderDao.Update(SellerOrder);
                 if (updateResult == 0)
                 {
                     response.Result = ResultValue.NoColumnChanged;
@@ -218,7 +218,7 @@ namespace Services.Implementations
                     response.Message = "Invalid seller ID";
                     return response;
                 }
-                var orders = _sellerOrderDao.GetSellerOrdersBySellerId(id);
+                var orders = _SellerOrderDao.GetSellerOrdersBySellerId(id);
                 if (orders == null)
                 {
                     response.Result = ResultValue.NoData;
@@ -248,7 +248,7 @@ namespace Services.Implementations
         }
 
 
-        public async Task<BaseResponseDto> GetSellerSellerOrdersById(string sellerId, uint sellerOrdersId)
+        public async Task<BaseResponseDto> GetSellerSellerOrdersById(string sellerId, uint SellerOrdersId)
         {
             var response = new BaseResponseDto();
             try
@@ -259,7 +259,7 @@ namespace Services.Implementations
                     response.Message = "Invalid seller ID";
                     return response;
                 }
-                var a = await _sellerOrderDao.GetSellerOrdersById(sellerOrdersId);
+                var a = await _SellerOrderDao.GetSellerOrdersById(SellerOrdersId);
                 if (a == null)
                 {
                     response.Result = ResultValue.NoData;
@@ -309,7 +309,7 @@ namespace Services.Implementations
             try
             {
                 var address = await _addressDao.GetById(entity.ShippingAddressId);
-                SellerOrderCostOutDto sellerOrderCostOutDto = new SellerOrderCostOutDto();
+                SellerOrderCostOutDto SellerOrderCostOutDto = new SellerOrderCostOutDto();
                 if (address == null)
                 {
                     response.Result = ResultValue.Failed;
@@ -337,41 +337,41 @@ namespace Services.Implementations
                 }
 
                 // Group items by seller
-                var sellerOrderDict = new Dictionary<uint, SellerOrderCostOutDto>();
+                var SellerOrderDict = new Dictionary<uint, SellerOrderCostOutDto>();
                 foreach (var item in entity.OrderItems)
                 {
                     var product = productCache[item.ProductId];
-                    if (!sellerOrderDict.TryGetValue(product.SellerId, out var sellerOrder))
+                    if (!SellerOrderDict.TryGetValue(product.SellerId, out var SellerOrder))
                     {
-                        sellerOrder = new SellerOrderCostOutDto
+                        SellerOrder = new SellerOrderCostOutDto
                         {
                             SellerOrderItems = new List<OrderItemsDto>()
                         };
-                        sellerOrderDict[product.SellerId] = sellerOrder;
+                        SellerOrderDict[product.SellerId] = SellerOrder;
                     }
-                    sellerOrder.SellerOrderItems.Add(item);
-                    sellerOrder.Price += product.Price * item.Quantity;
+                    SellerOrder.SellerOrderItems.Add(item);
+                    SellerOrder.Price += product.Price * item.Quantity;
                     orderCostOutDto.Price += product.Price * item.Quantity;
                 }
 
                 // Calculate shipping and seller info
-                foreach (var kvp in sellerOrderDict)
+                foreach (var kvp in SellerOrderDict)
                 {
                     var sellerId = kvp.Key;
                     var seller = await _sellerDao.GetById(sellerId, true);
-                    var sellerOrder = kvp.Value;
-                    sellerOrder.SellerId = sellerId;
-                    sellerOrder.SellerName = (seller)?.ShopName;
-                    sellerOrder.ShippingFees = await _ghtkService.CalculateShippingFeeAsync(
+                    var SellerOrder = kvp.Value;
+                    SellerOrder.SellerId = sellerId;
+                    SellerOrder.SellerName = (seller)?.ShopName;
+                    SellerOrder.ShippingFees = await _ghtkService.CalculateShippingFeeAsync(
                         address,
-                        sellerOrder.SellerOrderItems,
-                        sellerOrder.Price
+                        SellerOrder.SellerOrderItems,
+                        SellerOrder.Price
                     );
                     var time = AddressService.CalculateDeliveryTime(address, seller.Sellerdetail.BusinessAddress);
-                    sellerOrder.EstimatedEndReceiveDate = time.EstimatedEndReceiveDate;
-                    sellerOrder.EstimatedStartReceiveDate = time.EstimatedStartReceiveDate;
-                    orderCostOutDto.ShippingFees += sellerOrder.ShippingFees;
-                    orderCostOutDto.OrderSeller.Add(sellerOrder);
+                    SellerOrder.EstimatedEndReceiveDate = time.EstimatedEndReceiveDate;
+                    SellerOrder.EstimatedStartReceiveDate = time.EstimatedStartReceiveDate;
+                    orderCostOutDto.ShippingFees += SellerOrder.ShippingFees;
+                    orderCostOutDto.OrderSeller.Add(SellerOrder);
                 }
 
                 // Discount logic
@@ -502,14 +502,14 @@ namespace Services.Implementations
                 }
 
                 // Group items by seller
-                var sellerOrderItems = new Dictionary<uint, List<OrderItemsDto>>();
+                var SellerOrderItems = new Dictionary<uint, List<OrderItemsDto>>();
                 decimal subtotal = 0;
                 foreach (var item in entity.OrderItems)
                 {
                     var product = productCache[item.ProductId];
-                    if (!sellerOrderItems.ContainsKey(product.SellerId))
-                        sellerOrderItems[product.SellerId] = new List<OrderItemsDto>();
-                    sellerOrderItems[product.SellerId].Add(item);
+                    if (!SellerOrderItems.ContainsKey(product.SellerId))
+                        SellerOrderItems[product.SellerId] = new List<OrderItemsDto>();
+                    SellerOrderItems[product.SellerId].Add(item);
                     subtotal += product.Price * item.Quantity;
                 }
 
@@ -521,20 +521,20 @@ namespace Services.Implementations
                     ShippingAddressId = entity.ShippingAddressId,
                     OrderDate = DateTime.UtcNow,
                     SubtotalAmount = subtotal,
-                    Sellerorders = new List<Sellerorder>()
+                    SellerOrders = new List<SellerOrder>()
                 };
 
                 // Platform fee
                 newOrder.PlatformFee = Math.Round(subtotal * FeeConstant.PlatFormFee, 2);
 
 
-                // Insert Sellerorders and Orderitems
-                foreach (var seller in sellerOrderItems)
+                // Insert SellerOrders and Orderitems
+                foreach (var seller in SellerOrderItems)
                 {
                     var sellerId = seller.Key;
                     var sellerItems = seller.Value;
 
-                    var sellerOrder = new Sellerorder
+                    var SellerOrder = new SellerOrder
                     {
                         SellerId = sellerId,
                         SellerOrderStatus = StatusConstant.Pending,
@@ -552,14 +552,14 @@ namespace Services.Implementations
                             Quantity = item.Quantity,
                             PriceAtTime = product.Price
                         };
-                        sellerOrder.Orderitems.Add(orderItem);
-                        sellerOrder.TotalSellerAmount += product.Price * item.Quantity;
+                        SellerOrder.Orderitems.Add(orderItem);
+                        SellerOrder.TotalSellerAmount += product.Price * item.Quantity;
                     }
-                    newOrder.Sellerorders.Add(sellerOrder);
+                    newOrder.SellerOrders.Add(SellerOrder);
                 }
 
                 decimal totalShippingFee = 0;
-                foreach (var seller in newOrder.Sellerorders)
+                foreach (var seller in newOrder.SellerOrders)
                 {
                     var sellerShipping = await _ghtkService.CalculateShippingFeeAsync(
                         address,
@@ -615,12 +615,12 @@ namespace Services.Implementations
                 {
                     decimal remainingDiscount = totalDiscountToAllocate;
 
-                    for (int i = 0; i < newOrder.Sellerorders.Count; i++)
+                    for (int i = 0; i < newOrder.SellerOrders.Count; i++)
                     {
-                        var seller = ((List<Sellerorder>)newOrder.Sellerorders)[i];
+                        var seller = ((List<SellerOrder>)newOrder.SellerOrders)[i];
                         decimal allocatedDiscount;
 
-                        if (i == newOrder.Sellerorders.Count - 1)
+                        if (i == newOrder.SellerOrders.Count - 1)
                         {
                             allocatedDiscount = remainingDiscount;
                         }
@@ -637,7 +637,7 @@ namespace Services.Implementations
 
                 newOrder.FinalAmount = subtotal + newOrder.TotalShippingFee - (newOrder.DiscountAmountApplied ?? 0);
 
-                foreach (var seller in newOrder.Sellerorders)
+                foreach (var seller in newOrder.SellerOrders)
                 {
                     seller.NetPayoutAmount = seller.TotalSellerAmount
                                              + seller.ShippingFee
@@ -691,7 +691,7 @@ namespace Services.Implementations
                     response.Message = "Seller not found";
                     return response;
                 }
-                var orders = await _sellerOrderDao.GetBySellerId(sellerIdNum);
+                var orders = await _SellerOrderDao.GetBySellerId(sellerIdNum);
 
                 response.Data = orders.Select(a => new SellerOrderByIdOutDtos
                 {
@@ -757,27 +757,27 @@ namespace Services.Implementations
                     response.Message = "Seller not found";
                     return response;
                 }
-                var sellerOrder = await _sellerOrderDao.GetById(SellerOrderId);
-                if (sellerOrder == null || sellerOrder.SellerId != sellerIdNum)
+                var SellerOrder = await _SellerOrderDao.GetById(SellerOrderId);
+                if (SellerOrder == null || SellerOrder.SellerId != sellerIdNum)
                 {
                     response.Result = ResultValue.NoData;
                     response.Message = "Seller order not found";
                     return response;
                 }
-                if (sellerOrder.SellerOrderStatus != StatusConstant.Pending)
+                if (SellerOrder.SellerOrderStatus != StatusConstant.Pending)
                 {
                     response.Result = ResultValue.Failed;
                     response.Message = "Only pending orders can be denied";
                     return response;
                 }
-                if (SellerId != null && sellerOrder.SellerId != sellerIdNum)
+                if (SellerId != null && SellerOrder.SellerId != sellerIdNum)
                 {
                     response.Result = ResultValue.Unauthorized;
                     response.Message = "You are not authorized to deny this order";
                     return response;
                 }
-                sellerOrder.SellerOrderStatus = StatusConstant.Cancelled;
-                var updateResult = await _sellerOrderDao.Update(sellerOrder);
+                SellerOrder.SellerOrderStatus = StatusConstant.Cancelled;
+                var updateResult = await _SellerOrderDao.Update(SellerOrder);
                 if (updateResult == 0)
                 {
                     response.Result = ResultValue.NoColumnChanged;
@@ -812,8 +812,8 @@ namespace Services.Implementations
                     response.Message = "User not found";
                     return response;
                 }
-                var sellerOrder = await _sellerOrderDao.GetById(SellerOrderId, true, false, true);
-                if (sellerOrder == null || sellerOrder.ParentOrder.UserId != userGuid)
+                var SellerOrder = await _SellerOrderDao.GetById(SellerOrderId, true, false, true);
+                if (SellerOrder == null || SellerOrder.ParentOrder.UserId != userGuid)
                 {
                     response.Result = ResultValue.NoData;
                     response.Message = "Seller order not found";
@@ -821,18 +821,18 @@ namespace Services.Implementations
                 }
                 if (OrderState == StatusConstant.Cancelled)
                 {
-                    if (sellerOrder.SellerOrderStatus != StatusConstant.Pending)
+                    if (SellerOrder.SellerOrderStatus != StatusConstant.Pending)
                     {
                         response.Result = ResultValue.Failed;
                         response.Message = "Only pending orders can be cancelled";
                         return response;
                     }
-                    sellerOrder.SellerOrderStatus = OrderState;
-                    if (sellerOrder.Shipment != null &&
-                    !string.IsNullOrEmpty(sellerOrder.Shipment.TrackingCode) &&
-                    sellerOrder.SellerOrderStatus == StatusConstant.Processing)
+                    SellerOrder.SellerOrderStatus = OrderState;
+                    if (SellerOrder.Shipment != null &&
+                    !string.IsNullOrEmpty(SellerOrder.Shipment.TrackingCode) &&
+                    SellerOrder.SellerOrderStatus == StatusConstant.Processing)
                     {
-                        var res = await _ghtkService.CancelShipmentAsync(sellerOrder.Shipment.TrackingCode);
+                        var res = await _ghtkService.CancelShipmentAsync(SellerOrder.Shipment.TrackingCode);
                         if (!res.Success)
                         {
                             response.Result = ResultValue.Failed;
@@ -843,7 +843,7 @@ namespace Services.Implementations
                 }
                 if (OrderState == StatusConstant.Unpaid)
                 {
-                    sellerOrder.SellerOrderStatus = OrderState;
+                    SellerOrder.SellerOrderStatus = OrderState;
                 }
                 else
                 {
@@ -851,7 +851,7 @@ namespace Services.Implementations
                     response.Message = "Không có quyền chỉnh sửa!";
                     return response;
                 }
-                await _sellerOrderDao.Update(sellerOrder);
+                await _SellerOrderDao.Update(SellerOrder);
                 response.Result = ResultValue.Success;
                 return response;
             }
@@ -886,8 +886,8 @@ namespace Services.Implementations
                     return res;
                 }
 
-                var sellerOrder = await _sellerOrderDao.GetById(dto.SellerOrderId);
-                if (sellerOrder == null)
+                var SellerOrder = await _SellerOrderDao.GetById(dto.SellerOrderId);
+                if (SellerOrder == null)
                 {
                     res.Result = ResultValue.NoData;
                     res.Message = "Không tìm thấy đơn của người bán.";
@@ -903,7 +903,7 @@ namespace Services.Implementations
                         res.Message = "Không xác định được Seller hiện tại.";
                         return res;
                     }
-                    if (sellerOrder.SellerId != sellerIdNum)
+                    if (SellerOrder.SellerId != sellerIdNum)
                     {
                         res.Result = ResultValue.Unauthorized;
                         res.Message = "Bạn không có quyền đổi trạng thái đơn này.";
@@ -912,8 +912,8 @@ namespace Services.Implementations
                 }
 
                 // Trạng thái cuối cùng không cho đổi tiếp
-                if (string.Equals(sellerOrder.SellerOrderStatus, StatusConstant.Cancelled, StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(sellerOrder.SellerOrderStatus, StatusConstant.Refunded, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(SellerOrder.SellerOrderStatus, StatusConstant.Cancelled, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(SellerOrder.SellerOrderStatus, StatusConstant.Refunded, StringComparison.OrdinalIgnoreCase))
                 {
                     res.Result = ResultValue.ModificationError;
                     res.Message = "Đơn đã ở trạng thái cuối, không thể đổi.";
@@ -923,12 +923,12 @@ namespace Services.Implementations
                 // Nếu đổi sang Cancelled khi đang Pending/Processing => hủy vận chuyển
                 if (dto.NewStatus.Equals(StatusConstant.Cancelled, StringComparison.OrdinalIgnoreCase))
                 {
-                    if (sellerOrder.Shipment != null &&
-                        !string.IsNullOrEmpty(sellerOrder.Shipment.TrackingCode) &&
-                        (sellerOrder.SellerOrderStatus == StatusConstant.Pending ||
-                         sellerOrder.SellerOrderStatus == StatusConstant.Processing))
+                    if (SellerOrder.Shipment != null &&
+                        !string.IsNullOrEmpty(SellerOrder.Shipment.TrackingCode) &&
+                        (SellerOrder.SellerOrderStatus == StatusConstant.Pending ||
+                         SellerOrder.SellerOrderStatus == StatusConstant.Processing))
                     {
-                        var cancelRes = await _ghtkService.CancelShipmentAsync(sellerOrder.Shipment.TrackingCode);
+                        var cancelRes = await _ghtkService.CancelShipmentAsync(SellerOrder.Shipment.TrackingCode);
                         if (!cancelRes.Success)
                         {
                             res.Result = ResultValue.Failed;
@@ -938,11 +938,11 @@ namespace Services.Implementations
                     }
                 }
 
-                sellerOrder.SellerOrderStatus = dto.NewStatus;
-                var affected = await _sellerOrderDao.Update(sellerOrder);
+                SellerOrder.SellerOrderStatus = dto.NewStatus;
+                var affected = await _SellerOrderDao.Update(SellerOrder);
 
                 res.Result = affected > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
-                res.Data = new { sellerOrder.Id, sellerOrder.SellerId, sellerOrder.SellerOrderStatus };
+                res.Data = new { SellerOrder.Id, SellerOrder.SellerId, SellerOrder.SellerOrderStatus };
                 return res;
             }
             catch

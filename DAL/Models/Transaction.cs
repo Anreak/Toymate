@@ -29,5 +29,5 @@ public partial class Transaction
 
     public virtual Seller Seller { get; set; } = null!;
 
-    public virtual Sellerorder SellerOrders { get; set; } = null!;
+    public virtual SellerOrder SellerOrders { get; set; } = null!;
 }

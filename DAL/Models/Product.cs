@@ -27,6 +27,8 @@ public partial class Product
 
     public bool? IsAvailable { get; set; }
 
+    public bool IsBanned { get; set; }
+
     public virtual ICollection<Cartitem> Cartitems { get; set; } = new List<Cartitem>();
 
     public virtual Category Category { get; set; } = null!;

@@ -11,8 +11,6 @@ namespace Shared.Constants
         public const string Admin = "Admin";
         public const string User = "User";
         public const string Seller = "Seller";
-        public const string Support = "Support";
-        public const string Delivery = "Delivery";
         public const string Staff = "Staff";
     }
 }

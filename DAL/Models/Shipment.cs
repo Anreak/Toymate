@@ -9,16 +9,22 @@ public partial class Shipment
 
     public uint SellerOrderId { get; set; }
 
+    /// <summary>
+    /// Tên đơn vị vận chuyển
+    /// </summary>
     public string Carrier { get; set; } = null!;
 
     public string TrackingCode { get; set; } = null!;
 
-    public string Status { get; set; } = null!; 
-    public string? PickDate { get; set; } 
-    public string? ReceiveDate { get; set; } 
+    public string Status { get; set; } = null!;
+
     public DateTime UpdatedAt { get; set; }
 
     public string? Notes { get; set; }
 
-    public virtual Sellerorder SellerOrder { get; set; } = null!;
+    public string? PickDate { get; set; }
+
+    public string? ReceiveDate { get; set; }
+
+    public virtual SellerOrder SellerOrder { get; set; } = null!;
 }

@@ -46,7 +46,7 @@ namespace Services.Implementations
             _sellerContext = sellerDAO;
         }
         public async Task<GhtkOrderDto> CreateGhtkOrderAsync(
-            string sellerOrderId, // The internal ID of your order (Maps to "order.id")
+            string SellerOrderId, // The internal ID of your order (Maps to "order.id")
             string customerName, // Maps to "order.name"
             string customerPhone, // Maps to "order.tel"
             uint shippingAddressId,
@@ -96,7 +96,7 @@ namespace Services.Implementations
                 // Must match the "order" object key
                 order = new
                 {
-                    id = sellerOrderId,
+                    id = SellerOrderId,
                     pick_name = sellerAddress.RecipientName ?? "ToyMate",
                     pick_address = sellerAddress.AddressLine,
                     pick_province = sellerAddress.Province.Name,

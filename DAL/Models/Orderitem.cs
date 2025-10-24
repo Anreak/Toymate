@@ -21,5 +21,5 @@ public partial class Orderitem
 
     public virtual Seller Seller { get; set; } = null!;
 
-    public virtual Sellerorder SellerOrder { get; set; } = null!;
+    public virtual SellerOrder SellerOrder { get; set; } = null!;
 }

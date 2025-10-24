@@ -31,11 +31,11 @@ public partial class Seller
 
     public virtual ICollection<Product> Products { get; set; } = new List<Product>();
 
+    public virtual ICollection<SellerOrder> SellerOrders { get; set; } = new List<SellerOrder>();
+
     public virtual Sellerdetail? Sellerdetail { get; set; }
 
     public virtual Sellerfinancial? Sellerfinancial { get; set; }
-
-    public virtual ICollection<Sellerorder> Sellerorders { get; set; } = new List<Sellerorder>();
 
     public virtual Sellertaxstatus? Sellertaxstatus { get; set; }
 

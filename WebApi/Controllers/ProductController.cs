@@ -20,14 +20,21 @@ namespace WebApi.Controllers
         [EnableQuery]
         public IActionResult Get([FromQuery] uint? categoryId, [FromQuery] uint[]? collectionId)
         {
-            var products = _productService.GetProducts(categoryId,collectionId);
-            return Ok(products);
+            var role = User.FindAll(ClaimTypes.Role);
+            List<string> roleNames = role
+                .Select(c => c.Value) 
+                .ToList();
+                return Ok(_productService.GetProducts(categoryId, collectionId, roleNames));
         }
 
         [HttpGet("GetById/{id}")]
         public async Task<IActionResult> GetById(uint id)
         {
-            var result = await _productService.GetProductById(id);
+            var role = User.FindAll(ClaimTypes.Role);
+            List<string> roleNames = role
+                .Select(c => c.Value)
+                .ToList();
+            var result = await _productService.GetProductById(id, roleNames);
             if (result.Result == Shared.Constants.ResultValue.Success) return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoData) return NoContent();
             return BadRequest(result);
@@ -50,8 +57,11 @@ namespace WebApi.Controllers
         public async Task<IActionResult> Update([FromBody] UpdateProductInDto productDto)
         {
             var id = User.FindFirstValue(ClaimTypes.Name);
-
-            var result = await _productService.UpdateProduct(productDto,id);
+            var role = User.FindAll(ClaimTypes.Role);
+            List<string> roleNames = role
+                .Select(c => c.Value)
+                .ToList();
+            var result = await _productService.UpdateProduct(productDto,id, roleNames);
             if (result.Result == Shared.Constants.ResultValue.Success) return Ok();
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
             if (result.Result == Shared.Constants.ResultValue.ModificationError) return Conflict(result);
@@ -63,8 +73,12 @@ namespace WebApi.Controllers
         public async Task<IActionResult> Delete(uint id)
         {
 
+            var role = User.FindAll(ClaimTypes.Role);
+            List<string> roleNames = role
+                .Select(c => c.Value)
+                .ToList();
             var uid = User.FindFirstValue(ClaimTypes.Name);
-            var result = await _productService.DeleteProduct(id,uid);
+            var result = await _productService.DeleteProduct(id,uid, roleNames);
             if (result.Result == Shared.Constants.ResultValue.Success) return Ok();
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
             if (result.Result == Shared.Constants.ResultValue.ModificationError) return Conflict(result);

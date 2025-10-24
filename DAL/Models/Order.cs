@@ -33,7 +33,7 @@ public partial class Order
 
     public virtual ICollection<Refund> Refunds { get; set; } = new List<Refund>();
 
-    public virtual ICollection<Sellerorder> Sellerorders { get; set; } = new List<Sellerorder>();
+    public virtual ICollection<SellerOrder> SellerOrders { get; set; } = new List<SellerOrder>();
 
     public virtual Useraddress ShippingAddress { get; set; } = null!;
 

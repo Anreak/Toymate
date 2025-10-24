@@ -27,6 +27,10 @@ public partial class Useraddress
 
     public bool? Status { get; set; }
 
+    public string? PickDate { get; set; }
+
+    public string? ReceiveDate { get; set; }
+
     public virtual District District { get; set; } = null!;
 
     public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
