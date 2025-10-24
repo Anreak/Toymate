@@ -62,15 +62,15 @@ namespace Services.Implementations
             var query = _dao.GetAll();
             if (!getProcessing && !getCompleted)
             {
-                query = query.Where(t => t.Status == StatusConstant.Pending);
+                query = query.Where(t => t.Status == SupportTicketStatus.Open);
             }
             else if (!getCompleted)
             {
-                query = query.Where(t => t.Status != StatusConstant.Completed);
+                query = query.Where(t => t.Status != SupportTicketStatus.Closed);
             }
             else
             {
-                query = query.Where(t => t.Status != StatusConstant.Processing);
+                query = query.Where(t => t.Status != SupportTicketStatus.InProgress);
             }
             return query.Select(res => new SupportTicketOutDto()
             {
