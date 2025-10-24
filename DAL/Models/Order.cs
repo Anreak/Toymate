@@ -31,8 +31,6 @@ public partial class Order
 
     public virtual ICollection<Customerpayment> Customerpayments { get; set; } = new List<Customerpayment>();
 
-    public virtual ICollection<Refund> Refunds { get; set; } = new List<Refund>();
-
     public virtual ICollection<SellerOrder> SellerOrders { get; set; } = new List<SellerOrder>();
 
     public virtual Useraddress ShippingAddress { get; set; } = null!;

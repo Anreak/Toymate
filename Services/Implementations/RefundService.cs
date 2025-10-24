@@ -13,16 +13,27 @@ namespace Services.Implementations
     public class RefundService : IRefundService
     {
         private readonly RefundDAO _dao;
-        private readonly MarketplaceDbContext _db;
+        private readonly SellerOrderDAO _sellerOrderDao;
 
-        public RefundService(RefundDAO dao, MarketplaceDbContext db)
+        public RefundService(RefundDAO dao, SellerOrderDAO orderDao)
         {
             _dao = dao;
-            _db = db;
+            _sellerOrderDao = orderDao;
         }
 
-        public IQueryable<Refund> GetAll()
-            => _dao.GetAll().OrderByDescending(r => r.RequestDate).AsNoTracking();
+        public IQueryable<RefundViewOutDto> GetAll()
+            => _dao.GetAll().Select(a=> new RefundViewOutDto
+            {
+                OrderId = a.OrderId,
+                Amount = a.Amount,
+                CompletionDate = a.CompletionDate,
+                Id= a.Id,
+                Reason = a.Reason,
+                RefundTransactionId = a.RefundTransactionId,
+                RequestDate = a.RequestDate,
+                Status = a.Status,
+                UserId = a.UserId
+            });
 
         public async Task<BaseResponseDto> GetById(uint id)
         {
@@ -43,7 +54,7 @@ namespace Services.Implementations
             var res = new BaseResponseDto();
             try
             {
-                var order = await _db.Orders.FirstOrDefaultAsync(o => o.Id == dto.OrderId && o.UserId == dto.UserId);
+                var order = await _sellerOrderDao.GetSellerOrdersByIdAndUserId(dto.OrderId);
                 if (order == null)
                 {
                     res.Result = ResultValue.Failed;
@@ -51,24 +62,24 @@ namespace Services.Implementations
                     return res;
                 }
 
-                if (dto.Amount <= 0 || dto.Amount > order.FinalAmount)
+                if (dto.Amount <= 0 || dto.Amount > order.NetPayoutAmount)
                 {
                     res.Result = ResultValue.Failed;
                     res.Message = "Số tiền hoàn không hợp lệ";
                     return res;
                 }
 
-                bool hasPending = await _db.Refunds.AnyAsync(r => r.OrderId == dto.OrderId && r.Status == "Pending");
-                if (hasPending)
+                var refun = await _dao.GetById(dto.OrderId);
+                if (refun!=null)
                 {
                     res.Result = ResultValue.ModificationError;
-                    res.Message = "Đã có yêu cầu hoàn tiền đang chờ xử lý";
+                    res.Message = "Đã có yêu cầu hoàn tiền tồn tại";
                     return res;
                 }
 
                 var entity = new Refund
                 {
-                    OrderId = (uint)dto.OrderId,
+                    OrderId = dto.OrderId,
                     UserId = dto.UserId,
                     Amount = dto.Amount,
                     Reason = dto.Reason ?? string.Empty,
@@ -78,7 +89,6 @@ namespace Services.Implementations
 
                 var changed = await _dao.Insert(entity);
                 res.Result = changed == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
-                res.Data = AutoMapperConfig.Mapper.Map<RefundViewOutDto>(entity);
             }
             catch
             {
@@ -149,7 +159,6 @@ namespace Services.Implementations
 
                 var changed = await _dao.Update(r);
                 res.Result = changed == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
-                res.Data = AutoMapperConfig.Mapper.Map<RefundViewOutDto>(r);
             }
             catch (DbUpdateException)
             {

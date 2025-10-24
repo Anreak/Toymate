@@ -24,19 +24,7 @@ namespace WebApi.Controllers
         [Authorize(Policy = "AdminOrStaff")]
         public IActionResult Get()
         {
-            var data = _service.GetAll()
-                .Select(r => new RefundViewOutDto
-                {
-                    Id = r.Id,
-                    OrderId = r.OrderId,
-                    UserId = r.UserId,
-                    Amount = r.Amount,
-                    Reason = r.Reason,
-                    Status = r.Status,
-                    RequestDate = r.RequestDate,
-                    CompletionDate = r.CompletionDate,
-                    RefundTransactionId = r.RefundTransactionId
-                });
+            var data = _service.GetAll();
             return Ok(data);
         }
 
@@ -44,7 +32,7 @@ namespace WebApi.Controllers
         [Authorize(Policy = "AdminOrStaff")]
         public async Task<IActionResult> Get(uint id)
         {
-            var result = await _service.GetById(id); 
+            var result = await _service.GetById(id);
             if (result.Result == ResultValue.Success) return Ok(result);
             if (result.Result == ResultValue.NoData) return NoContent();
             return BadRequest(result);
@@ -54,7 +42,6 @@ namespace WebApi.Controllers
         [Authorize]
         public async Task<IActionResult> Insert([FromBody] RefundInsertDto dto)
         {
-            dto.UserId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
             var result = await _service.Insert(dto); 
             if (result.Result == ResultValue.Success) return Ok(result.Data);
             if (result.Result == ResultValue.NoColumnChanged) return NoContent();

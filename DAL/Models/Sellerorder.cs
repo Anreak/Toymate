@@ -29,6 +29,8 @@ public partial class SellerOrder
 
     public virtual Order ParentOrder { get; set; } = null!;
 
+    public virtual ICollection<Refund> Refunds { get; set; } = new List<Refund>();
+
     public virtual Seller Seller { get; set; } = null!;
 
     public virtual Shipment? Shipment { get; set; }

@@ -42,6 +42,11 @@ namespace DAL.Implementations
             return dbContext.SellerOrders.Include(a => a.Orderitems).ThenInclude(o => o.Product).Include(s => s.Shipment).FirstOrDefaultAsync(e => e.Id == id);
         }
 
+        public Task<SellerOrder?> GetSellerOrdersByIdAndUserId(uint id)
+        {
+            return dbContext.SellerOrders.FirstOrDefaultAsync(a=>a.Id ==id);
+        }
+
         public async Task<IQueryable<SellerOrder?>> GetBySellerId(uint sellerId)
         {
             return dbContext.SellerOrders;

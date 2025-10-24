@@ -488,7 +488,7 @@ public partial class MarketplaceDbContext : DbContext
             entity.HasOne(d => d.Order).WithMany(p => p.Refunds)
                 .HasForeignKey(d => d.OrderId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Refunds_Orders");
+                .HasConstraintName("fk_refunds_sellerorderId");
 
             entity.HasOne(d => d.User).WithMany(p => p.Refunds)
                 .HasForeignKey(d => d.UserId)

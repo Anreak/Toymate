@@ -10,7 +10,7 @@ namespace Shared.Dtos.RefundDtos
     public class RefundInsertDto
     {
         [Required]
-        public int OrderId { get; set; }
+        public uint OrderId { get; set; }
 
         [Required]
         public Guid UserId { get; set; }
@@ -19,11 +19,5 @@ namespace Shared.Dtos.RefundDtos
         public decimal Amount { get; set; }
 
         public string? Reason { get; set; }
-
-        public string Status { get; set; } = null!;
-
-        public DateTime? CompletionDate { get; set; }
-
-        public string? RefundTransactionId { get; set; }
     }
 }
