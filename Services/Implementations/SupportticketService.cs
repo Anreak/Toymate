@@ -95,8 +95,7 @@ namespace Services.Implementations
                     response.Result = ResultValue.NoData;
                     return response;
                 }
-                Guid guid = Guid.NewGuid();
-                if (string.IsNullOrEmpty(userId) || Guid.TryParse(userId, out guid))
+                if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out Guid guid))
                 {
                     response.Result = ResultValue.Failed;
                     return response;
@@ -106,7 +105,7 @@ namespace Services.Implementations
                     CreatedAt = DateTime.UtcNow,
                     Description = entity.Description,
                     Subject = entity.Subject,
-                    Status = StatusConstant.Pending,
+                    Status = SupportTicketStatus.Open,
                     UserId = guid
                 };
                 response.Result = await _dao.Insert(res) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
@@ -114,6 +113,7 @@ namespace Services.Implementations
             catch (Exception ex)
             {
                 response.Result = ResultValue.Failed;
+                response.Message = ErrorMessage.ServerError;
                 return response;
             }
             return response;
@@ -130,7 +130,7 @@ namespace Services.Implementations
                     response.Result = ResultValue.NoData;
                     return response;
                 }
-                item.Status = StatusConstant.Processing;
+                item.Status = SupportTicketStatus.InProgress;
                 var res = await _dao.Update(item);
                 response.Result = res > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
             }
@@ -153,7 +153,7 @@ namespace Services.Implementations
                     response.Result = ResultValue.NoData;
                     return response;
                 }
-                item.Status = StatusConstant.Completed;
+                item.Status = SupportTicketStatus.Closed;
                 item.ClosedAt = DateTime.UtcNow;
                 var res = await _dao.Update(item);
                 response.Result = res > 0 ? ResultValue.Success : ResultValue.NoColumnChanged;
