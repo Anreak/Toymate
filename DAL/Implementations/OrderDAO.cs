@@ -9,7 +9,7 @@ namespace DAL.Implementations
     {
         public IQueryable<Order> GetAll()
         {
-            return dbContext.Orders;
+            return dbContext.Orders.Include(a=>a.SellerOrders);
         }
 
         public IQueryable<Order?> GetByUserId(Guid id)

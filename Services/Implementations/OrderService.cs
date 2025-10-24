@@ -40,7 +40,8 @@ namespace Services.Implementations
                 SubtotalAmount = a.SubtotalAmount,
                 Status = a.Status,
                 TotalShippingFee = a.TotalShippingFee,
-                UserId = a.UserId
+                UserId = a.UserId,
+                SellerOrdersId = a.SellerOrders.Select(so => so.Id).ToList()
             });
         }
 
@@ -60,7 +61,8 @@ namespace Services.Implementations
                 SubtotalAmount = a.SubtotalAmount,
                 Status = a.Status,
                 TotalShippingFee = a.TotalShippingFee,
-                UserId = a.UserId
+                UserId = a.UserId,
+                SellerOrdersId = a.SellerOrders.Select(so => so.Id).ToList()
             };
             response.Result = response.Data == null ? ResultValue.NoData : ResultValue.Success;
             return response;
@@ -127,7 +129,7 @@ namespace Services.Implementations
                     response.Message = "Invalid seller ID";
                     return response;
                 }
-                var SellerOrder = await _SellerOrderDao.GetById(SellerOrderId,true,true);
+                var SellerOrder = await _SellerOrderDao.GetById(SellerOrderId, true, true);
                 if (SellerOrder == null || SellerOrder.SellerId != sellerIdNum)
                 {
                     response.Result = ResultValue.NoData;
@@ -248,29 +250,33 @@ namespace Services.Implementations
         }
 
 
-        public async Task<BaseResponseDto> GetSellerSellerOrdersById(string sellerId, uint SellerOrdersId)
+        public async Task<BaseResponseDto> GetSellerSellerOrdersById(string sellerId, uint SellerOrdersId, List<string> Roles)
         {
             var response = new BaseResponseDto();
             try
             {
-                if (sellerId == null || !uint.TryParse(sellerId, out uint id))
-                {
-                    response.Result = ResultValue.Unauthorized;
-                    response.Message = "Invalid seller ID";
-                    return response;
-                }
                 var a = await _SellerOrderDao.GetSellerOrdersById(SellerOrdersId);
                 if (a == null)
                 {
                     response.Result = ResultValue.NoData;
                     return response;
                 }
-                if (a.SellerId != id)
+                if (!(Roles.Contains(RoleConstant.Staff) || Roles.Contains(RoleConstant.Admin)))
                 {
-                    response.Result = ResultValue.Unauthorized;
-                    response.Message = ErrorMessage.Unauthorized;
-                    return response;
+                    if (sellerId == null || !uint.TryParse(sellerId, out uint id))
+                    {
+                        response.Result = ResultValue.Unauthorized;
+                        response.Message = "Invalid seller ID";
+                        return response;
+                    }
+                    if (a.SellerId != id)
+                    {
+                        response.Result = ResultValue.Unauthorized;
+                        response.Message = ErrorMessage.Unauthorized;
+                        return response;
+                    }
                 }
+
                 response.Data = new SellerOrderByIdOutDtos
                 {
                     ConfirmedAt = a.ConfirmedAt,

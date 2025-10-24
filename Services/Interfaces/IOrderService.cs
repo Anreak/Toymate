@@ -14,7 +14,7 @@ namespace Services.Interfaces
         Task<BaseResponseDto> GetOrders(string sellerId);
         Task<BaseResponseDto> Delete(uint id);
         BaseResponseDto GetSellerSellerOrders(string sellerId);
-        Task<BaseResponseDto> GetSellerSellerOrdersById(string sellerId, uint SellerOrderId);
+        Task<BaseResponseDto> GetSellerSellerOrdersById(string sellerId, uint SellerOrderId, List<string> Roles);
         Task<BaseResponseDto> ConfirmRequest(string SellerId, uint SellerOrderId);
         Task<BaseResponseDto> DenyOrder(string SellerId, uint SellerOrderId);
         Task<BaseResponseDto> CustmerChangeOrder(string userId, uint SellerOrderId, string OrderState);

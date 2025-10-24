@@ -29,5 +29,7 @@ namespace Shared.Dtos.OrderDtos
         public decimal? DiscountAmountApplied { get; set; }
 
         public string? ReasonForCancelation { get; set; }
+
+        public List<uint> SellerOrdersId { get; set; } = new List<uint>();
     }
 }

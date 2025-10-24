@@ -118,10 +118,15 @@ namespace WebApi.Controllers
         }
 
         [HttpGet("/GetOrdersById/{sellerOrdersId}")]
+        [Authorize(Policy = "SellerOrAdminOrStaff")]
         public async Task<IActionResult> GetSellerSellerOrdersById(uint sellerOrdersId)
         {
-            var sellerId = "2";
-            var result = await _service.GetSellerSellerOrdersById(sellerId, sellerOrdersId);
+            var sellerId = User.FindFirstValue(ClaimTypes.Name);
+            var role = User.FindAll(ClaimTypes.Role);
+            List<string> roleNames = role
+                .Select(c => c.Value)
+                .ToList();
+            var result = await _service.GetSellerSellerOrdersById(sellerId, sellerOrdersId, roleNames);
             if (result.Result == Shared.Constants.ResultValue.Success)
                 return Ok(result);
             if (result.Result == Shared.Constants.ResultValue.NoColumnChanged)
