@@ -5,11 +5,11 @@
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: 1234
-      MYSQL_DATABASE: marketplace_db1
+      MYSQL_DATABASE: marketplace_db
     ports:
       - "127.0.0.1:3306:3306"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - mysql_data_new:/var/lib/mysql
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
       test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
@@ -20,7 +20,7 @@
       - shared-network
 
 volumes:
-  mysql_data:
+  mysql_data_new:
 
 networks:
   shared-network:

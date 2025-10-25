@@ -1,1 +1,1 @@
-﻿CREATE DATABASE IF NOT EXISTS marketplace_db1;
+﻿CREATE DATABASE IF NOT EXISTS marketplace_db;

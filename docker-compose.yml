@@ -23,6 +23,3 @@
 networks:
   shared-network:
     external: true
-
-volumes:
-  mysql_data:
