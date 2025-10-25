@@ -123,6 +123,13 @@ namespace WebApi
                     b.AllowAnyOrigin().AllowAnyHeader().WithMethods("GET", "POST", "PUT", "DELETE");
                 });
             });
+            
+            // DATABASE
+            // Lấy connection string từ appsettings.json hoặc biến môi trường Docker
+            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+            builder.Services.AddDbContext<MarketplaceDbContext>(options =>
+                options.UseMySql(connectionString, ServerVersion.Parse("8.0.43-mysql")));
 
             builder.Services.AddServices();
             Services.Utils.AutoMapperConfig.Initialize();

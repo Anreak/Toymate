@@ -8,9 +8,18 @@
       - "5083:5083" # Ánh xạ cổng 8080 của máy tới cổng 8080 của container
     environment:
       - "ASPNETCORE_ENVIRONMENT=Development"
+      - ConnectionStrings__DefaultConnection=server=mysql;database=marketplace_db;user=root;password=1234
     networks:
       - shared-network
-        
+    
+  mysql:
+    extends:
+      service: mysql
+      file: ./services.yml
+    networks:
+      - shared-network
+  
+    
 networks:
   shared-network:
     external: true
