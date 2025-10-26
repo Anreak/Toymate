@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DAL.Models;
 
@@ -9,13 +10,30 @@ public partial class User
 
     public string UserName { get; set; } = null!;
 
-    public string Email { get; set; } = null!;
+    public string EmailEncrypted { get; set; } = null!;
+
+    // 2. Public property used by the application for plaintext access (retains original name 'Email').
+    [NotMapped]
+    public string Email
+    {
+        // Decrypt when retrieving from the database
+        get => EncryptionHelper.Decrypt(EmailEncrypted);
+        // Encrypt when setting the value before saving
+        set => EmailEncrypted = EncryptionHelper.Encrypt(value);
+    }
 
     public string PasswordHash { get; set; } = null!;
 
     public string? PasswordSalt { get; set; }
 
-    public string? PhoneNumber { get; set; }
+    public string? PhoneNumberEncrypted { get; set; }
+
+    [NotMapped]
+    public string? PhoneNumber
+    {
+        get => PhoneNumberEncrypted != null ? EncryptionHelper.Decrypt(PhoneNumberEncrypted) : null;
+        set => PhoneNumberEncrypted = value != null ? EncryptionHelper.Encrypt(value) : null;
+    }
 
     public DateTime CreatedAt { get; set; }
 

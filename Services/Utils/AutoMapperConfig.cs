@@ -43,7 +43,6 @@ namespace Services.Utils
                 cfg.CreateMap<PayoutUpdateDto, Payout>(MemberList.Source);
                 cfg.CreateMap<TransactionInsertDto, Transaction>(MemberList.Source);
                 cfg.CreateMap<TransactionUpdateDto, Transaction>(MemberList.Source);
-                cfg.CreateMap<UserAddressDto, Useraddress>(MemberList.Source);
                 cfg.CreateMap<BlacklistedentryUpdateDto, Blacklistedentry>(MemberList.Source);
             });
 

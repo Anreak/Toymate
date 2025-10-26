@@ -12,7 +12,7 @@ using System.Security.Cryptography;
 namespace Services.Implementations
 {
     public class UserService(UseraddressDAO useraddressDAO, ProvinceDAO provinceDAO,
-        DistrictDAO districtDAO, WardDAO wardDAO, UserDAO userDAO,IAuthService authService) : IUserService
+        DistrictDAO districtDAO, WardDAO wardDAO, UserDAO userDAO, IAuthService authService) : IUserService
     {
         private readonly UseraddressDAO _useraddressDAO = useraddressDAO;
         private readonly ProvinceDAO _provinceDAO = provinceDAO;
@@ -29,7 +29,7 @@ namespace Services.Implementations
             try
             {
                 var userAddresses = _useraddressDAO.GetByUserId(userId);
-                userAddresses = userAddresses.Where(ua => (ua.Status??Status.Active) == Status.Active);
+                userAddresses = userAddresses.Where(ua => (ua.Status ?? Status.Active) == Status.Active);
                 return [.. userAddresses
                 .Select(ua => new UserAddressOutDto
                 {
@@ -58,7 +58,7 @@ namespace Services.Implementations
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
             {
-                if(!await ValidateUserAddress(baseResponseDto, userAddressInDto.UserId,
+                if (!await ValidateUserAddress(baseResponseDto, userAddressInDto.UserId,
                     userAddressInDto.ProvinceId, userAddressInDto.DistrictId, userAddressInDto.WardId))
                 {
                     return baseResponseDto;
@@ -69,8 +69,19 @@ namespace Services.Implementations
                     baseResponseDto.Message = ErrorMessage.InvalidInput;
                     return baseResponseDto;
                 }
-                var entity = AutoMapperConfig.Mapper.Map<Useraddress>(userAddressInDto);
-                entity.AddressType = AddressType.Shipping;
+                var entity = new Useraddress
+                {
+                    AddressLine = userAddressInDto.AddressLine,
+                    DistrictId = userAddressInDto.DistrictId,
+                    AddressType = AddressType.Shipping,
+                    ProvinceId = userAddressInDto.ProvinceId,
+                    UserId = userAddressInDto.UserId,
+                    WardId = userAddressInDto.WardId,
+                    IsDefault = userAddressInDto.IsDefault,
+                    RecipientName = userAddressInDto.RecipientName,
+                    RecipientPhoneNumber = userAddressInDto.RecipientPhoneNumber
+
+                };
                 int affectedRow = await _useraddressDAO.Insert(entity);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
@@ -209,7 +220,7 @@ namespace Services.Implementations
                     baseResponseDto.Message = "Email is already in use.";
                     return baseResponseDto;
                 }
-                await _authService.AddUserAsync(registerDto.UserName, registerDto.Email, registerDto.Password,true);
+                await _authService.AddUserAsync(registerDto.UserName, registerDto.Email, registerDto.Password, true);
             }
             catch (DbUpdateException ex)
             {
@@ -237,7 +248,7 @@ namespace Services.Implementations
                     baseResponseDto.Message = "User not found.";
                     return baseResponseDto;
                 }
-                if(user.Roles.All(r => r.Name != RoleConstant.Staff))
+                if (user.Roles.All(r => r.Name != RoleConstant.Staff))
                 {
                     baseResponseDto.Result = ResultValue.Failed;
                     baseResponseDto.Message = "User is not a staff member.";
@@ -368,7 +379,7 @@ namespace Services.Implementations
             var baseResponseDto = new BaseResponseDto();
             try
             {
-                var user =  await _userDAO.GetUserById(userId);
+                var user = await _userDAO.GetUserById(userId);
                 if (user == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;

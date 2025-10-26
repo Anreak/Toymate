@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DAL.Models;
 
@@ -11,17 +12,40 @@ public partial class Useraddress
 
     public string AddressType { get; set; } = null!;
 
-    public string AddressLine { get; set; } = null!;
+    public string AddressLineEncrypted { get; set; } = null!;
+
+    [NotMapped]
+    public string AddressLine
+    {
+        get => EncryptionHelper.Decrypt(AddressLineEncrypted);
+        set => AddressLineEncrypted = EncryptionHelper.Encrypt(value);
+    }
+
 
     public uint ProvinceId { get; set; }
 
     public uint DistrictId { get; set; }
 
     public uint WardId { get; set; }
+    // Mapped database column (stores the CIPHERTEXT).
+    public string? RecipientNameEncrypted { get; set; }
 
-    public string? RecipientName { get; set; }
+    [NotMapped]
+    public string? RecipientName
+    {
+        get => RecipientNameEncrypted != null ? EncryptionHelper.Decrypt(RecipientNameEncrypted) : null;
+        set => RecipientNameEncrypted = value != null ? EncryptionHelper.Encrypt(value) : null;
+    }
 
-    public string? RecipientPhoneNumber { get; set; }
+    // Mapped database column (stores the CIPHERTEXT).
+    public string? RecipientPhoneNumberEncrypted { get; set; }
+
+    [NotMapped]
+    public string? RecipientPhoneNumber
+    {
+        get => RecipientPhoneNumberEncrypted != null ? EncryptionHelper.Decrypt(RecipientPhoneNumberEncrypted) : null;
+        set => RecipientPhoneNumberEncrypted = value != null ? EncryptionHelper.Encrypt(value) : null;
+    }
 
     public bool IsDefault { get; set; }
 

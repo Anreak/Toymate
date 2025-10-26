@@ -492,6 +492,18 @@ namespace Services.Implementations
                 foreach (var item in entity.OrderItems)
                 {
                     var product = await _productDao.GetProductById(item.ProductId);
+                    if(product.IsAvailable == false)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = $"Product {product.Name} is not available";
+                        return response;
+                    }
+                    if (product.IsBanned)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = $"Product {product.Name} is banned";
+                        return response;
+                    }
                     if (product == null)
                     {
                         response.Result = ResultValue.Failed;

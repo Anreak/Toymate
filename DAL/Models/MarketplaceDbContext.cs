@@ -591,14 +591,19 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("sellerdetails");
 
+            entity.Property(e => e.CitizenIdNumberEncrypted).HasColumnName("CitizenIdNumber");
+            entity.Property(e => e.BankCodeEncrypted).HasColumnName("BankCode");
+            entity.Property(e => e.BankAccountNumberEncrypted).HasColumnName("BankAccountNumber");
+
             entity.HasIndex(e => e.BusinessAddressId, "BusinessAddressId").IsUnique();
 
-            entity.HasIndex(e => e.CitizenIdNumber, "CitizenIdNumber").IsUnique();
+            entity.HasIndex(e => e.CitizenIdNumberEncrypted, "CitizenIdNumber").IsUnique();
 
             entity.HasIndex(e => e.SellerId, "SellerId").IsUnique();
 
-            entity.Property(e => e.BankAccountNumber).HasMaxLength(255);
-            entity.Property(e => e.BankCode).HasMaxLength(10);
+            entity.Property(e => e.BankAccountNumberEncrypted).HasMaxLength(255);
+            entity.Property(e => e.BankCodeEncrypted).HasMaxLength(255);
+
             entity.Property(e => e.BusinessLicenseUrl).HasMaxLength(255);
             entity.Property(e => e.CitizenIdBackUrl).HasMaxLength(255);
             entity.Property(e => e.CitizenIdFrontUrl).HasMaxLength(255);
@@ -793,7 +798,9 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("users");
 
-            entity.HasIndex(e => e.Email, "Email").IsUnique();
+            entity.Property(e => e.EmailEncrypted).HasColumnName("Email");
+            entity.Property(e => e.PhoneNumberEncrypted).HasColumnName("PhoneNumber");
+            entity.HasIndex(e => e.EmailEncrypted, "Email").IsUnique();
 
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
@@ -804,7 +811,7 @@ public partial class MarketplaceDbContext : DbContext
             entity.Property(e => e.LastLogin).HasColumnType("datetime");
             entity.Property(e => e.PasswordHash).HasMaxLength(255);
             entity.Property(e => e.PasswordSalt).HasMaxLength(255);
-            entity.Property(e => e.PhoneNumber).HasMaxLength(20);
+            entity.Property(e => e.PhoneNumberEncrypted).HasMaxLength(255);
             entity.Property(e => e.UserName).HasMaxLength(100);
 
             entity.HasMany(d => d.Roles).WithMany(p => p.Users)
@@ -832,6 +839,10 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("useraddresses");
 
+            entity.Property(e => e.AddressLineEncrypted).HasColumnName("AddressLine");
+            entity.Property(e => e.RecipientNameEncrypted).HasColumnName("RecipientName");
+            entity.Property(e => e.RecipientPhoneNumberEncrypted).HasColumnName("RecipientPhoneNumber");
+
             entity.HasIndex(e => e.DistrictId, "FK_UserAddresses_Districts");
 
             entity.HasIndex(e => e.WardId, "FK_UserAddresses_Wards");
@@ -840,14 +851,15 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.HasIndex(e => e.UserId, "IX_UserAddresses_UserId");
 
-            entity.Property(e => e.AddressLine).HasMaxLength(255);
+            entity.Property(e => e.AddressLineEncrypted).HasMaxLength(255);
+            entity.Property(e => e.RecipientNameEncrypted).HasMaxLength(255);
+            entity.Property(e => e.RecipientPhoneNumberEncrypted).HasMaxLength(255);
+
             entity.Property(e => e.AddressType)
                 .HasDefaultValueSql("'Shipping'")
                 .HasColumnType("enum('Shipping','Billing','Business')");
             entity.Property(e => e.PickDate).HasMaxLength(255);
             entity.Property(e => e.ReceiveDate).HasMaxLength(255);
-            entity.Property(e => e.RecipientName).HasMaxLength(255);
-            entity.Property(e => e.RecipientPhoneNumber).HasMaxLength(20);
             entity.Property(e => e.Status).HasColumnName("status");
 
             entity.HasOne(d => d.District).WithMany(p => p.Useraddresses)

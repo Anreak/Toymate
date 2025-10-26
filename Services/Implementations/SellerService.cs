@@ -732,7 +732,18 @@ namespace Services.Implementations
                     baseResponseDto.Message = "Seller already has a business address.";
                     return baseResponseDto;
                 }
-                var entity = AutoMapperConfig.Mapper.Map<Useraddress>(userAddressInDto);
+                var entity = new Useraddress
+                {
+                    AddressLine = userAddressInDto.AddressLine,
+                    DistrictId = userAddressInDto.DistrictId,
+                    ProvinceId = userAddressInDto.ProvinceId,
+                    UserId = userAddressInDto.UserId,
+                    WardId = userAddressInDto.WardId,
+                    IsDefault = userAddressInDto.IsDefault,
+                    RecipientName = userAddressInDto.RecipientName,
+                    RecipientPhoneNumber = userAddressInDto.RecipientPhoneNumber
+
+                };
                 entity.AddressType = AddressType.Business;
                 if (user.PhoneNumber == null && entity.RecipientPhoneNumber == null)
                 {
@@ -802,16 +813,22 @@ namespace Services.Implementations
                     baseResponseDto.Message = "Business address not found.";
                     return baseResponseDto;
                 }
-                AutoMapperConfig.Mapper.Map(userAddressInDto, useraddress);
-                useraddress.AddressType = AddressType.Business;
                 if (user.PhoneNumber == null && useraddress.RecipientPhoneNumber == null)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
                     baseResponseDto.Message = "Phone number is required.";
                     return baseResponseDto;
                 }
+                useraddress.AddressType = AddressType.Business;
                 useraddress.RecipientPhoneNumber ??= user.PhoneNumber;
                 useraddress.RecipientName ??= user.UserName;
+                useraddress.AddressLine = userAddressInDto.AddressLine;
+                useraddress.DistrictId = userAddressInDto.DistrictId;
+                useraddress.ProvinceId = userAddressInDto.ProvinceId;
+                useraddress.WardId = userAddressInDto.WardId;
+                useraddress.IsDefault = userAddressInDto.IsDefault;
+                useraddress.RecipientName = userAddressInDto.RecipientName;
+                useraddress.RecipientPhoneNumber = userAddressInDto.RecipientPhoneNumber;
 
                 int affectedRow = await _useraddressDAO.Update(useraddress);
                 if (affectedRow == 0)
@@ -821,15 +838,6 @@ namespace Services.Implementations
                     return baseResponseDto;
                 }
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
-                var detail = seller.Sellerdetail;
-                detail.BusinessAddressId = useraddress.Id;
-                int res = await _sellerdetailDAO.Update(detail);
-                if (res == 0)
-                {
-                    baseResponseDto.Result = ResultValue.NoColumnChanged;
-                    baseResponseDto.Message = "System have problem";
-                    return baseResponseDto;
-                }
             }
             catch (Exception ex)
             {
