@@ -8,7 +8,7 @@ using System.Text;
 /// </summary>
 public static class EncryptionHelper
 {
-    private static readonly byte[] Key = Encoding.UTF8.GetBytes("YourSuperSecretKeyMustBe32BytesLong!"); // 32 bytes for AES-256
+    private static readonly byte[] Key = Convert.FromBase64String("m69kO7d4kXb2Pj4yE7l9aR1gL8rK/c0e9/jF5/zG7M0="); // 32 bytes for AES-256
 
     public static string Encrypt(string plainText)
     {
