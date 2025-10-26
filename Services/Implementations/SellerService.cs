@@ -14,13 +14,14 @@ using Shared.Dtos.SellerDtos;
 using Shared.Dtos.AuthenticationDtos.InDto;
 using Shared.Dtos.ProductDtos.OutDto;
 using CloudinaryDotNet;
+using Shared.Dtos.AuthenticationDtos.OutDto;
 
 namespace Services.Implementations
 {
     public class SellerService(UseraddressDAO useraddressDAO, ProvinceDAO provinceDAO,
         DistrictDAO districtDAO, WardDAO wardDAO, UserDAO userDAO, SellerDAO sellerDAO,
         ProductDAO productDAO, SellerdetailDAO sellerdetailDAO, SellerfinancialDAO sellerfinancialDAO,
-        IImageService imageService, Cloudinary cloudinary) : ISellerService
+        IImageService imageService, Cloudinary cloudinary, ITokenService tokenService) : ISellerService
     {
 
         private readonly UseraddressDAO _useraddressDAO = useraddressDAO;
@@ -33,6 +34,7 @@ namespace Services.Implementations
         private readonly SellerdetailDAO _sellerdetailDAO = sellerdetailDAO;
         private readonly SellerfinancialDAO _sellerfinancialDAO = sellerfinancialDAO;
         private readonly IImageService _imageService = imageService;
+        private readonly ITokenService _tokenService = tokenService;
         private readonly Cloudinary _cloudinary = cloudinary; // New field
 
 
@@ -635,6 +637,14 @@ namespace Services.Implementations
                     response.Message = "No column changed";
                     return response;
                 }
+                var token = _tokenService.CreateToken(user);
+                response.Result = ResultValue.Success;
+                response.Data = new LoginResponseDto()
+                {
+                    Role = user.Roles.First().Name,
+                    Token = token,
+                    UserId = user.Id
+                }; return response;
                 response.Result = ResultValue.Success;
             }
             catch (Exception ex)
