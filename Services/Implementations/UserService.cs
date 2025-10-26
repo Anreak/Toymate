@@ -118,7 +118,14 @@ namespace Services.Implementations
                     baseResponseDto.Message = "You do not have permission to update this address.";
                     return baseResponseDto;
                 }
-                AutoMapperConfig.Mapper.Map(userAddressInDto, existingReview);
+                existingReview.AddressLine = userAddressInDto.AddressLine;
+                existingReview.ProvinceId = userAddressInDto.ProvinceId;
+                existingReview.DistrictId = userAddressInDto.DistrictId;
+                existingReview.WardId = userAddressInDto.WardId;
+                existingReview.IsDefault = userAddressInDto.IsDefault;
+                existingReview.RecipientName = userAddressInDto.RecipientName;
+                existingReview.RecipientPhoneNumber = userAddressInDto.RecipientPhoneNumber;
+
                 int affectedRow = await _useraddressDAO.Update(existingReview);
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
