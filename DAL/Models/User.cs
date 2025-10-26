@@ -10,18 +10,7 @@ public partial class User
 
     public string UserName { get; set; } = null!;
 
-    public string EmailEncrypted { get; set; } = null!;
-
-    // 2. Public property used by the application for plaintext access (retains original name 'Email').
-    [NotMapped]
-    public string Email
-    {
-        // Decrypt when retrieving from the database
-        get => EncryptionHelper.Decrypt(EmailEncrypted);
-        // Encrypt when setting the value before saving
-        set => EmailEncrypted = EncryptionHelper.Encrypt(value);
-    }
-
+    public string Email { get; set; } = null!;
     public string PasswordHash { get; set; } = null!;
 
     public string? PasswordSalt { get; set; }

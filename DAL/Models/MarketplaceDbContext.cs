@@ -798,9 +798,8 @@ public partial class MarketplaceDbContext : DbContext
 
             entity.ToTable("users");
 
-            entity.Property(e => e.EmailEncrypted).HasColumnName("Email");
             entity.Property(e => e.PhoneNumberEncrypted).HasColumnName("PhoneNumber");
-            entity.HasIndex(e => e.EmailEncrypted, "Email").IsUnique();
+            entity.HasIndex(e => e.Email, "Email").IsUnique();
 
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")

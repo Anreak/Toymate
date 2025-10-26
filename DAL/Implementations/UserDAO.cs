@@ -26,19 +26,18 @@ namespace DAL.Implementations
 
         public async Task<User?> GetUserByEmail(string email, bool getSeller = false, bool getRole = false)
         {
-            string encryptedEmail = EncryptionHelper.Encrypt(email);
             if (getRole && getSeller)
             {
                 return await dbContext.Users.Include("Roles")
                                             .Include("Seller")
-                                            .FirstOrDefaultAsync(u => u.EmailEncrypted == encryptedEmail);
+                                            .FirstOrDefaultAsync(u => u.Email == email);
             }
             if (getSeller)
             {
                 return await dbContext.Users.Include("Seller")
-                                            .FirstOrDefaultAsync(u => u.EmailEncrypted == encryptedEmail);
+                                            .FirstOrDefaultAsync(u => u.Email == email);
             }
-            return await dbContext.Users.FirstOrDefaultAsync(u => u.EmailEncrypted == encryptedEmail);
+            return await dbContext.Users.FirstOrDefaultAsync(u => u.Email == email);
         }
 
         public async Task AddUser(User user)
