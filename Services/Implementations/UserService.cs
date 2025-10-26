@@ -502,8 +502,11 @@ namespace Services.Implementations
                         return baseResponseDto;
                     }
                 }
+                if (!string.IsNullOrEmpty(userAddressInDto.UserName))
+                {
+                    user.UserName = userAddressInDto.UserName;
+                }
                 // Update user profile details
-                user.UserName = userAddressInDto.UserName;
                 user.Email = userAddressInDto.Email;
                 await _userDAO.UpdateUser(user);
                 baseResponseDto.Result = ResultValue.Success;
