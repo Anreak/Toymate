@@ -1,3 +1,4 @@
+using CloudinaryDotNet;
 using DAL.Implementations;
 using DAL.Models;
 using Microsoft.EntityFrameworkCore;
@@ -14,34 +15,44 @@ namespace Services.Implementations
         private readonly ShoppingcartDAO _dao;
         private readonly CartitemDAO _cartDao;
 
-        public ShoppingcartService(ShoppingcartDAO dao, CartitemDAO cartDao)
+        private readonly Cloudinary _cloudinary;
+
+        public ShoppingcartService(ShoppingcartDAO dao, CartitemDAO cartDao, Cloudinary cloudinary)
         {
             _dao = dao;
             _cartDao = cartDao;
+            _cloudinary = cloudinary;
         }
 
         public async Task<BaseResponseDto> GetByUserId(Guid sellerId)
         {
             var response = new BaseResponseDto();
-            if(await _dao.GetByUserId(sellerId, true, true) == null)
+            var item = await _dao.GetByUserId(sellerId, true, true);
+            if (item == null)
             {
                 response.Result = ResultValue.NoData;
                 return response;
             }
-            var cartItems = (await _dao.GetByUserId(sellerId)).Cartitems;
+            var cartItems = item.Cartitems;
             if (cartItems.Count == 0){
 
                 response.Result = ResultValue.NoData;
                 return response;
             }
-            response.Data = cartItems.Select(x=>
+            var resData = cartItems.Select(x=>
                 new ShoppingCartOutDto
                 {
                     ProductId = x.ProductId,
                     Quantity = x.Quantity,
                     Price = x.Product.Price,
                     ProductName = x.Product.Name,   
+                    ImageUrl = x.Product.Productimages.Count >0 ? x.Product.Productimages.First().ImageUrl : null
                 });
+            foreach (var productDto in resData)
+            {
+                productDto.ImageUrl = ImageUrlHelper.GetCloudinaryImageUrl(_cloudinary, productDto.ImageUrl);
+            }
+            response.Data = resData;
 
             response.Result = response.Data == null ? ResultValue.NoData : ResultValue.Success;
             return response;

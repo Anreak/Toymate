@@ -11,8 +11,10 @@ namespace Shared.Dtos.ChatmessageDtos
         public uint Id { get; set; }
 
         public Guid User1Id { get; set; }
+        public string User1Name { get; set; }
 
         public Guid User2Id { get; set; }
+        public string User2Name { get; set; }
 
         public DateTime CreatedAt { get; set; }
 

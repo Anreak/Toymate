@@ -30,7 +30,9 @@ namespace DAL.Implementations
 
         public IQueryable<Chatconversation> GetById(Guid id)
         {
-            return dbContext.Chatconversations.Where(e => e.User1Id == id || e.User2Id == id);
+            return dbContext.Chatconversations.Where(e => e.User1Id == id || e.User2Id == id)
+                .Include(a=>a.User1).ThenInclude(a=>a.Seller).ThenInclude(a=>a.Sellerdetail)
+                .Include(a=>a.User2).ThenInclude(a => a.Seller).ThenInclude(a => a.Sellerdetail);
         }
 
         public async Task<int> Update(Chatconversation entity)

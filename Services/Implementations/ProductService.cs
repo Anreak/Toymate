@@ -15,7 +15,7 @@ namespace Services.Implementations
     {
         private readonly ProductDAO _productDAO;
         private readonly SellerDAO _sellerDAO;
-        private readonly Cloudinary _cloudinary; // New field
+        private readonly Cloudinary _cloudinary; 
         public ProductService(ProductDAO productDAO, SellerDAO sellerDAO, Cloudinary cloudinary)
         {
             _productDAO = productDAO;

@@ -37,7 +37,9 @@ namespace Services.Implementations
                 Id = a.Id,
                 LastUpdated = a.LastUpdated,
                 User1Id = a.User1Id,
-                User2Id = a.User2Id
+                User2Id = a.User2Id,
+                User1Name = a.User1.Seller != null ? a.User1.Seller.ShopName : a.User1.UserName,
+                User2Name = a.User2.Seller != null ? a.User2.Seller.ShopName : a.User2.UserName,
             });
             response.Result = response.Data == null ? ResultValue.NoData : ResultValue.Success;
             return response;

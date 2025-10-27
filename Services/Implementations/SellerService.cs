@@ -35,7 +35,7 @@ namespace Services.Implementations
         private readonly SellerfinancialDAO _sellerfinancialDAO = sellerfinancialDAO;
         private readonly IImageService _imageService = imageService;
         private readonly ITokenService _tokenService = tokenService;
-        private readonly Cloudinary _cloudinary = cloudinary; // New field
+        private readonly Cloudinary _cloudinary = cloudinary;
 
 
         #region Staff/Manage
@@ -639,12 +639,14 @@ namespace Services.Implementations
                 }
                 var token = _tokenService.CreateToken(user);
                 response.Result = ResultValue.Success;
+                var sellerDetail = await _sellerDao.GetByUserId(user.Id, true);
                 response.Data = new LoginResponseDto()
                 {
                     Role = user.Roles.First().Name,
                     Token = token,
-                    UserId = user.Id
-                }; return response;
+                    UserId = user.Id,
+                    IsSellerVerified = sellerDetail != null ? sellerDetail.Sellerdetail != null ? sellerDetail.Sellerdetail.IsVerified : null : null
+                }; 
                 response.Result = ResultValue.Success;
             }
             catch (Exception ex)

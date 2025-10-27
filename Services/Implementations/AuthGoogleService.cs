@@ -17,16 +17,18 @@ namespace Services.Implementations
     public class AuthGoogleService : IAuthGoogleService
     {
         private readonly UserDAO _userDao;
+        private readonly SellerDAO _sellerDAO;
         private readonly ITokenService _tokenService;
 
 
         private const int Iterations = 1000000;
         private const int HashSize = 64;
 
-        public AuthGoogleService(UserDAO userDao, ITokenService tokenService)
+        public AuthGoogleService(UserDAO userDao, ITokenService tokenService, SellerDAO sellerDAO)
         {
             _userDao = userDao;
             _tokenService = tokenService;
+            _sellerDAO = sellerDAO;
         }
 
         public async Task<BaseResponseDto> HandleGoogleLoginAsync(ClaimsPrincipal userClaims)
@@ -67,10 +69,13 @@ namespace Services.Implementations
             // Generate a JWT for the user
             var token = _tokenService.CreateToken(user);
             baseResponse.Result = ResultValue.Success;
+            var sellerDetail = await _sellerDAO.GetByUserId(user.Id, true);
             baseResponse.Data = new LoginResponseDto()
             {
                 Role = user.Roles.First().Name,
-                Token = token
+                Token = token,
+                UserId = user.Id,
+                IsSellerVerified = sellerDetail != null ? sellerDetail.Sellerdetail != null ? sellerDetail.Sellerdetail.IsVerified : null : null
             };
             return baseResponse;
         }

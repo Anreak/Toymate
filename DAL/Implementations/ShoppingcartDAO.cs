@@ -22,6 +22,7 @@ namespace DAL.Implementations
                 return await dbContext.Shoppingcarts
                     .Include(c => c.Cartitems)
                     .ThenInclude(ci => ci.Product)
+                    .ThenInclude(ci => ci.Productimages)
                     .FirstOrDefaultAsync(e => e.UserId == id);
             }
             if (getCartItems)

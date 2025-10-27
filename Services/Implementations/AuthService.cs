@@ -17,6 +17,7 @@ namespace Services.Implementations
     {
         private readonly RoleDao _roleDAO;
         private readonly UserDAO _userDao;
+        private readonly SellerDAO _sellerDAO;
         private readonly ITokenService _tokenService;
         private readonly VerificationTokenDAO _verificationTokenDao;
         private readonly IMailService _mailService;
@@ -37,7 +38,8 @@ namespace Services.Implementations
             IMailService mailService,
             IConfiguration configuration,
             ILogger<AuthService> logger,
-            RoleDao roleDao)
+            RoleDao roleDao,
+            SellerDAO sellerDAO)
         {
             _roleDAO = roleDao;
             _userDao = userDao;
@@ -50,6 +52,7 @@ namespace Services.Implementations
             var config = _configuration.GetSection("SystemSettings");
             _tokenHashSecret = config["SecretKey"] ?? "";
             _baseUrl = config["BaseUrl"];
+            _sellerDAO = sellerDAO;
         }
 
         public async Task<BaseResponseDto> LoginAsync(LoginDto loginDto)
@@ -65,12 +68,14 @@ namespace Services.Implementations
             user.LastLogin = DateTime.UtcNow;
             await _userDao.UpdateUser(user);
             var token = _tokenService.CreateToken(user);
+            var sellerDetail = await _sellerDAO.GetByUserId(user.Id,true);
             baseResponse.Result = ResultValue.Success;
             baseResponse.Data = new LoginResponseDto()
             {
                 Role = user.Roles.First().Name,
                 Token = token,
-                UserId = user.Id
+                UserId = user.Id,
+                IsSellerVerified = sellerDetail != null ? sellerDetail.Sellerdetail!=null ? sellerDetail.Sellerdetail.IsVerified : null : null
             }; return baseResponse;
         }
 
