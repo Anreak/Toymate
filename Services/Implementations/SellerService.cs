@@ -679,6 +679,7 @@ namespace Services.Implementations
                     return response;
                 }
                 var prods = _productDAO.GetProducts(sellerIdNum);
+                prods = prods.Where(a => !a.IsBanned);
                 response.Result = prods == null ? ResultValue.NoData : ResultValue.Success;
                 response.Data = prods.Select(a =>new ProductSellerOutDto
                 {

@@ -47,7 +47,7 @@ namespace Services.Implementations
                     Price = x.Product.Price,
                     ProductName = x.Product.Name,   
                     ImageUrl = x.Product.Productimages.Count >0 ? x.Product.Productimages.First().ImageUrl : null
-                });
+                }).ToList();
             foreach (var productDto in resData)
             {
                 productDto.ImageUrl = ImageUrlHelper.GetCloudinaryImageUrl(_cloudinary, productDto.ImageUrl);
