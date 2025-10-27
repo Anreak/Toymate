@@ -20,6 +20,8 @@ namespace Shared.Dtos.ProductDtos.InDto
 
         [Required]
         public decimal Weight { get; set; }
+        [Required]
+        public uint Quantity { get; set; }
         public bool? IsAvailable { get; set; }
     }
 }
