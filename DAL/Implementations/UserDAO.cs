@@ -14,8 +14,13 @@ namespace DAL.Implementations
             return dbContext.Users;
         }
 
-        public async Task<User?> GetUserById(Guid id, bool getSeller = false)
+        public async Task<User?> GetUserById(Guid id, bool getSeller = false, bool getRoles=false)
         {
+            if (getRoles)
+            {
+                return await dbContext.Users.Include("Roles").Include(a=>a.Seller)
+                                            .FirstOrDefaultAsync(u => u.Id == id);
+            }
             if (getSeller)
             {
                 return await dbContext.Users.Include("Seller")

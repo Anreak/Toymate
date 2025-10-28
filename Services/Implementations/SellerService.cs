@@ -21,12 +21,13 @@ namespace Services.Implementations
     public class SellerService(UseraddressDAO useraddressDAO, ProvinceDAO provinceDAO,
         DistrictDAO districtDAO, WardDAO wardDAO, UserDAO userDAO, SellerDAO sellerDAO,
         ProductDAO productDAO, SellerdetailDAO sellerdetailDAO, SellerfinancialDAO sellerfinancialDAO,
-        IImageService imageService, Cloudinary cloudinary, ITokenService tokenService) : ISellerService
+        IImageService imageService, Cloudinary cloudinary, ITokenService tokenService, RoleDao roleDao) : ISellerService
     {
 
         private readonly UseraddressDAO _useraddressDAO = useraddressDAO;
         private readonly ProvinceDAO _provinceDAO = provinceDAO;
         private readonly DistrictDAO _districtDAO = districtDAO;
+        private readonly RoleDao _roleDao = roleDao;
         private readonly WardDAO _wardDAO = wardDAO;
         private readonly UserDAO _userDAO = userDAO;
         private readonly SellerDAO _sellerDao = sellerDAO;
@@ -48,25 +49,25 @@ namespace Services.Implementations
                 if (sellerDetail == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller not found";
+                    response.Message = "Không tìm thấy người bán";
                     return response;
                 }
                 if (sellerDetail.Sellerdetail == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller detail not found";
+                    response.Message = "Không tìm thấy thông tin chi tiết người bán";
                     return response;
                 }
                 if (state != SellerIsVerifiedState.Verified && state != SellerIsVerifiedState.Rejected)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Invalid state";
+                    response.Message = "Trạng thái không hợp lệ";
                     return response;
                 }
                 if (sellerDetail.Sellerdetail.IsVerified != SellerIsVerifiedState.Pending)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller is not in pending state";
+                    response.Message = "Người bán không ở trạng thái chờ duyệt";
                     return response;
                 }
                 sellerDetail.Sellerdetail.IsVerified = state;
@@ -74,7 +75,7 @@ namespace Services.Implementations
                 if (result == 0)
                 {
                     response.Result = ResultValue.NoColumnChanged;
-                    response.Message = "No column changed";
+                    response.Message = "Không có cột nào thay đổi";
                     return response;
                 }
                 response.Result = ResultValue.Success;
@@ -107,7 +108,7 @@ namespace Services.Implementations
                 if (sellers == null || sellers.Count == 0)
                 {
                     response.Result = ResultValue.NoData;
-                    response.Message = "No sellers found";
+                    response.Message = "Không tìm thấy người bán nào";
                     return response;
                 }
                 var result = sellers.Select(seller => new SellerOutDto
@@ -141,13 +142,13 @@ namespace Services.Implementations
                 if (sellerDetail == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller not found";
+                    response.Message = "Không tìm thấy người bán";
                     return response;
                 }
                 if (sellerDetail.Sellerdetail?.BusinessAddressId == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller detail not found";
+                    response.Message = "Không tìm thấy thông tin chi tiết người bán";
                     return response;
                 }
                 var ua = await _useraddressDAO.GetById(sellerDetail.Sellerdetail?.BusinessAddressId ?? 0);
@@ -202,13 +203,13 @@ namespace Services.Implementations
                 if (sellerDetail == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller not found";
+                    response.Message = "Không tìm thấy người bán";
                     return response;
                 }
                 if (sellerDetail.Sellerdetail?.BusinessAddressId == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller address not found";
+                    response.Message = "Không tìm thấy địa chỉ người bán";
                     return response;
                 }
                 var ua = await _useraddressDAO.GetById(sellerDetail.Sellerdetail?.BusinessAddressId ?? 0);
@@ -244,19 +245,19 @@ namespace Services.Implementations
                 if (sellerDetail == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller not found";
+                    response.Message = "Không tìm thấy người bán";
                     return response;
                 }
                 if (sellerDetail.Sellerdetail == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller detail not found";
+                    response.Message = "Không tìm thấy thông tin chi tiết người bán";
                     return response;
                 }
                 if (sellerDetail.Sellerdetail.IsVerified != SellerIsVerifiedState.Unverified && sellerDetail.Sellerdetail.IsVerified != SellerIsVerifiedState.Rejected)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller is already verified";
+                    response.Message = "Người bán đã được xác thực";
                     return response;
                 }
                 if (string.IsNullOrEmpty(sellerDetail.Sellerdetail.CitizenIdFrontUrl) ||
@@ -264,19 +265,19 @@ namespace Services.Implementations
                     string.IsNullOrEmpty(sellerDetail.Sellerdetail.CitizenIdNumber))
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Please upload citizen information";
+                    response.Message = "Vui lòng tải lên thông tin CCCD";
                     return response;
                 }
                 if (string.IsNullOrEmpty(sellerDetail.Sellerdetail.BankAccountNumber) || string.IsNullOrEmpty(sellerDetail.Sellerdetail.BankCode))
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Please provide full name";
+                    response.Message = "Vui lòng cung cấp đầy đủ họ tên";
                     return response;
                 }
                 if (string.IsNullOrEmpty(sellerDetail.Sellerdetail.CitizenIdNumber))
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Please provide citizen ID number";
+                    response.Message = "Vui lòng cung cấp số CCCD";
                     return response;
                 }
                 sellerDetail.Sellerdetail.IsVerified = SellerIsVerifiedState.Pending; // Pending
@@ -284,7 +285,7 @@ namespace Services.Implementations
                 if (result == 0)
                 {
                     response.Result = ResultValue.NoColumnChanged;
-                    response.Message = "No column changed";
+                    response.Message = "Không có cột nào thay đổi";
                     return response;
                 }
 
@@ -308,25 +309,25 @@ namespace Services.Implementations
                 if (user == null || !AuthService.VerifyHashedPassword(dto.Password, user.PasswordHash, user.PasswordSalt))
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Wrong Password";
+                    response.Message = "Sai mật khẩu";
                     return response;
                 }
                 if (sellerDetail == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller not found";
+                    response.Message = "Không tìm thấy người bán";
                     return response;
                 }
                 if (sellerDetail.Sellerdetail == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller detail not found";
+                    response.Message = "Không tìm thấy thông tin chi tiết người bán";
                     return response;
                 }
                 if (string.IsNullOrEmpty(dto.BankAccountNumber) || string.IsNullOrEmpty(dto.BankCode))
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Please provide full information";
+                    response.Message = "Vui lòng cung cấp đầy đủ thông tin";
                     return response;
                 }
                 sellerDetail.Sellerdetail.BankAccountNumber = dto.BankAccountNumber;
@@ -336,7 +337,7 @@ namespace Services.Implementations
                 if (result == 0)
                 {
                     response.Result = ResultValue.NoColumnChanged;
-                    response.Message = "No column changed";
+                    response.Message = "Không có cột nào thay đổi";
                     return response;
                 }
                 response.Result = ResultValue.Success;
@@ -372,13 +373,13 @@ namespace Services.Implementations
                 if (sellerDetail == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller not found";
+                    response.Message = "Không tìm thấy người bán";
                     return response;
                 }
                 if (fileStream == null || fileStream.Length == 0)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "File is empty";
+                    response.Message = "File trống";
                     return response;
                 }
                 var pathResponse = await _imageService.SetEncryptedImageAsync(fileStream, fileName, contentType);
@@ -404,7 +405,7 @@ namespace Services.Implementations
                 if (result == 0)
                 {
                     response.Result = ResultValue.NoColumnChanged;
-                    response.Message = "No column changed";
+                    response.Message = "Không có cột nào thay đổi";
                     return response;
                 }
                 response.Result = ResultValue.Success;
@@ -426,7 +427,7 @@ namespace Services.Implementations
                 if (sellerDetail == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller not found";
+                    response.Message = "Không tìm thấy người bán";
                     return response;
                 }
                 var ua = await _useraddressDAO.GetById(sellerDetail.Sellerdetail.BusinessAddressId ?? 0);
@@ -482,7 +483,7 @@ namespace Services.Implementations
                 response = new BaseResponseDto()
                 {
                     Result = ResultValue.Unauthorized,
-                    Message = "Invalid user ID"
+                    Message = "ID người dùng không hợp lệ"
                 };
                 return response;
             }
@@ -491,14 +492,14 @@ namespace Services.Implementations
                 if (await _userDAO.GetUserById(id, true) == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "User not found";
+                    response.Message = "Không tìm thấy người dùng";
                     return response;
                 }
                 var entity = await _sellerDao.GetByUserId(id, false, true);
                 if (entity == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller not found";
+                    response.Message = "Không tìm thấy người bán";
                     return response;
                 }
                 var result = new SellerFinancialOutDto
@@ -527,7 +528,7 @@ namespace Services.Implementations
                 response = new BaseResponseDto()
                 {
                     Result = ResultValue.Unauthorized,
-                    Message = "Invalid user ID"
+                    Message = "ID người dùng không hợp lệ"
                 };
                 return response;
             }
@@ -536,14 +537,14 @@ namespace Services.Implementations
                 if (await _userDAO.GetUserById(id, true) == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "User not found";
+                    response.Message = "Không tìm thấy người dùng";
                     return response;
                 }
                 var entity = await _sellerDao.GetByUserId(id, true);
                 if (entity == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller not found";
+                    response.Message = "Không tìm thấy người bán";
                     return response;
                 }
                 entity.Description = dto.Description ?? entity.Description;
@@ -553,7 +554,7 @@ namespace Services.Implementations
                 if (result == 0)
                 {
                     response.Result = ResultValue.NoColumnChanged;
-                    response.Message = "No column changed";
+                    response.Message = "Không có cột nào thay đổi";
                     return response;
                 }
                 response.Result = ResultValue.Success;
@@ -577,7 +578,7 @@ namespace Services.Implementations
                 response = new BaseResponseDto()
                 {
                     Result = ResultValue.Unauthorized,
-                    Message = "Invalid user ID"
+                    Message = "ID của người dùng không hợp lệ"
                 };
                 return response;
             }
@@ -588,13 +589,13 @@ namespace Services.Implementations
                 if (user == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "User not found";
+                    response.Message = "Không tìm thấy người dùng";
                     return response;
                 }
                 if (user.Seller != null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "User is already a seller";
+                    response.Message = "Người dùng đã là người bán";
                     return response;
                 }
                 if (entity.ReceiptEmail == null) entity.ReceiptEmail = user.Email;
@@ -609,7 +610,7 @@ namespace Services.Implementations
                 if (await _sellerDao.Insert(newSeller) == 0)
                 {
                     response.Result = ResultValue.NoColumnChanged;
-                    response.Message = "No column changed";
+                    response.Message = "Không có cột nào thay đổi";
                     return response;
                 }
                 var newDetail = new Sellerdetail()
@@ -621,7 +622,7 @@ namespace Services.Implementations
                 if (await _sellerdetailDAO.Insert(newDetail) == 0)
                 {
                     response.Result = ResultValue.NoColumnChanged;
-                    response.Message = "No column changed";
+                    response.Message = "Không có cột nào thay đổi";
                     return response;
                 }
                 var newFinancial = new Sellerfinancial()
@@ -634,11 +635,28 @@ namespace Services.Implementations
                 if (await _sellerfinancialDAO.Insert(newFinancial) == 0)
                 {
                     response.Result = ResultValue.NoColumnChanged;
-                    response.Message = "No column changed";
+                    response.Message = "Không có cột nào thay đổi";
                     return response;
                 }
                 var token = _tokenService.CreateToken(user);
                 response.Result = ResultValue.Success;
+                var role = await _roleDao.GetRoleById(user.Roles.First().Id);
+                if(role.Name != RoleConstant.User)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Role không được phép thay đổi";
+                    return response;
+                }
+                Role? SellerRole = await _roleDao.GetRoleByName(RoleConstant.Seller);
+                if (SellerRole == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Role Seller không tồn tại trong hệ thống";
+                    return response;
+                }
+                user.Roles.Clear();
+                user.Roles.Add(SellerRole);
+                await _userDAO.UpdateUser(user);
                 var sellerDetail = await _sellerDao.GetByUserId(user.Id, true);
                 response.Data = new LoginResponseDto()
                 {
@@ -666,7 +684,7 @@ namespace Services.Implementations
             if (string.IsNullOrEmpty(sellerId) || !uint.TryParse(sellerId, out uint sellerIdNum))
             {
                 response.Result = ResultValue.Unauthorized;
-                response.Message = "Invalid seller ID";
+                response.Message = "ID người bán không hợp lệ";
                 return response;
             }
 
@@ -675,7 +693,7 @@ namespace Services.Implementations
                 if (await _sellerDao.GetById(sellerIdNum) == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller not found";
+                    response.Message = "Không tìm thấy người bán";
                     return response;
                 }
                 var prods = _productDAO.GetProducts(sellerIdNum);
@@ -734,7 +752,7 @@ namespace Services.Implementations
                 if (user.Seller == null)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "User is not a seller.";
+                    baseResponseDto.Message = "Người dùng không phải là người bán.";
                     return baseResponseDto;
                 }
 
@@ -742,7 +760,7 @@ namespace Services.Implementations
                 if (seller.Sellerdetail?.BusinessAddressId != null)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "Seller already has a business address.";
+                    baseResponseDto.Message = "Người bán đã có địa chỉ kinh doanh.";
                     return baseResponseDto;
                 }
                 var entity = new Useraddress
@@ -761,7 +779,7 @@ namespace Services.Implementations
                 if (user.PhoneNumber == null && entity.RecipientPhoneNumber == null)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "Phone number is required.";
+                    baseResponseDto.Message = "Số điện thoại là bắt buộc.";
                     return baseResponseDto;
                 }
                 entity.RecipientPhoneNumber ??= user.PhoneNumber;
@@ -771,7 +789,7 @@ namespace Services.Implementations
                 if (affectedRow == 0)
                 {
                     baseResponseDto.Result = ResultValue.NoColumnChanged;
-                    baseResponseDto.Message = "System have problem";
+                    baseResponseDto.Message = "Hệ thống gặp sự cố";
                     return baseResponseDto;
                 }
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
@@ -781,7 +799,7 @@ namespace Services.Implementations
                 if (res == 0)
                 {
                     baseResponseDto.Result = ResultValue.NoColumnChanged;
-                    baseResponseDto.Message = "System have problem";
+                    baseResponseDto.Message = "Hệ thống gặp sự cố";
                     return baseResponseDto;
                 }
             }
@@ -814,7 +832,7 @@ namespace Services.Implementations
                 if (user.Seller == null)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "User is not a seller.";
+                    baseResponseDto.Message = "Người dùng không phải là người bán.";
                     return baseResponseDto;
                 }
 
@@ -823,13 +841,13 @@ namespace Services.Implementations
                 if (useraddress == null)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "Business address not found.";
+                    baseResponseDto.Message = "Không tìm thấy địa chỉ kinh doanh.";
                     return baseResponseDto;
                 }
                 if (user.PhoneNumber == null && useraddress.RecipientPhoneNumber == null)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "Phone number is required.";
+                    baseResponseDto.Message = "Số điện thoại là bắt buộc.";
                     return baseResponseDto;
                 }
                 useraddress.AddressType = AddressType.Business;
@@ -847,7 +865,7 @@ namespace Services.Implementations
                 if (affectedRow == 0)
                 {
                     baseResponseDto.Result = ResultValue.NoColumnChanged;
-                    baseResponseDto.Message = "System have problem";
+                    baseResponseDto.Message = "Hệ thống gặp sự cố";
                     return baseResponseDto;
                 }
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
@@ -868,14 +886,14 @@ namespace Services.Implementations
             if (await _userDAO.GetUserById(userId) == null)
             {
                 baseResponseDto.Result = ResultValue.NoData;
-                baseResponseDto.Message = "User not found.";
+                baseResponseDto.Message = "Không tìm thấy người dùng.";
                 return false;
             }
 
             if (await _sellerDao.GetByUserId(userId) == null)
             {
                 baseResponseDto.Result = ResultValue.NoData;
-                baseResponseDto.Message = "User is not a seller.";
+                baseResponseDto.Message = "Người dùng không phải là người bán.";
                 return false;
             }
 
@@ -883,7 +901,7 @@ namespace Services.Implementations
             if (await _provinceDAO.GetById(provinceId) == null)
             {
                 baseResponseDto.Result = ResultValue.NoData;
-                baseResponseDto.Message = "Province not found.";
+                baseResponseDto.Message = "Không tìm thấy tỉnh/thành phố.";
                 return false;
             }
 
@@ -891,7 +909,7 @@ namespace Services.Implementations
             if (await _districtDAO.GetById(districtId) == null)
             {
                 baseResponseDto.Result = ResultValue.NoData;
-                baseResponseDto.Message = "District not found.";
+                baseResponseDto.Message = "Không tìm thấy quận/huyện.";
                 return false;
             }
 
@@ -899,7 +917,7 @@ namespace Services.Implementations
             if (await _wardDAO.GetById(wardId) == null)
             {
                 baseResponseDto.Result = ResultValue.NoData;
-                baseResponseDto.Message = "Ward not found.";
+                baseResponseDto.Message = "Không tìm thấy phường/xã.";
                 return false;
             }
             return true;
