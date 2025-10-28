@@ -585,7 +585,7 @@ namespace Services.Implementations
 
             try
             {
-                var user = await _userDAO.GetUserById(id, true);
+                var user = await _userDAO.GetUserById(id, true,true);
                 if (user == null)
                 {
                     response.Result = ResultValue.Failed;
@@ -603,7 +603,7 @@ namespace Services.Implementations
                 {
                     UserId = id,
                     ShopName = entity.ShopName,
-                    CreatedAt = DateTime.UtcNow,
+                    CreatedAt = DateTime.Now,
                     Description = entity.Description,
                     ReceiptEmail = entity.ReceiptEmail,
                 };
@@ -670,7 +670,7 @@ namespace Services.Implementations
             catch (Exception ex)
             {
                 response.Result = ResultValue.Failed;
-                response.Message = ErrorMessage.ServerError;
+                response.Message = ex.Message;
             }
 
             return response;
