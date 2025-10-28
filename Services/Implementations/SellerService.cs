@@ -670,7 +670,7 @@ namespace Services.Implementations
             catch (Exception ex)
             {
                 response.Result = ResultValue.Failed;
-                response.Message = ex.Message;
+                response.Message = ErrorMessage.ServerError;
             }
 
             return response;
