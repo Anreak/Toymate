@@ -15,10 +15,18 @@ namespace WebApi.Controllers
     public class OrderController : ODataController
     {
         private readonly IOrderService _service;
+        private readonly IConfiguration _config;
 
-        public OrderController(IOrderService service)
+        public OrderController(IOrderService service,IConfiguration config)
         {
             _service = service;
+            _config = config;
+        }
+
+        [HttpGet("Test")]
+        public IActionResult GetTest()
+        {
+            return Ok($"{_config["GHTKSecret:ApiToken"]} and {_config["GHTKSecret:PartnerCode"]}");
         }
 
         [HttpGet]
