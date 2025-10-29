@@ -486,10 +486,16 @@ namespace Services.Implementations
                     response.Message = "Duplicate products in order items";
                     return response;
                 }
-                if (user.IsBlacklisted || !(user.IsActive ?? false))
+                if (user.IsBlacklisted )
                 {
                     response.Result = ResultValue.Failed;
                     response.Message = "User is blacklisted";
+                    return response;
+                }
+                if (!(user.IsActive ?? false))
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "User is not activated";
                     return response;
                 }
                 // Validate address
