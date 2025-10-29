@@ -13,7 +13,6 @@ namespace Shared.Dtos.DiscountDtos.InDto
         // Allowed: 'Percentage','FixedAmount','FreeShipping' per DB enum
         public string DiscountType { get; set; } = null!;
 
-        [Required]
         public decimal Value { get; set; }
 
         [Required]

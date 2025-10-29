@@ -1,4 +1,4 @@
-using DAL.Implementations;
+﻿using DAL.Implementations;
 using DAL.Models;
 using Microsoft.EntityFrameworkCore;
 using Services.Interfaces;
@@ -80,7 +80,13 @@ namespace Services.Implementations
                 if (await _discountDAO.GetDiscountByCode(discountDto.Code) != null)
                 {
                     baseResponseDto.Result = ResultValue.ModificationError;
-                    baseResponseDto.Message = "Discountcode is already existed";
+                    baseResponseDto.Message = "Mã giảm giá đã tồn tại";
+                    return baseResponseDto;
+                }
+                if (discountDto.StartDate > discountDto.EndDate)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "Ngày bắt đầu phải lớn hơn ngày kết thúc";
                     return baseResponseDto;
                 }
                 int affectedRow = await _discountDAO.InsertDiscount(discount);
@@ -104,13 +110,19 @@ namespace Services.Implementations
                 if (await _discountDAO.GetDiscountByCode(discountDto.Code) != null && discountDto.Code!=existingDiscount.Code)
                 {
                     baseResponseDto.Result = ResultValue.ModificationError;
-                    baseResponseDto.Message = "Discountcode is already existed";
+                    baseResponseDto.Message = "Mã giảm giá đã tồn tại";
                     return baseResponseDto;
                 }
                 if (existingDiscount == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
                     baseResponseDto.Message = ErrorMessage.ItemNotFound;
+                }
+                if (discountDto.StartDate > discountDto.EndDate)
+                {
+                    baseResponseDto.Result = ResultValue.Failed;
+                    baseResponseDto.Message = "Ngày bắt đầu phải lớn hơn ngày kết thúc";
+                    return baseResponseDto;
                 }
                 var discount = AutoMapperConfig.Mapper.Map(discountDto, existingDiscount);
                 int affectedRow = await _discountDAO.UpdateDiscount(existingDiscount);

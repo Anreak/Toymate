@@ -118,7 +118,7 @@ namespace WebApi.Controllers
         }
 
         [HttpGet("/GetOrdersById/{sellerOrdersId}")]
-        [Authorize]
+        [Authorize(Policy = "SellerOrAdminOrStaff")]
         public async Task<IActionResult> GetSellerSellerOrdersById(uint sellerOrdersId)
         {
             var sellerId = User.FindFirstValue(ClaimTypes.Name);
