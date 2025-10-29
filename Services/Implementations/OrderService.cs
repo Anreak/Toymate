@@ -13,7 +13,7 @@ namespace Services.Implementations
 {
     public class OrderService(OrderDAO dao, IGhtkShippingService ghtkService, OrderitemDAO orderitemDAO,
         UseraddressDAO useraddressDAO, ProductDAO productDAO, DiscountDAO discountDAO, SellerOrderDAO SellerOrderDAO,
-        SellerDAO sellerDAO, UserDAO userDAO, ShipmentDAO shipmentDAO) : IOrderService
+        SellerDAO sellerDAO, UserDAO userDAO, ShipmentDAO shipmentDAO,ShoppingcartDAO shoppingcartDAO, CartitemDAO cartitemDAO) : IOrderService
     {
         private readonly OrderDAO _dao = dao;
         private readonly OrderitemDAO _itemDao = orderitemDAO;
@@ -25,6 +25,8 @@ namespace Services.Implementations
         private readonly SellerDAO _sellerDao = sellerDAO;
         private readonly UserDAO _userDao = userDAO;
         private readonly ShipmentDAO _shipmentDao = shipmentDAO;
+        private readonly ShoppingcartDAO _shoppingCartDao = shoppingcartDAO;
+        private readonly CartitemDAO _cartitemDAO = cartitemDAO;
 
         public IQueryable<OrderOutDto> GetAll()
         {
@@ -333,6 +335,18 @@ namespace Services.Implementations
                         response.Message = "Products not found";
                         return response;
                     }
+                    if (product.IsAvailable == false)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = $"Product {product.Name} is not available";
+                        return response;
+                    }
+                    if (product.IsBanned)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = $"Product {product.Name} is banned";
+                        return response;
+                    }
                     if (product.Quantity < item.Quantity)
                     {
                         response.Result = ResultValue.Failed;
@@ -492,7 +506,13 @@ namespace Services.Implementations
                 foreach (var item in entity.OrderItems)
                 {
                     var product = await _productDao.GetProductById(item.ProductId);
-                    if(product.IsAvailable == false)
+                    if (product == null)
+                    {
+                        response.Result = ResultValue.Failed;
+                        response.Message = "Products not found";
+                        return response;
+                    }
+                    if (product.IsAvailable == false)
                     {
                         response.Result = ResultValue.Failed;
                         response.Message = $"Product {product.Name} is not available";
@@ -502,12 +522,6 @@ namespace Services.Implementations
                     {
                         response.Result = ResultValue.Failed;
                         response.Message = $"Product {product.Name} is banned";
-                        return response;
-                    }
-                    if (product == null)
-                    {
-                        response.Result = ResultValue.Failed;
-                        response.Message = "Products not found";
                         return response;
                     }
                     if (product.Quantity < item.Quantity)
@@ -662,13 +676,7 @@ namespace Services.Implementations
                                              - seller.TaxAmount;
                 }
 
-                foreach (var item in entity.OrderItems)
-                {
-                    var product = productCache[item.ProductId];
-                    product.Quantity -= item.Quantity;
-                    await _productDao.UpdateProduct(product);
-                }
-
+                
                 // Insert main order
                 var orderInsertResult = await _dao.Insert(newOrder);
                 if (orderInsertResult == 0)
@@ -678,7 +686,15 @@ namespace Services.Implementations
                     return response;
                 }
 
-                response.Result = ResultValue.Success;
+                foreach (var item in entity.OrderItems)
+                {
+                    var product = productCache[item.ProductId];
+                    product.Quantity -= item.Quantity;
+                    await _productDao.UpdateProduct(product);
+                }
+                var cart = _shoppingCartDao.GetByUserId(UserId);
+                var list = _cartitemDAO.GetAllCart().Where(x => x.CartId == cart.Id);
+                response.Result = await _shoppingCartDao.Clear(list.ToList()) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged; response.Result = ResultValue.Success;
                 response.Data = newOrder.Id;
             }
             catch (Exception ex)

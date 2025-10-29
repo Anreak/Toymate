@@ -557,6 +557,7 @@ public partial class MarketplaceDbContext : DbContext
 
         modelBuilder.Entity<SellerOrder>(entity =>
         {
+            entity.ToTable("sellerorders");
             entity.HasKey(e => e.Id).HasName("PRIMARY");
 
             entity.HasIndex(e => e.ParentOrderId, "ParentOrderId");
