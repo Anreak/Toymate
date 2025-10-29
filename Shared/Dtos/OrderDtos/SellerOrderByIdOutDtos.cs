@@ -34,5 +34,6 @@ namespace Shared.Dtos.OrderDtos
         public decimal Price { get; set; }
         public uint Quantity { get; set; }
         public decimal TotalPrice { get; set; }
+        public string? ImageUrl { get; set; }
     }
 }

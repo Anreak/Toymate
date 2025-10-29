@@ -8,12 +8,14 @@ using System.Security.Claims;
 using System.Collections;
 using System.Numerics;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using CloudinaryDotNet;
 
 namespace Services.Implementations
 {
     public class OrderService(OrderDAO dao, IGhtkShippingService ghtkService, OrderitemDAO orderitemDAO,
         UseraddressDAO useraddressDAO, ProductDAO productDAO, DiscountDAO discountDAO, SellerOrderDAO SellerOrderDAO,
-        SellerDAO sellerDAO, UserDAO userDAO, ShipmentDAO shipmentDAO,ShoppingcartDAO shoppingcartDAO, CartitemDAO cartitemDAO) : IOrderService
+        SellerDAO sellerDAO, UserDAO userDAO, ShipmentDAO shipmentDAO,ShoppingcartDAO shoppingcartDAO, CartitemDAO cartitemDAO,
+        Cloudinary cloudinary) : IOrderService
     {
         private readonly OrderDAO _dao = dao;
         private readonly OrderitemDAO _itemDao = orderitemDAO;
@@ -27,6 +29,8 @@ namespace Services.Implementations
         private readonly ShipmentDAO _shipmentDao = shipmentDAO;
         private readonly ShoppingcartDAO _shoppingCartDao = shoppingcartDAO;
         private readonly CartitemDAO _cartitemDAO = cartitemDAO;
+        private readonly Cloudinary _cloudinary = cloudinary;
+
 
         public IQueryable<OrderOutDto> GetAll()
         {
@@ -104,9 +108,18 @@ namespace Services.Implementations
                         Price = oi.Product.Price,
                         ProductName = oi.Product.Name,
                         Quantity = oi.Quantity,
-                        TotalPrice = oi.PriceAtTime * oi.Quantity
+                        TotalPrice = oi.PriceAtTime * oi.Quantity,
+                        ImageUrl = oi.Product.Productimages.Count >0 ? oi.Product.Productimages.First().ImageUrl : null
                     })],
                     }));
+                }
+                foreach (var productDto in temp)
+                {
+
+                    foreach (var productDt in productDto.OrderItems)
+                    {
+                        productDt.ImageUrl = ImageUrlHelper.GetCloudinaryImageUrl(_cloudinary, productDt.ImageUrl);
+                    }
                 }
                 response.Data = temp;
                 response.Result = ResultValue.Success;

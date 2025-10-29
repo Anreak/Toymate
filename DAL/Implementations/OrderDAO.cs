@@ -24,6 +24,7 @@ namespace DAL.Implementations
             .Include(o => o.SellerOrders)
                 .ThenInclude(s => s.Orderitems)
                     .ThenInclude(item => item.Product)
+                        .ThenInclude(item => item.Productimages)
             .Where(e => e.UserId == id);
         }
 
