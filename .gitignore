@@ -20,4 +20,4 @@ WebApi/appsettings.json
 
 # Image folder
 WebApi/ProductFiles/
-
+appsettings.json
