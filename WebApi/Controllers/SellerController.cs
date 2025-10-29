@@ -280,9 +280,9 @@ namespace WebApi.Controllers
         // GET /api/seller/all?getPendingVerified=false - Get all sellers (likely admin-only)
         [HttpGet("all")]
         [Authorize(Policy = "AdminOrStaff")]
-        public ActionResult<BaseResponseDto> GetAllSellersAsync([FromQuery] bool getPendingVerified = false)
+        public ActionResult<BaseResponseDto> GetAllSellersAsync(int pageNumber, int pageSize,[FromQuery] bool getPendingVerified = false)
         {
-            var result =  _sellerService.GetAllSellers(getPendingVerified);
+            var result =  _sellerService.GetAllSellers(pageNumber, pageSize,getPendingVerified);
             if (result == null)
                 return BadRequest(result);
             if (result.Result == Shared.Constants.ResultValue.Unauthorized)

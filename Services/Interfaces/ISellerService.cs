@@ -15,7 +15,7 @@ namespace Services.Interfaces
         public Task<BaseResponseDto> GetDetailedSeller(string sellerId);
         public Task<BaseResponseDto> GetSellerVerifiedRequest(string sellerId);
         public Task<BaseResponseDto> VerifySeller(string sellerId, uint state);
-        public BaseResponseDto GetAllSellers(bool getPendingVerified = false);
+        public BaseResponseDto GetAllSellers(int pageNumber, int pageSize,bool getPendingVerified = false);
         public Task<BaseResponseDto> CreateNewShop(InsertSellerDto dto, string userId);
         public Task<BaseResponseDto> GetSeller(uint sellerId);
         public Task<BaseResponseDto> GetSellerFinancial(string userId);

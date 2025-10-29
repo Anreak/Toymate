@@ -89,29 +89,43 @@ namespace Services.Implementations
             return response;
         }
 
-        public BaseResponseDto GetAllSellers(bool getPendingVerified = false)
+        public BaseResponseDto GetAllSellers(int pageNumber, int pageSize, bool getPendingVerified = false)
         {
+            // Ensure pageNumber is at least 1 and pageSize is positive
+            pageNumber = pageNumber < 1 ? 1 : pageNumber;
+            pageSize = pageSize < 1 ? 10 : pageSize; // Default to 10 if invalid
+
             var response = new BaseResponseDto();
             try
             {
-                var sellers = new List<Seller>();
+                IEnumerable<Seller> sellersQuery;
                 if (getPendingVerified)
                 {
-                    sellers = _sellerDao.GetAllSellers(true)
-                        .Where(s => s.Sellerdetail != null && s.Sellerdetail.IsVerified == SellerIsVerifiedState.Pending)
-                        .ToList();
+                    sellersQuery = _sellerDao.GetAllSellers(true)
+                        .Where(s => s.Sellerdetail != null && s.Sellerdetail.IsVerified == SellerIsVerifiedState.Pending);
                 }
                 else
                 {
-                    sellers = _sellerDao.GetAllSellers(true).ToList();
+                    sellersQuery = _sellerDao.GetAllSellers(true);
                 }
-                if (sellers == null || sellers.Count == 0)
+
+                var totalCount = sellersQuery.Count();
+
+                if (totalCount == 0)
                 {
                     response.Result = ResultValue.NoData;
                     response.Message = "Không tìm thấy người bán nào";
+                    response.Data = new List<SellerOutDto>();
                     return response;
                 }
-                var result = sellers.Select(seller => new SellerOutDto
+
+                var pagedSellers = sellersQuery
+                    .Skip((pageNumber - 1) * pageSize) 
+                    .Take(pageSize)                   
+                    .ToList();
+
+                // 4. Map the paged results to the DTO
+                var result = pagedSellers.Select(seller => new SellerOutDto
                 {
                     Description = seller.Description,
                     Id = seller.Id,
@@ -120,15 +134,18 @@ namespace Services.Implementations
                     ShopName = seller.ShopName,
                     UserId = seller.UserId,
                     CreatedAt = seller.CreatedAt,
-
                 }).ToList();
+
+                // 5. Update the response DTO
                 response.Data = result;
                 response.Result = ResultValue.Success;
             }
             catch (Exception ex)
             {
+
                 response.Result = ResultValue.Failed;
                 response.Message = ErrorMessage.ServerError;
+                response.Data = new List<SellerOutDto>();
             }
             return response;
         }
