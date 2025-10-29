@@ -20,7 +20,20 @@ namespace Services.Implementations
 
         public IQueryable<Discount> GetAllDiscounts()
         {
-            return _discountDAO.GetAllDiscounts();
+            return _discountDAO.GetAllDiscounts().Select(a=>new Discount
+            {
+                EndDate = a.EndDate.AddHours(7),
+                StartDate = a.StartDate.AddHours(7),
+                Code = a.Code,
+                CurrentUses = a.CurrentUses,
+                Description = a.Description,
+                DiscountType = a.DiscountType,
+                Id = a.Id,
+                IsActive = a.IsActive,
+                MaximumUses = a.MaximumUses,
+                MinimumOrderAmount = a.MinimumOrderAmount,
+                Value = a.Value
+            });
         }
 
         public async Task<BaseResponseDto> GetDiscountById(uint discountId)
@@ -28,7 +41,10 @@ namespace Services.Implementations
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
             {
-                baseResponseDto.Data = await _discountDAO.GetDiscountById(discountId);
+                var item = await _discountDAO.GetDiscountById(discountId);
+                item.StartDate.AddHours(7);
+                item.EndDate.AddHours(7);
+                baseResponseDto.Data = item;
                 baseResponseDto.Result = baseResponseDto.Data == null ? ResultValue.NoData : ResultValue.Success;
             }
             catch (Exception ex)

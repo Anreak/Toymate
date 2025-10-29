@@ -696,6 +696,7 @@ namespace Services.Implementations
                 {
                     var product = productCache[item.ProductId];
                     product.Quantity -= item.Quantity;
+                    product.SoldItem += item.Quantity;
                     await _productDao.UpdateProduct(product);
                 }
                 var cart = _shoppingCartDao.GetByUserId(UserId);

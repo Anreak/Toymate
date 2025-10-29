@@ -27,8 +27,8 @@ namespace Services.Implementations
         private readonly SellerdetailDAO _sellerContext;
 
         private const string BaseUrl = "https://services.giaohangtietkiem.vn";
-        private string ApiToken = "2UOc89FSnjjEkwYiACSSIJKnvOfVz0sosj5MB9f"; // Lấy từ tài khoản GHTK
-        private string PartnerCode = "S23008121"; // Mã đối tác
+        private string ApiToken ; // Lấy từ tài khoản GHTK
+        private string PartnerCode ; // Mã đối tác
 
 
         public GhtkShippingService(HttpClient httpClient, ProductDAO context, UseraddressDAO addressContext, SellerdetailDAO sellerDAO, IConfiguration config)
