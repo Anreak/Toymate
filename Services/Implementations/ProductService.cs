@@ -74,7 +74,7 @@ namespace Services.Implementations
                     ImageUrl = img.ImageUrl, // This is still the Public ID
                     DisplayOrder = img.DisplayOrder
                 }).ToList()
-            });
+            }).OrderBy(a => a.IsAvailable).OrderBy(a=>a.Quantity>0);
 
             var productsList = resQuery.ToList();
 

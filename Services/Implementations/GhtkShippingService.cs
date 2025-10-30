@@ -65,7 +65,7 @@ namespace Services.Implementations
             foreach (var item in orderItems)
             {
                 var product = products.FirstOrDefault(p => p.Id == item.ProductId);
-                if (product != null) totalWeight += (int)(product.Weight * item.Quantity);
+                if (product != null) totalWeight += (int)(product.Weight * 1000 * item.Quantity);
             }
             if (totalWeight < 100) totalWeight = 100;
 
@@ -180,7 +180,7 @@ namespace Services.Implementations
                 if (product != null)
                 {
                     // LƯU Ý: Phải đảm bảo Product.Weight là Gram hoặc chuyển đổi sang Gram (Weight*1000 nếu là Kg)
-                    totalWeight += (int)(product.Weight * item.Quantity);
+                    totalWeight += (int)(product.Weight * 1000 * item.Quantity);
                 }
             }
             if (totalWeight < 100) totalWeight = 100; // GHTK yêu cầu trọng lượng tối thiểu 100g
