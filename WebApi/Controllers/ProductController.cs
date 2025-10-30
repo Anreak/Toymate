@@ -48,7 +48,7 @@ namespace WebApi.Controllers
 
             var result = await _productService.InsertProduct(productDto,id);
             if (result.Result == Shared.Constants.ResultValue.Success) return Ok(result);
-            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent(result);
+            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
             return BadRequest(result);
         }
 
