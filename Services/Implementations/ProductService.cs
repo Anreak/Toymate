@@ -241,6 +241,7 @@ namespace Services.Implementations
                 var product = AutoMapperConfig.Mapper.Map<Product>(productDto);
                 product.SellerId = id;
                 int affectedRow = await _productDAO.InsertProduct(product);
+                baseResponseDto.Data = product.Id;
                 baseResponseDto.Result = affectedRow == 0 ? ResultValue.NoColumnChanged : ResultValue.Success;
             }
             catch (Exception ex)
