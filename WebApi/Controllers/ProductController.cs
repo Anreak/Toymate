@@ -47,8 +47,8 @@ namespace WebApi.Controllers
             var id = User.FindFirstValue(ClaimTypes.Name);
 
             var result = await _productService.InsertProduct(productDto,id);
-            if (result.Result == Shared.Constants.ResultValue.Success) return Ok();
-            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent();
+            if (result.Result == Shared.Constants.ResultValue.Success) return Ok(result);
+            if (result.Result == Shared.Constants.ResultValue.NoColumnChanged) return NoContent(result);
             return BadRequest(result);
         }
 
