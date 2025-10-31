@@ -25,6 +25,7 @@ namespace Services.Implementations
             {
                 Name = a.Name,
                 Description = a.Description,
+                ImageUrl = a.ImageUrl,
                 Id = a.Id,
             });
         }
@@ -45,6 +46,7 @@ namespace Services.Implementations
                 Id = entity.Id,
                 Description = entity.Description,
                 Name = entity.Name,
+                ImageUrl = entity.ImageUrl,
                 };
             }
             catch (Exception ex)

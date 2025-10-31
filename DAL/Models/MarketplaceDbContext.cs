@@ -140,6 +140,7 @@ public partial class MarketplaceDbContext : DbContext
             entity.HasIndex(e => e.Name, "Name").IsUnique();
 
             entity.Property(e => e.Description).HasColumnType("text");
+            entity.Property(e => e.ImageUrl).HasMaxLength(255);
             entity.Property(e => e.Name).HasMaxLength(100);
         });
 
