@@ -33,7 +33,7 @@ namespace Services.Implementations
                 .BuildUrl(publicId);
         }
 
-        public IQueryable<ProductViewOutDto> GetProducts(uint? categoryId, uint[]? collectionId, List<string> Roles)
+        public IQueryable<ProductViewOutDto> GetProducts(uint? categoryId, uint[]? collectionId, List<string> Roles,uint? SellerId=null)
         {
             IQueryable<Product> prod = _productDAO.GetProducts();
             if (categoryId != null)
@@ -50,6 +50,11 @@ namespace Services.Implementations
             if (!(Roles.Contains(RoleConstant.Staff) || Roles.Contains(RoleConstant.Admin)))
             {
                 prod = prod.Where(p => p.IsBanned == false);
+            }
+
+            if(SellerId!= null)
+            {
+                prod = prod.Where(p => p.SellerId == SellerId);
             }
 
             // 1. SELECT THE DTO (keeping the ImageUrl as the Public ID for now)

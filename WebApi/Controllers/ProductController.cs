@@ -27,6 +27,18 @@ namespace WebApi.Controllers
                 return Ok(_productService.GetProducts(categoryId, collectionId, roleNames));
         }
 
+
+        [HttpGet("Shop")]
+        [EnableQuery]
+        public IActionResult GetBySeller([FromQuery] uint? categoryId, [FromQuery] uint[]? collectionId, [FromQuery] uint? SellerId)
+        {
+            var role = User.FindAll(ClaimTypes.Role);
+            List<string> roleNames = role
+                .Select(c => c.Value)
+                .ToList();
+            return Ok(_productService.GetProducts(categoryId, collectionId, roleNames, SellerId));
+        }
+
         [HttpGet("GetById/{id}")]
         public async Task<IActionResult> GetById(uint id)
         {
