@@ -62,7 +62,7 @@ namespace Services.Implementations
             if (user == null || !VerifyHashedPassword(loginDto.Password, user.PasswordHash, user.PasswordSalt))
             {
                 baseResponse.Result = ResultValue.Failed;
-                baseResponse.Message = "Invalid email or password.";
+                baseResponse.Message = "Thông tin đăng nhập không hợp lệ";
                 return baseResponse;
             }
             user.LastLogin = DateTime.UtcNow;
@@ -87,7 +87,7 @@ namespace Services.Implementations
             if (await _userDao.GetUserByEmail(registerDto.Email) != null)
             {
                 baseResponse.Result = ResultValue.Failed;
-                baseResponse.Message = "Email is already registered.";
+                baseResponse.Message = "Email đã được đăng ký";
                 return baseResponse;
             }
 
@@ -110,7 +110,7 @@ namespace Services.Implementations
             // Optional: Trigger a verification email process here using the newUser.Id or newUser.Email
 
             baseResponse.Result = ResultValue.Success;
-            baseResponse.Message = "Registration successful.";
+            baseResponse.Message = "Đăng ký thành công";
             return baseResponse;
         }
 
@@ -123,21 +123,21 @@ namespace Services.Implementations
             if (user == null)
             {
                 baseResponse.Result = ResultValue.Failed;
-                baseResponse.Message = "User not found.";
+                baseResponse.Message = "Không tìm thấy người bán";
                 return baseResponse;
             }
 
             var (plainToken, hashedToken) = await _tokenService.GenerateEmailVerificationToken(user.Id);
             string verificationLink = $"{_baseUrl}/verify-email?token={plainToken}&userId={user.Id}";
 
-            string subject = "Verify Your Email Address";
-            string body = $"Please verify your email by clicking the following link: <br/><a href='{verificationLink}'>Click here to verify</a>";
+            string subject = "Xác thực email của bạn";
+            string body = $"Vui lòng xác thực email bằng link sau: <br/><a href='{verificationLink}'>Ấn vào đây</a>";
             await _mailService.SendEmailAsync(user.Email, subject, body);
 
             _logger.LogInformation("Verification link for {Email}: {Link}", user.Email, verificationLink);
 
             baseResponse.Result = ResultValue.Success;
-            baseResponse.Message = "A verification link has been sent to your email.";
+            baseResponse.Message = "Thông tin đăng ký đã gửi về email.";
             return baseResponse;
         }
 
@@ -151,7 +151,7 @@ namespace Services.Implementations
             if (verificationToken == null || verificationToken.ExpiresAt < DateTime.UtcNow || verificationToken.IsUsed)
             {
                 baseResponse.Result = ResultValue.Failed;
-                baseResponse.Message = "Invalid or expired token.";
+                baseResponse.Message = "Token không hợp lệ";
                 return baseResponse;
             }
 
@@ -159,7 +159,7 @@ namespace Services.Implementations
             if (user == null)
             {
                 baseResponse.Result = ResultValue.Failed;
-                baseResponse.Message = "User not found.";
+                baseResponse.Message = "Không tìm thấy người dùng";
                 return baseResponse;
             }
 
@@ -169,7 +169,7 @@ namespace Services.Implementations
             await _verificationTokenDao.UpdateVerificationToken(verificationToken);
 
             baseResponse.Result = ResultValue.Success;
-            baseResponse.Message = "Email verified successfully. You can now log in.";
+            baseResponse.Message = "Xác minh email thành công";
             return baseResponse;
         }
 
@@ -180,20 +180,20 @@ namespace Services.Implementations
             if (user == null)
             {
                 baseResponse.Result = ResultValue.Success;
-                baseResponse.Message = "If an account with that email exists, a password reset link has been sent.";
+                baseResponse.Message = "link reset mật khẩu đã được gửi";
                 return baseResponse;
             }
 
             var (plainToken, hashedToken) = await _tokenService.GeneratePasswordResetToken(user.Id);
             string resetLink = $"{_baseUrl}/reset-password?token={plainToken}&userId={user.Id}";
-            string subject = "Password Reset Request";
-            string body = $"You requested to reset your password. Click the link: <br/><a href='{resetLink}'>Reset password</a>";
+            string subject = "Đặt lại mật khẩu";
+            string body = $"Bạn đã yêu cầu đặt lại mật khẩu, vui lòng ấn vào link sau: <br/><a href='{resetLink}'>Đặt lại mật khẩu</a>";
 
             await _mailService.SendEmailAsync(user.Email, subject, body);
             _logger.LogInformation("Password reset link for {Email}: {Link}", user.Email, resetLink);
 
             baseResponse.Result = ResultValue.Success;
-            baseResponse.Message = "Password reset link has been sent to your email.";
+            baseResponse.Message = "Link đặt lại mật khẩu đã được gửi vào email của bạn";
             return baseResponse;
         }
 
@@ -206,7 +206,7 @@ namespace Services.Implementations
             if (verificationToken == null || verificationToken.ExpiresAt < DateTime.UtcNow || verificationToken.IsUsed || verificationToken.TokenType != "PasswordReset")
             {
                 baseResponse.Result = ResultValue.Failed;
-                baseResponse.Message = "Invalid or expired token.";
+                baseResponse.Message = "Token không hợp lệ";
                 return baseResponse;
             }
 
@@ -214,7 +214,7 @@ namespace Services.Implementations
             if (user == null)
             {
                 baseResponse.Result = ResultValue.Failed;
-                baseResponse.Message = "User not found.";
+                baseResponse.Message = "Không tìm thấy người dùng";
                 return baseResponse;
             }
 
@@ -226,7 +226,7 @@ namespace Services.Implementations
             await _verificationTokenDao.UpdateVerificationToken(verificationToken);
 
             baseResponse.Result = ResultValue.Success;
-            baseResponse.Message = "Password has been reset successfully.";
+            baseResponse.Message = "Mật khẩu đã được đặt lại";
             return baseResponse;
         }
 

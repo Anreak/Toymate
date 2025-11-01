@@ -8,9 +8,9 @@ namespace Shared.Constants
 {
     public class ErrorMessage
     {
-        public const string ItemNotFound = "The item is not existed!";
-        public const string ServerError = "The server met an error";
-        public const string InvalidInput = "The input is incorrect";
-        public const string Unauthorized = "The user is unauthorized";
+        public const string ItemNotFound = "Không tìm thấy!";
+        public const string ServerError = "Máy chủ gặp lỗi";
+        public const string InvalidInput = "Thông tin đầu vào sai";
+        public const string Unauthorized = "Người dùng không có quyền";
     }
 }

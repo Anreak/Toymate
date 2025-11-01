@@ -39,7 +39,7 @@ namespace Services.Implementations
             if (string.IsNullOrEmpty(email))
             {
                 baseResponse.Result = ResultValue.Failed;
-                baseResponse.Message = "Email claim not found from Google.";
+                baseResponse.Message = "KhÔng tìm thấy email từ google";
                 return baseResponse;
             }
 

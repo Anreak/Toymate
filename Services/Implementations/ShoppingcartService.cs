@@ -1,4 +1,4 @@
-using CloudinaryDotNet;
+﻿using CloudinaryDotNet;
 using DAL.Implementations;
 using DAL.Models;
 using Microsoft.EntityFrameworkCore;
@@ -67,7 +67,7 @@ namespace Services.Implementations
                 if(await _dao.GetByUserId(UserId) != null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "User already has a shopping cart.";
+                    response.Message = "Người dùng đã có giỏ hàng";
                     return response;
                 }
                 var newE = new Shoppingcart

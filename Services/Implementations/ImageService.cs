@@ -44,7 +44,7 @@ namespace Services.Implementations
             if (string.IsNullOrWhiteSpace(publicId))
             {
                 response.Result = ResultValue.Failed;
-                response.Message = "Public ID cannot be null or empty for deletion.";
+                response.Message = "ID công khai không được để trống hoặc rỗng khi xóa.";
                 return response;
             }
 
@@ -66,7 +66,7 @@ namespace Services.Implementations
                 if (destroyResult.Result == "ok" || destroyResult.Result == "not found")
                 {
                     response.Result = ResultValue.Success;
-                    response.Message = $"File with Public ID '{publicId}' successfully deleted.";
+                    response.Message = $"Tệp '{publicId}' đã được xóa thành công.";
                     // You might want to set response.Data to the destroy result for diagnostics, 
                     // but keeping it simple for this response.
                 }
@@ -74,14 +74,14 @@ namespace Services.Implementations
                 {
                     // Handle other potential errors (e.g., API limits, Cloudinary server errors)
                     response.Result = ResultValue.Failed;
-                    response.Message = $"Cloudinary deletion failed for ID '{publicId}'. Status: {destroyResult.Result}. Error: {destroyResult.Error?.Message}";
+                    response.Message = $"Xóa trên Cloudinary thất bại đối với ID '{publicId}'. Trạng thái: {destroyResult.Result}. Lỗi: {destroyResult.Error?.Message}";
                     return response;
                 }
             }
             catch (Exception ex)
             {
                 // Log the exception (ex)
-                response.Message = $"An error occurred during file deletion for Public ID '{publicId}'.";
+                response.Message = $"Đã xảy ra lỗi trong quá trình xóa tệp đối với ID công khai '{publicId}'.";
                 response.Result = ResultValue.Failed;
                 return response;
             }
@@ -100,7 +100,7 @@ namespace Services.Implementations
             if (!IsValidFile(fileStream, fileName, contentType))
             {
                 response.Result = ResultValue.Failed;
-                response.Message = "Invalid file upload attempt detected. File signature or extension is invalid.";
+                response.Message = "Phát hiện nỗ lực tải lên tệp không hợp lệ. Chữ ký hoặc phần mở rộng tệp không hợp lệ.";
                 return response;
             }
 
@@ -110,7 +110,7 @@ namespace Services.Implementations
             }
             else
             {
-                response.Message = "Image Corrupted or non-seekable stream.";
+                response.Message = "Hình ảnh bị hỏng hoặc luồng không thể tìm kiếm.";
                 response.Result = ResultValue.Failed;
                 return response;
             }
@@ -118,14 +118,14 @@ namespace Services.Implementations
             var uniquePublicId = $"filexps/{Guid.NewGuid()}";
 
             string fileDescriptionName = System.IO.Path.GetFileNameWithoutExtension(fileName)
-                             ?? "file"; // Use a safe name
+                                     ?? "file"; // Use a safe name
             try
             {
                 // 1. Encrypt the data into a MemoryStream
                 using (var encryptedStream = new MemoryStream())
                 {
                     await _encryptionService.EncryptStreamAsync(fileStream, encryptedStream);
-                    encryptedStream.Seek(0, SeekOrigin.Begin); 
+                    encryptedStream.Seek(0, SeekOrigin.Begin);
                     // 2. Upload the encrypted stream as a private RAW file to Cloudinary
                     var uploadParams = new RawUploadParams()
                     {
@@ -139,7 +139,7 @@ namespace Services.Implementations
 
                     if (uploadResult.Error != null)
                     {
-                        response.Message = $"Cloudinary upload failed: {uploadResult.Error.Message}";
+                        response.Message = $"Tải lên Cloudinary thất bại: {uploadResult.Error.Message}";
                         response.Result = ResultValue.Failed;
                         return response;
                     }
@@ -148,7 +148,7 @@ namespace Services.Implementations
             catch (Exception ex)
             {
                 // Log the exception (ex)
-                response.Message = "An error occurred during file encryption and Cloudinary saving.";
+                response.Message = "Đã xảy ra lỗi trong quá trình mã hóa tệp và lưu vào Cloudinary.";
                 response.Result = ResultValue.Failed;
                 return response;
             }
@@ -168,9 +168,9 @@ namespace Services.Implementations
             try
             {
                 var signedUrl = _cloudinary.Api.Url
-                    .ResourceType("raw")   
-                    .Type("private")       
-                    .Signed(true)          
+                    .ResourceType("raw")
+                    .Type("private")
+                    .Signed(true)
                     .BuildUrl(publicId);
 
                 // 2. Download the file content (the encrypted stream)
@@ -202,13 +202,13 @@ namespace Services.Implementations
             if (await _context.GetCount(productId) >= 12)
             {
                 response.Result = ResultValue.Failed;
-                response.Message = "Image limit reached. Maximum of 12 images allowed per product.";
+                response.Message = "Đã đạt giới hạn hình ảnh. Tối đa 12 hình ảnh được phép cho mỗi sản phẩm.";
                 return response;
             }
             if (!IsValidFile(fileStream, fileName, contentType))
             {
                 response.Result = ResultValue.Failed;
-                response.Message = "Invalid file upload attempt detected.";
+                response.Message = "Phát hiện nỗ lực tải lên tệp không hợp lệ.";
                 return response;
             }
             // ... (End of validation checks) ...
@@ -223,7 +223,7 @@ namespace Services.Implementations
             }
             else
             {
-                response.Message = "Image Corrupted or non-seekable stream.";
+                response.Message = "Hình ảnh bị hỏng hoặc luồng không thể tìm kiếm.";
                 response.Result = ResultValue.Failed;
                 return response;
             }
@@ -243,7 +243,7 @@ namespace Services.Implementations
 
                 if (uploadResult.Error != null)
                 {
-                    response.Message = $"Cloudinary upload failed: {uploadResult.Error.Message}";
+                    response.Message = $"Tải lên Cloudinary thất bại: {uploadResult.Error.Message}";
                     response.Result = ResultValue.Failed;
                     return response;
                 }
@@ -251,7 +251,7 @@ namespace Services.Implementations
             catch (Exception ex)
             {
                 // Log the exception (ex)
-                response.Message = "An error occurred during Cloudinary upload.";
+                response.Message = "Đã xảy ra lỗi trong quá trình tải lên Cloudinary.";
                 response.Result = ResultValue.Failed;
                 return response;
             }
@@ -313,7 +313,7 @@ namespace Services.Implementations
                 if (image == null)
                 {
                     response.Result = ResultValue.NoColumnChanged;
-                    response.Message = "No images found for the given product ID.";
+                    response.Message = "Không tìm thấy hình ảnh nào cho ID sản phẩm đã cho.";
                     return response;
                 }
                 // Delete physical file (now from S3)
@@ -327,7 +327,7 @@ namespace Services.Implementations
                 if (deleteResult == 0)
                 {
                     response.Result = ResultValue.NoColumnChanged;
-                    response.Message = "No database records were deleted.";
+                    response.Message = "Không có bản ghi cơ sở dữ liệu nào được xóa.";
                     return response;
                 }
                 response.Result = ResultValue.Success;
@@ -335,7 +335,7 @@ namespace Services.Implementations
             catch (Exception ex)
             {
                 response.Result = ResultValue.Failed;
-                response.Message = ErrorMessage.ServerError;
+                response.Message = "Lỗi máy chủ."; // Assuming ErrorMessage.ServerError translates to "Lỗi máy chủ."
             }
             return response;
         }

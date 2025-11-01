@@ -102,7 +102,7 @@ namespace Services.Implementations
                     userAddressInDto.ProvinceId, userAddressInDto.DistrictId, userAddressInDto.WardId))
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "The Address is not validated";
+                    baseResponseDto.Message = "Địa chỉ chưa được xác thực"; // Dịch: The Address is not validated
                     return baseResponseDto;
                 }
                 var existingReview = await _useraddressDAO.GetById(userAddressInDto.Id);
@@ -115,7 +115,7 @@ namespace Services.Implementations
                 if (existingReview.UserId != userAddressInDto.UserId)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "You do not have permission to update this address.";
+                    baseResponseDto.Message = "Bạn không có quyền cập nhật địa chỉ này."; // Dịch: You do not have permission to update this address.
                     return baseResponseDto;
                 }
                 existingReview.AddressLine = userAddressInDto.AddressLine;
@@ -180,7 +180,7 @@ namespace Services.Implementations
             if (await _userDAO.GetUserById(userId) == null)
             {
                 baseResponseDto.Result = ResultValue.NoData;
-                baseResponseDto.Message = "User not found.";
+                baseResponseDto.Message = "Không tìm thấy người dùng."; // Dịch: User not found.
                 return false;
             }
 
@@ -188,7 +188,7 @@ namespace Services.Implementations
             if (await _provinceDAO.GetById(provinceId) == null)
             {
                 baseResponseDto.Result = ResultValue.NoData;
-                baseResponseDto.Message = "Province not found.";
+                baseResponseDto.Message = "Không tìm thấy Tỉnh/Thành phố."; // Dịch: Province not found.
                 return false;
             }
 
@@ -196,7 +196,7 @@ namespace Services.Implementations
             if (await _districtDAO.GetById(districtId) == null)
             {
                 baseResponseDto.Result = ResultValue.NoData;
-                baseResponseDto.Message = "District not found.";
+                baseResponseDto.Message = "Không tìm thấy Quận/Huyện."; // Dịch: District not found.
                 return false;
             }
 
@@ -204,7 +204,7 @@ namespace Services.Implementations
             if (await _wardDAO.GetById(wardId) == null)
             {
                 baseResponseDto.Result = ResultValue.NoData;
-                baseResponseDto.Message = "Ward not found.";
+                baseResponseDto.Message = "Không tìm thấy Phường/Xã."; // Dịch: Ward not found.
                 return false;
             }
             return true;
@@ -224,7 +224,7 @@ namespace Services.Implementations
                 if (await _userDAO.GetUserByEmail(registerDto.Email) != null)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "Email is already in use.";
+                    baseResponseDto.Message = "Email đã được sử dụng."; // Dịch: Email is already in use.
                     return baseResponseDto;
                 }
                 await _authService.AddUserAsync(registerDto.UserName, registerDto.Email, registerDto.Password, true);
@@ -252,13 +252,13 @@ namespace Services.Implementations
                 if (user == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
-                    baseResponseDto.Message = "User not found.";
+                    baseResponseDto.Message = "Không tìm thấy người dùng."; // Dịch: User not found.
                     return baseResponseDto;
                 }
                 if (user.Roles.All(r => r.Name != RoleConstant.Staff))
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "User is not a staff member.";
+                    baseResponseDto.Message = "Người dùng không phải là nhân viên."; // Dịch: User is not a staff member.
                     return baseResponseDto;
                 }
                 await _userDAO.DeleteUser(user);
@@ -292,13 +292,13 @@ namespace Services.Implementations
                 if (user == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
-                    baseResponseDto.Message = "User not found.";
+                    baseResponseDto.Message = "Không tìm thấy người dùng."; // Dịch: User not found.
                     return baseResponseDto;
                 }
                 if (user.Roles.All(r => r.Name != RoleConstant.Staff))
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "User is not a staff member.";
+                    baseResponseDto.Message = "Người dùng không phải là nhân viên."; // Dịch: User is not a staff member.
                     return baseResponseDto;
                 }
                 user.UserName = registerDto.UserName;
@@ -358,7 +358,7 @@ namespace Services.Implementations
                 if (user == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
-                    baseResponseDto.Message = "User not found.";
+                    baseResponseDto.Message = "Không tìm thấy người dùng."; // Dịch: User not found.
                     return baseResponseDto;
                 }
                 var userProfile = new UserOutDto
@@ -390,13 +390,13 @@ namespace Services.Implementations
                 if (user == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
-                    baseResponseDto.Message = "User not found.";
+                    baseResponseDto.Message = "Không tìm thấy người dùng."; // Dịch: User not found.
                     return baseResponseDto;
                 }
                 if (user.Roles.Any(r => r.Name == RoleConstant.Staff || r.Name == RoleConstant.Admin))
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "Cannot blacklist staff or admin users.";
+                    baseResponseDto.Message = "Không thể đưa tài khoản nhân viên hoặc quản trị viên vào danh sách đen."; // Dịch: Cannot blacklist staff or admin users.
                     return baseResponseDto;
                 }
                 user.IsBlacklisted = !user.IsBlacklisted;
@@ -416,12 +416,12 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
-        public async Task<BaseResponseDto> UpdatePassword(UserPasswordChangeDto userAddressInDto, string userId)
+        public async Task<BaseResponseDto> UpdatePassword(UserPasswordChangeDto passwordChangeDto, string userId) // Đã đổi tên biến DTO để dễ hiểu hơn
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
             {
-                if (userAddressInDto == null)
+                if (passwordChangeDto == null)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
                     baseResponseDto.Message = ErrorMessage.InvalidInput;
@@ -430,25 +430,25 @@ namespace Services.Implementations
                 if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out Guid userGuid))
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "Invalid user ID.";
+                    baseResponseDto.Message = "ID người dùng không hợp lệ."; // Dịch: Invalid user ID.
                     return baseResponseDto;
                 }
                 var user = await _userDAO.GetUserById(userGuid);
                 if (user == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
-                    baseResponseDto.Message = "User not found.";
+                    baseResponseDto.Message = "Không tìm thấy người dùng."; // Dịch: User not found.
                     return baseResponseDto;
                 }
                 // Verify current password
-                if (!VerifyHashedPassword(userAddressInDto.OldPassword, user.PasswordHash, user.PasswordSalt))
+                if (!VerifyHashedPassword(passwordChangeDto.OldPassword, user.PasswordHash, user.PasswordSalt))
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "Current password is incorrect.";
+                    baseResponseDto.Message = "Mật khẩu hiện tại không chính xác."; // Dịch: Current password is incorrect.
                     return baseResponseDto;
                 }
                 // Update to new password
-                CreatePasswordHash(userAddressInDto.NewPassword, out string newHashed, out string newSalted);
+                CreatePasswordHash(passwordChangeDto.NewPassword, out string newHashed, out string newSalted);
                 user.PasswordHash = newHashed;
                 user.PasswordSalt = newSalted;
                 await _userDAO.UpdateUser(user);
@@ -467,12 +467,12 @@ namespace Services.Implementations
             return baseResponseDto;
         }
 
-        public async Task<BaseResponseDto> UpdateUserProfile(UserProfileUpdateDto userAddressInDto, string userId)
+        public async Task<BaseResponseDto> UpdateUserProfile(UserProfileUpdateDto profileUpdateDto, string userId) // Đã đổi tên biến DTO để dễ hiểu hơn
         {
             BaseResponseDto baseResponseDto = new BaseResponseDto();
             try
             {
-                if (userAddressInDto == null)
+                if (profileUpdateDto == null)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
                     baseResponseDto.Message = ErrorMessage.InvalidInput;
@@ -481,33 +481,33 @@ namespace Services.Implementations
                 if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out Guid userGuid))
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "Invalid user ID.";
+                    baseResponseDto.Message = "ID người dùng không hợp lệ."; // Dịch: Invalid user ID.
                     return baseResponseDto;
                 }
                 var user = await _userDAO.GetUserById(userGuid);
                 if (user == null)
                 {
                     baseResponseDto.Result = ResultValue.NoData;
-                    baseResponseDto.Message = "User not found.";
+                    baseResponseDto.Message = "Không tìm thấy người dùng."; // Dịch: User not found.
                     return baseResponseDto;
                 }
                 // Check if the new email is already in use by another user
-                if (!string.Equals(user.Email, userAddressInDto.Email, StringComparison.OrdinalIgnoreCase))
+                if (!string.Equals(user.Email, profileUpdateDto.Email, StringComparison.OrdinalIgnoreCase))
                 {
-                    var existingUser = await _userDAO.GetUserByEmail(userAddressInDto.Email);
+                    var existingUser = await _userDAO.GetUserByEmail(profileUpdateDto.Email);
                     if (existingUser != null && existingUser.Id != user.Id)
                     {
                         baseResponseDto.Result = ResultValue.Failed;
-                        baseResponseDto.Message = "Email is already in use by another account.";
+                        baseResponseDto.Message = "Email đã được sử dụng bởi một tài khoản khác."; // Dịch: Email is already in use by another account.
                         return baseResponseDto;
                     }
                 }
-                if (!string.IsNullOrEmpty(userAddressInDto.UserName))
+                if (!string.IsNullOrEmpty(profileUpdateDto.UserName))
                 {
-                    user.UserName = userAddressInDto.UserName;
+                    user.UserName = profileUpdateDto.UserName;
                 }
                 // Update user profile details
-                user.Email = userAddressInDto.Email;
+                user.Email = profileUpdateDto.Email;
                 await _userDAO.UpdateUser(user);
                 baseResponseDto.Result = ResultValue.Success;
             }

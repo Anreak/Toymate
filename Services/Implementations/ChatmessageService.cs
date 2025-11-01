@@ -1,4 +1,4 @@
-using DAL.Implementations;
+﻿using DAL.Implementations;
 using DAL.Models;
 using Services.Interfaces;
 using Services.Utils;
@@ -28,7 +28,7 @@ namespace Services.Implementations
             if (!string.IsNullOrEmpty(userId) && !Guid.TryParse(userId, out id))
             {
                 response.Result = ResultValue.Failed;
-                response.Message = "SenderId is required";
+                response.Message = "Không tìm thấy người gửi";
                 return response;
             }
             response.Data = _daoConversation.GetById(id).Select(a => new ChatconversatiOutDto
@@ -53,7 +53,7 @@ namespace Services.Implementations
             if (!string.IsNullOrEmpty(userId) && !Guid.TryParse(userId, out id))
             {
                 response.Result = ResultValue.Failed;
-                response.Message = "SenderId is required";
+                response.Message = "Không tìm thấy người gửi";
                 return response;
             }
             var chatConversa = (await _daoConversation.GetConversationBetweenUsers(id, receiverId));
@@ -83,7 +83,7 @@ namespace Services.Implementations
                 if (uid == entity.UserId)
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "Cannot create conversation with yourself";
+                    baseResponseDto.Message = "Không thể nhắn tin với chính mình";
                     return baseResponseDto;
                 }
 
@@ -114,7 +114,7 @@ namespace Services.Implementations
                 if (!string.IsNullOrEmpty(senderId) && !Guid.TryParse(senderId, out id))
                 {
                     baseResponseDto.Result = ResultValue.Failed;
-                    baseResponseDto.Message = "SenderId is required";
+                    baseResponseDto.Message = "Không tìm thấy người gửi ";
                     return baseResponseDto;
                 }
                 var conversation = await _daoConversation.GetConversationBetweenUsers(id, entity.UserId);
@@ -198,14 +198,14 @@ namespace Services.Implementations
                 if (!string.IsNullOrEmpty(userId) && !Guid.TryParse(userId, out uid))
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "SenderId is required";
+                    response.Message = "Không tìm thấy người gửi";
                     return response;
                 }
                 var entity = await _daoConversation.GetById(id);
                 if (entity.User1Id != uid && entity.User2Id != uid)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "You are not part of this conversation";
+                    response.Message = "Bạn không phải 1 phần của nhóm chat này";
                     return response;
                 }
                 if (entity == null)

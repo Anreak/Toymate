@@ -1,4 +1,4 @@
-using DAL.Implementations;
+﻿using DAL.Implementations;
 using DAL.Models;
 using Services.Interfaces;
 using Shared.Constants;
@@ -33,7 +33,7 @@ namespace Services.Implementations
                     Status = res.Status,
                     UserId = res.UserId,
                     ClosedAt = res.ClosedAt,
-                    UserName = res.User != null ? res.User.UserName : "Unknown"
+                    UserName = res.User != null ? res.User.UserName : "Không có tên"
                 };
             }
             catch (Exception)
@@ -81,7 +81,7 @@ namespace Services.Implementations
                 Status = res.Status,
                 UserId = res.UserId,
                 ClosedAt = res.ClosedAt,
-                UserName = res.User != null ? res.User.UserName : "Unknown"
+                UserName = res.User != null ? res.User.UserName : "Không có tên"
             });
         }
 

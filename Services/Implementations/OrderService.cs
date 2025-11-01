@@ -99,18 +99,18 @@ namespace Services.Implementations
                         TotalSellerAmount = a.TotalSellerAmount,
                         SellerId = a.SellerId,
                         SellerOrderStatus = a.SellerOrderStatus,
-                        TrackingCode = a.Shipment != null ? a.Shipment.TrackingCode : "Not available",
-                        DelveringDate = a.Shipment != null ? a.Shipment.ReceiveDate : "Not available",
-                        PickingDate = a.Shipment != null ? a.Shipment.PickDate : "Not available",
+                        TrackingCode = a.Shipment != null ? a.Shipment.TrackingCode : "Không có sẵn",
+                        DelveringDate = a.Shipment != null ? a.Shipment.ReceiveDate : "Không có sẵn",
+                        PickingDate = a.Shipment != null ? a.Shipment.PickDate : "Không có sẵn",
                         OrderItems = [.. a.Orderitems.Select(oi => new OrderItemBySellerOrderOutDtos
-                    {
-                        Id = oi.Product.Id,
-                        Price = oi.Product.Price,
-                        ProductName = oi.Product.Name,
-                        Quantity = oi.Quantity,
-                        TotalPrice = oi.PriceAtTime * oi.Quantity,
-                        ImageUrl = oi.Product.Productimages.Count >0 ? oi.Product.Productimages.First().ImageUrl : null
-                    })],
+                {
+                    Id = oi.Product.Id,
+                    Price = oi.Product.Price,
+                    ProductName = oi.Product.Name,
+                    Quantity = oi.Quantity,
+                    TotalPrice = oi.PriceAtTime * oi.Quantity,
+                    ImageUrl = oi.Product.Productimages.Count >0 ? oi.Product.Productimages.First().ImageUrl : null
+                })],
                     }));
                 }
                 foreach (var productDto in temp)
@@ -141,27 +141,27 @@ namespace Services.Implementations
                 if (!string.IsNullOrEmpty(SellerId) && !uint.TryParse(SellerId, out sellerIdNum))
                 {
                     response.Result = ResultValue.Unauthorized;
-                    response.Message = "Invalid seller ID";
+                    response.Message = "ID người bán không hợp lệ";
                     return response;
                 }
                 var SellerOrder = await _SellerOrderDao.GetById(SellerOrderId, true, true);
                 if (SellerOrder == null || SellerOrder.SellerId != sellerIdNum)
                 {
                     response.Result = ResultValue.NoData;
-                    response.Message = "Seller order not found";
+                    response.Message = "Không tìm thấy đơn hàng của người bán";
                     return response;
                 }
                 if (SellerOrder.SellerOrderStatus != StatusConstant.Pending)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Only pending orders can be confirmed";
+                    response.Message = "Chỉ các đơn hàng đang chờ xử lý mới có thể được xác nhận";
                     return response;
                 }
                 var seller = await _sellerDao.GetById(sellerIdNum, true, false, true, false);
                 if (seller == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller not found";
+                    response.Message = "Không tìm thấy người bán";
                     return response;
                 }
                 SellerOrder.SellerOrderStatus = StatusConstant.Processing;
@@ -171,7 +171,7 @@ namespace Services.Implementations
                 if (uAddress == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Shipping address not found";
+                    response.Message = "Không tìm thấy địa chỉ giao hàng";
                     return response;
                 }
 
@@ -232,7 +232,7 @@ namespace Services.Implementations
                 if (sellerId == null || !uint.TryParse(sellerId, out uint id))
                 {
                     response.Result = ResultValue.Unauthorized;
-                    response.Message = "Invalid seller ID";
+                    response.Message = "ID người bán không hợp lệ";
                     return response;
                 }
                 var orders = _SellerOrderDao.GetSellerOrdersBySellerId(id);
@@ -250,9 +250,9 @@ namespace Services.Implementations
                     TotalSellerAmount = a.TotalSellerAmount,
                     SellerId = a.SellerId,
                     SellerOrderStatus = a.SellerOrderStatus,
-                    TrackingCode = a.Shipment != null ? a.Shipment.TrackingCode : "Not available",
-                    DelveringDate = a.Shipment != null ? a.Shipment.ReceiveDate : "Not available",
-                    PickingDate = a.Shipment != null ? a.Shipment.PickDate : "Not available"
+                    TrackingCode = a.Shipment != null ? a.Shipment.TrackingCode : "Không có sẵn",
+                    DelveringDate = a.Shipment != null ? a.Shipment.ReceiveDate : "Không có sẵn",
+                    PickingDate = a.Shipment != null ? a.Shipment.PickDate : "Không có sẵn"
                 });
                 response.Result = ResultValue.Success;
             }
@@ -281,7 +281,7 @@ namespace Services.Implementations
                     if (sellerId == null || !uint.TryParse(sellerId, out uint id))
                     {
                         response.Result = ResultValue.Unauthorized;
-                        response.Message = "Invalid seller ID";
+                        response.Message = "ID người bán không hợp lệ";
                         return response;
                     }
                     if (a.SellerId != id)
@@ -301,9 +301,9 @@ namespace Services.Implementations
                     TotalSellerAmount = a.TotalSellerAmount,
                     SellerId = a.SellerId,
                     SellerOrderStatus = a.SellerOrderStatus,
-                    TrackingCode = a.Shipment != null ? a.Shipment.TrackingCode : "Not available",
-                    DelveringDate = a.Shipment != null ? a.Shipment.ReceiveDate : "Not available",
-                    PickingDate = a.Shipment != null ? a.Shipment.PickDate : "Not available",
+                    TrackingCode = a.Shipment != null ? a.Shipment.TrackingCode : "Không có sẵn",
+                    DelveringDate = a.Shipment != null ? a.Shipment.ReceiveDate : "Không có sẵn",
+                    PickingDate = a.Shipment != null ? a.Shipment.PickDate : "Không có sẵn",
                     OrderItems = a.Orderitems.Select(oi => new OrderItemBySellerOrderOutDtos
                     {
                         Id = oi.Product.Id,
@@ -334,7 +334,7 @@ namespace Services.Implementations
                 if (address == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Address not found";
+                    response.Message = "Không tìm thấy địa chỉ";
                     return response;
                 }
 
@@ -345,25 +345,25 @@ namespace Services.Implementations
                     if (product == null)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = "Products not found";
+                        response.Message = "Không tìm thấy sản phẩm";
                         return response;
                     }
                     if (product.IsAvailable == false)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = $"Product {product.Name} is not available";
+                        response.Message = $"Sản phẩm {product.Name} không có sẵn";
                         return response;
                     }
                     if (product.IsBanned)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = $"Product {product.Name} is banned";
+                        response.Message = $"Sản phẩm {product.Name} đã bị cấm";
                         return response;
                     }
                     if (product.Quantity < item.Quantity)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = $"Not enough quantity for product {product.Name}";
+                        response.Message = $"Không đủ số lượng cho sản phẩm {product.Name}";
                         return response;
                     }
                     productCache[item.ProductId] = product;
@@ -414,25 +414,25 @@ namespace Services.Implementations
                     if (discount == null)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = "Discount not found";
+                        response.Message = "Không tìm thấy mã giảm giá";
                         return response;
                     }
                     if (discount.EndDate < DateTime.UtcNow)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = "Discount expired";
+                        response.Message = "Mã giảm giá đã hết hạn";
                         return response;
                     }
                     if (discount.StartDate > DateTime.UtcNow)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = "Discount not started yet";
+                        response.Message = "Mã giảm giá chưa bắt đầu";
                         return response;
                     }
                     if (discount.MinimumOrderAmount > orderCostOutDto.Price)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = "Order value not enough for this discount";
+                        response.Message = "Giá trị đơn hàng không đủ để áp dụng mã giảm giá này";
                         return response;
                     }
                     orderCostOutDto.DiscountedPrice = discount.DiscountType switch
@@ -445,7 +445,7 @@ namespace Services.Implementations
                     if (orderCostOutDto.DiscountedPrice == 0 && discount.DiscountType != "FreeShipping")
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = "Invalid discount type";
+                        response.Message = "Loại mã giảm giá không hợp lệ";
                         return response;
                     }
                 }
@@ -471,44 +471,44 @@ namespace Services.Implementations
                 if (string.IsNullOrEmpty(uId) || !Guid.TryParse(uId, out Guid UserId))
                 {
                     response.Result = ResultValue.Unauthorized;
-                    response.Message = "User is not authenticated";
+                    response.Message = "Người dùng chưa được xác thực";
                     return response;
                 }
                 if (entity.OrderItems == null || entity.OrderItems.Count == 0)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Invalid input data";
+                    response.Message = "Dữ liệu đầu vào không hợp lệ";
                     return response;
                 }
                 var user = await _userDao.GetUserById(UserId);
                 if (user == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "User not found";
+                    response.Message = "Không tìm thấy người dùng";
                     return response;
                 }
                 if (entity.OrderItems.Any(oi => oi.Quantity <= 0))
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Quantity must be greater than 0";
+                    response.Message = "Số lượng phải lớn hơn 0";
                     return response;
                 }
                 if (entity.OrderItems.GroupBy(oi => oi.ProductId).Any(g => g.Count() > 1))
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Duplicate products in order items";
+                    response.Message = "Sản phẩm trùng lặp trong đơn hàng";
                     return response;
                 }
-                if (user.IsBlacklisted )
+                if (user.IsBlacklisted)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "User is blacklisted";
+                    response.Message = "Người dùng bị đưa vào danh sách đen";
                     return response;
                 }
                 if (!(user.IsActive ?? false))
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "User is not activated";
+                    response.Message = "Người dùng chưa được kích hoạt";
                     return response;
                 }
                 // Validate address
@@ -516,7 +516,7 @@ namespace Services.Implementations
                 if (address == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Address not found";
+                    response.Message = "Không tìm thấy địa chỉ";
                     return response;
                 }
 
@@ -528,25 +528,25 @@ namespace Services.Implementations
                     if (product == null)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = "Products not found";
+                        response.Message = "Không tìm thấy sản phẩm";
                         return response;
                     }
                     if (product.IsAvailable == false)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = $"Product {product.Name} is not available";
+                        response.Message = $"Sản phẩm {product.Name} không có sẵn";
                         return response;
                     }
                     if (product.IsBanned)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = $"Product {product.Name} is banned";
+                        response.Message = $"Sản phẩm {product.Name} đã bị cấm";
                         return response;
                     }
                     if (product.Quantity < item.Quantity)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = $"Not enough quantity for product {product.Name}";
+                        response.Message = $"Không đủ số lượng cho sản phẩm {product.Name}";
                         return response;
                     }
                     productCache[item.ProductId] = product;
@@ -629,25 +629,25 @@ namespace Services.Implementations
                     if (discount == null)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = "Discount not found";
+                        response.Message = "Không tìm thấy mã giảm giá";
                         return response;
                     }
                     if (discount.EndDate < DateTime.UtcNow)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = "Discount expired";
+                        response.Message = "Mã giảm giá đã hết hạn";
                         return response;
                     }
                     if (discount.StartDate > DateTime.UtcNow)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = "Discount not started yet";
+                        response.Message = "Mã giảm giá chưa bắt đầu";
                         return response;
                     }
                     if (discount.MinimumOrderAmount > subtotal)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = "Order value not enough for this discount";
+                        response.Message = "Giá trị đơn hàng không đủ để áp dụng mã giảm giá này";
                         return response;
                     }
                     newOrder.DiscountAmountApplied = discount.DiscountType switch
@@ -691,11 +691,11 @@ namespace Services.Implementations
                 foreach (var seller in newOrder.SellerOrders)
                 {
                     seller.NetPayoutAmount = seller.TotalSellerAmount
-                                             + seller.ShippingFee
-                                             - seller.TaxAmount;
+                                                 + seller.ShippingFee
+                                                 - seller.TaxAmount;
                 }
 
-                
+
                 // Insert main order
                 var orderInsertResult = await _dao.Insert(newOrder);
                 if (orderInsertResult == 0)
@@ -733,7 +733,7 @@ namespace Services.Implementations
             if (string.IsNullOrEmpty(sellerId) || !uint.TryParse(sellerId, out uint sellerIdNum))
             {
                 response.Result = ResultValue.Unauthorized;
-                response.Message = "Invalid seller ID";
+                response.Message = "ID người bán không hợp lệ";
                 return response;
             }
 
@@ -742,7 +742,7 @@ namespace Services.Implementations
                 if (await _sellerDao.GetById(sellerIdNum) == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller not found";
+                    response.Message = "Không tìm thấy người bán";
                     return response;
                 }
                 var orders = await _SellerOrderDao.GetBySellerId(sellerIdNum);
@@ -756,9 +756,9 @@ namespace Services.Implementations
                     TotalSellerAmount = a.TotalSellerAmount,
                     SellerId = a.SellerId,
                     SellerOrderStatus = a.SellerOrderStatus,
-                    TrackingCode = a.Shipment != null ? a.Shipment.TrackingCode : "Not available",
-                    DelveringDate = a.Shipment != null ? a.Shipment.ReceiveDate : "Not available",
-                    PickingDate = a.Shipment != null ? a.Shipment.PickDate : "Not available",
+                    TrackingCode = a.Shipment != null ? a.Shipment.TrackingCode : "Không có sẵn",
+                    DelveringDate = a.Shipment != null ? a.Shipment.ReceiveDate : "Không có sẵn",
+                    PickingDate = a.Shipment != null ? a.Shipment.PickDate : "Không có sẵn",
                     OrderItems = a.Orderitems.Select(oi => new OrderItemBySellerOrderOutDtos
                     {
                         Id = oi.Product.Id,
@@ -801,33 +801,33 @@ namespace Services.Implementations
                 if (string.IsNullOrEmpty(SellerId) || !uint.TryParse(SellerId, out uint sellerIdNum))
                 {
                     response.Result = ResultValue.Unauthorized;
-                    response.Message = "Invalid seller ID";
+                    response.Message = "ID người bán không hợp lệ";
                     return response;
                 }
                 var seller = await _sellerDao.GetById(sellerIdNum);
                 if (seller == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Seller not found";
+                    response.Message = "Không tìm thấy người bán";
                     return response;
                 }
                 var SellerOrder = await _SellerOrderDao.GetById(SellerOrderId);
                 if (SellerOrder == null || SellerOrder.SellerId != sellerIdNum)
                 {
                     response.Result = ResultValue.NoData;
-                    response.Message = "Seller order not found";
+                    response.Message = "Không tìm thấy đơn hàng của người bán";
                     return response;
                 }
                 if (SellerOrder.SellerOrderStatus != StatusConstant.Pending)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "Only pending orders can be denied";
+                    response.Message = "Chỉ các đơn hàng đang chờ xử lý mới có thể bị từ chối";
                     return response;
                 }
                 if (SellerId != null && SellerOrder.SellerId != sellerIdNum)
                 {
                     response.Result = ResultValue.Unauthorized;
-                    response.Message = "You are not authorized to deny this order";
+                    response.Message = "Bạn không được phép từ chối đơn hàng này";
                     return response;
                 }
                 SellerOrder.SellerOrderStatus = StatusConstant.Cancelled;
@@ -856,21 +856,21 @@ namespace Services.Implementations
                 if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out Guid userGuid))
                 {
                     response.Result = ResultValue.Unauthorized;
-                    response.Message = "Invalid user ID";
+                    response.Message = "ID người dùng không hợp lệ";
                     return response;
                 }
                 var user = await _userDao.GetUserById(userGuid);
                 if (user == null)
                 {
                     response.Result = ResultValue.Failed;
-                    response.Message = "User not found";
+                    response.Message = "Không tìm thấy người dùng";
                     return response;
                 }
                 var SellerOrder = await _SellerOrderDao.GetById(SellerOrderId, true, false, true);
                 if (SellerOrder == null || SellerOrder.ParentOrder.UserId != userGuid)
                 {
                     response.Result = ResultValue.NoData;
-                    response.Message = "Seller order not found";
+                    response.Message = "Không tìm thấy đơn hàng của người bán";
                     return response;
                 }
                 if (OrderState == StatusConstant.Cancelled)
@@ -878,7 +878,7 @@ namespace Services.Implementations
                     if (SellerOrder.SellerOrderStatus != StatusConstant.Pending)
                     {
                         response.Result = ResultValue.Failed;
-                        response.Message = "Only pending orders can be cancelled";
+                        response.Message = "Chỉ các đơn hàng đang chờ xử lý mới có thể bị hủy";
                         return response;
                     }
                     SellerOrder.SellerOrderStatus = OrderState;
