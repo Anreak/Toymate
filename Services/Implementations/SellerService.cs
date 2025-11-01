@@ -655,7 +655,6 @@ namespace Services.Implementations
                     response.Message = "Không có cột nào thay đổi";
                     return response;
                 }
-                var token = _tokenService.CreateToken(user);
                 response.Result = ResultValue.Success;
                 var role = await _roleDao.GetRoleById(user.Roles.First().Id);
                 if(role.Name != RoleConstant.User)
@@ -675,6 +674,7 @@ namespace Services.Implementations
                 user.Roles.Add(SellerRole);
                 await _userDAO.UpdateUser(user);
                 var sellerDetail = await _sellerDao.GetByUserId(user.Id, true);
+                var token = _tokenService.CreateToken(user);
                 response.Data = new LoginResponseDto()
                 {
                     Role = user.Roles.First().Name,
