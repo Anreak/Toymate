@@ -712,7 +712,7 @@ namespace Services.Implementations
                     product.SoldItem += item.Quantity;
                     await _productDao.UpdateProduct(product);
                 }
-                var cart = _shoppingCartDao.GetByUserId(UserId);
+                var cart = await _shoppingCartDao.GetByUserId(UserId);
                 var list = _cartitemDAO.GetAllCart().Where(x => x.CartId == cart.Id);
                 response.Result = await _shoppingCartDao.Clear(list.ToList()) > 0 ? ResultValue.Success : ResultValue.NoColumnChanged; response.Result = ResultValue.Success;
                 response.Data = newOrder.Id;
