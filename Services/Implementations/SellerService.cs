@@ -71,6 +71,15 @@ namespace Services.Implementations
                     return response;
                 }
                 sellerDetail.Sellerdetail.IsVerified = state;
+                var user = await _userDAO.GetUserById(sellerDetail.UserId);
+                if (user == null)
+                {
+                    response.Result = ResultValue.Failed;
+                    response.Message = "Tài khoản không tồn tại";
+                    return response;
+                }    
+                user.IsActive = true;
+                await _userDAO.UpdateUser(user);
                 var result = await _sellerdetailDAO.Update(sellerDetail.Sellerdetail);
                 if (result == 0)
                 {
