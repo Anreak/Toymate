@@ -15,7 +15,7 @@ namespace Services.Implementations
     {
         private readonly ProductDAO _productDAO;
         private readonly SellerDAO _sellerDAO;
-        private readonly Cloudinary _cloudinary; 
+        private readonly Cloudinary _cloudinary;
         public ProductService(ProductDAO productDAO, SellerDAO sellerDAO, Cloudinary cloudinary)
         {
             _productDAO = productDAO;
@@ -33,7 +33,7 @@ namespace Services.Implementations
                 .BuildUrl(publicId);
         }
 
-        public IQueryable<ProductViewOutDto> GetProducts(uint? categoryId, uint[]? collectionId, List<string> Roles,uint? SellerId=null)
+        public IQueryable<ProductViewOutDto> GetProducts(uint? categoryId, uint[]? collectionId, List<string> Roles, uint? SellerId = null)
         {
             IQueryable<Product> prod = _productDAO.GetProducts();
             if (categoryId != null)
@@ -52,7 +52,7 @@ namespace Services.Implementations
                 prod = prod.Where(p => p.IsBanned == false);
             }
 
-            if(SellerId!= null)
+            if (SellerId != null)
             {
                 prod = prod.Where(p => p.SellerId == SellerId);
             }
@@ -79,7 +79,9 @@ namespace Services.Implementations
                     ImageUrl = img.ImageUrl, // This is still the Public ID
                     DisplayOrder = img.DisplayOrder
                 }).ToList()
-            }).OrderBy(a => a.IsAvailable).OrderBy(a=>a.Quantity<0);
+            })
+            .OrderByDescending(a => a.IsAvailable)
+            .ThenByDescending(a => a.Quantity > 0);
 
             var productsList = resQuery.ToList();
 
