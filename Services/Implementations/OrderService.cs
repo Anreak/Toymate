@@ -9,6 +9,7 @@ using System.Collections;
 using System.Numerics;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using CloudinaryDotNet;
+using Shared.Dtos.ShipmentDtos;
 
 namespace Services.Implementations
 {
@@ -199,8 +200,8 @@ namespace Services.Implementations
                     UpdatedAt = DateTime.UtcNow,
                     Carrier = "GHTK",
                     TrackingCode = res.Order.TrackingId.ToString(),
-                    PickDate = res.Order.EstimatedPickTime,
-                    ReceiveDate = res.Order.EstimatedDeliverTime,
+                    PickDate = res.Order != null ? res.Order?.EstimatedPickTime :null,
+                    ReceiveDate = res.Order != null ? res.Order?.EstimatedDeliverTime:null,
 
                 };
                 SellerOrder.SellerOrderStatus = StatusConstant.Processing;
