@@ -13,10 +13,12 @@ namespace Services.Implementations
     public class ReviewService : IReviewService
     {
         private readonly ReviewDAO _reviewDAO;
+        private readonly OrderDAO _orderDAO;
 
-        public ReviewService(ReviewDAO reviewDAO)
+        public ReviewService(ReviewDAO reviewDAO, OrderDAO orderDAO)
         {
             _reviewDAO = reviewDAO;
+            _orderDAO = orderDAO;
         }
 
         public IQueryable<Review> GetAllReviews()
@@ -63,7 +65,6 @@ namespace Services.Implementations
 
             try
             {
-                // 1 user chỉ 1 review / product
                 bool dup = _reviewDAO.GetReviewsByProductId((uint)dto.ProductId).Any(r => r.UserId == dto.UserId);
                 if (dup)
                 {
@@ -72,6 +73,31 @@ namespace Services.Implementations
                     return res;
                 }
 
+                var order = _orderDAO.GetByUserId(dto.UserId);
+                if (order == null)
+                {
+                    res.Result = ResultValue.Failed;
+                    res.Message = "Bạn chưa order sản phẩm này !";
+                    return res;
+                }
+                bool check = false;
+                foreach (var r in order)
+                {
+                    foreach(var r2 in r.SellerOrders)
+                    {
+                        foreach(var r3 in r2.Orderitems)
+                        {
+                            if (r3.ProductId == dto.ProductId)
+                            check = true;
+                        }
+                    }
+                }
+                if (!check)
+                {
+                    res.Result = ResultValue.Failed;
+                    res.Message = "Bạn chưa order sản phẩm này !";
+                    return res;
+                }
                 var entity = AutoMapperConfig.Mapper.Map<Review>(dto);
                 entity.CreatedAt = DateTime.UtcNow;
 

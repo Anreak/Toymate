@@ -97,7 +97,7 @@ namespace Services.Implementations
                         CreatedAt = a.CreatedAt,
                         ShippingFee = a.ShippingFee,
                         Id = a.Id,
-                        TotalSellerAmount = a.TotalSellerAmount,
+                        TotalSellerAmount = a.NetPayoutAmount,
                         SellerId = a.SellerId,
                         SellerOrderStatus = a.SellerOrderStatus,
                         TrackingCode = a.Shipment != null ? a.Shipment.TrackingCode : "Không có sẵn",
