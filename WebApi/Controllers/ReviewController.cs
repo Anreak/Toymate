@@ -1,11 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Services.Interfaces;
-using Shared.Dtos.ReviewDtos.InDto;
-using Shared.Dtos.ReviewDtos.OutDto;
 using Shared.Constants;
+using Shared.Dtos.ReviewDtos.InDto;
 using System.Security.Claims;
-using System.Linq;
 
 namespace WebApi.Controllers
 {
@@ -23,16 +21,7 @@ namespace WebApi.Controllers
         [HttpGet]
         public IActionResult GetAll()
         {
-            var data = _service.GetAllReviews()
-                .Select(r => new ReviewViewOutDto
-                {
-                    Id = r.Id,
-                    ProductId = r.ProductId,
-                    UserId = r.UserId,
-                    Rating = r.Rating,
-                    Comment = r.Comment,
-                    CreatedAt = r.CreatedAt
-                });
+            var data = _service.GetAllReviews();
             return Ok(data);
         }
 
@@ -48,16 +37,7 @@ namespace WebApi.Controllers
         [HttpGet("product/{productId}")]
         public IActionResult GetByProduct(uint productId)
         {
-            var data = _service.GetReviewsByProductId(productId)
-                .Select(r => new ReviewViewOutDto
-                {
-                    Id = r.Id,
-                    ProductId = r.ProductId,
-                    UserId = r.UserId,
-                    Rating = r.Rating,
-                    Comment = r.Comment,
-                    CreatedAt = r.CreatedAt
-                });
+            var data = _service.GetReviewsByProductId(productId);
             return Ok(data);
         }
 
@@ -65,16 +45,7 @@ namespace WebApi.Controllers
         [Authorize]
         public IActionResult GetByUser(Guid userId)
         {
-            var data = _service.GetReviewsByUserId(userId)
-                .Select(r => new ReviewViewOutDto
-                {
-                    Id = r.Id,
-                    ProductId = r.ProductId,
-                    UserId = r.UserId,
-                    Rating = r.Rating,
-                    Comment = r.Comment,
-                    CreatedAt = r.CreatedAt
-                });
+            var data = _service.GetReviewsByUserId(userId);
             return Ok(data);
         }
 
