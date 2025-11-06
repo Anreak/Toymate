@@ -21,21 +21,39 @@ namespace Services.Implementations
             _orderDAO = orderDAO;
         }
 
-        public IQueryable<Review> GetAllReviews()
-            => _reviewDAO.GetAllReviews().OrderByDescending(r => r.CreatedAt).AsNoTracking();
+        public IQueryable<ReviewViewOutDto> GetAllReviews()
+            => _reviewDAO.GetAllReviews().OrderByDescending(r => r.CreatedAt).AsNoTracking().Select(a=>new ReviewViewOutDto
+            {
+                Comment = a.Comment,
+                CreatedAt = a.CreatedAt,
+                Id = a.Id,
+                ProductId = a.ProductId,
+                Rating = a.Rating,
+                UserId = a.UserId,
+                UserName = a.User.UserName,
+            });
 
         public async Task<BaseResponseDto> GetReviewById(uint id)
         {
             var res = new BaseResponseDto();
             try
             {
-                var entity = await _reviewDAO.GetReviewById(id);
-                if (entity == null)
+                var a = await _reviewDAO.GetReviewById(id);
+                if (a == null)
                 {
                     res.Result = ResultValue.NoData;
                     return res;
                 }
-                res.Data = AutoMapperConfig.Mapper.Map<ReviewViewOutDto>(entity);
+                res.Data = new ReviewViewOutDto
+                {
+                    Comment = a.Comment,
+                    CreatedAt = a.CreatedAt,
+                    Id = a.Id,
+                    ProductId = a.ProductId,
+                    Rating = a.Rating,
+                    UserId = a.UserId,
+                    UserName = a.User.UserName,
+                };
                 res.Result = ResultValue.Success;
             }
             catch
@@ -46,11 +64,29 @@ namespace Services.Implementations
             return res;
         }
 
-        public IQueryable<Review> GetReviewsByProductId(uint productId)
-            => _reviewDAO.GetReviewsByProductId(productId).OrderByDescending(r => r.CreatedAt).AsNoTracking();
+        public IQueryable<ReviewViewOutDto> GetReviewsByProductId(uint productId)
+            => _reviewDAO.GetReviewsByProductId(productId).OrderByDescending(r => r.CreatedAt).AsNoTracking().Select(a => new ReviewViewOutDto
+            {
+                Comment = a.Comment,
+                CreatedAt = a.CreatedAt,
+                Id = a.Id,
+                ProductId = a.ProductId,
+                Rating = a.Rating,
+                UserId = a.UserId,
+                UserName = a.User.UserName,
+            });
 
-        public IQueryable<Review> GetReviewsByUserId(Guid userId)
-            => _reviewDAO.GetReviewsByUserId(userId).OrderByDescending(r => r.CreatedAt).AsNoTracking();
+        public IQueryable<ReviewViewOutDto> GetReviewsByUserId(Guid userId)
+            => _reviewDAO.GetReviewsByUserId(userId).OrderByDescending(r => r.CreatedAt).AsNoTracking().Select(a => new ReviewViewOutDto
+            {
+                Comment = a.Comment,
+                CreatedAt = a.CreatedAt,
+                Id = a.Id,
+                ProductId = a.ProductId,
+                Rating = a.Rating,
+                UserId = a.UserId,
+                UserName = a.User.UserName,
+            });
 
         public async Task<BaseResponseDto> InsertReview(InsertReviewInDto dto)
         {

@@ -33,7 +33,6 @@ namespace Services.Utils
                 cfg.CreateMap<UpdateDiscountInDto, Discount>(MemberList.Source);
                 cfg.CreateMap<InsertReviewInDto, Review>(MemberList.Source);
                 cfg.CreateMap<UpdateReviewInDto, Review>(MemberList.Source);
-                cfg.CreateMap<Review, ReviewViewOutDto>();
                 cfg.CreateMap<RefundInsertDto, Refund>(MemberList.Source);
                 cfg.CreateMap<RefundUpdateDto, Refund>(MemberList.Source);
                 cfg.CreateMap<Refund, RefundViewOutDto>();

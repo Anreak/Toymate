@@ -93,8 +93,8 @@ namespace Services.Implementations
                 {
                     temp.AddRange(order.SellerOrders.Select(a => new SellerOrderByIdOutDtos
                     {
-                        ConfirmedAt = a.ConfirmedAt,
-                        CreatedAt = a.CreatedAt,
+                        ConfirmedAt = a.ConfirmedAt!=null? a.ConfirmedAt.Value.AddHours(7):null,
+                        CreatedAt = a.CreatedAt.AddHours(7),
                         ShippingFee = a.ShippingFee,
                         Id = a.Id,
                         TotalSellerAmount = a.NetPayoutAmount,
@@ -244,8 +244,8 @@ namespace Services.Implementations
                 }
                 response.Data = orders.Select(a => new SellerOrderByUserOutDtos
                 {
-                    ConfirmedAt = a.ConfirmedAt,
-                    CreatedAt = a.CreatedAt,
+                    ConfirmedAt = a.ConfirmedAt != null ? a.ConfirmedAt.Value.AddHours(7) : null,
+                    CreatedAt = a.CreatedAt.AddHours(7),
                     ShippingFee = a.ShippingFee,
                     Id = a.Id,
                     TotalSellerAmount = a.TotalSellerAmount,

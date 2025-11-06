@@ -7,12 +7,12 @@ namespace DAL.Implementations
     {
         public IQueryable<Review> GetAllReviews()
         {
-            return dbContext.Reviews;
+            return dbContext.Reviews.Include(a => a.User);
         }
 
         public async Task<Review?> GetReviewById(uint id)
         {
-            return await dbContext.Reviews.FirstOrDefaultAsync(r => r.Id == id);
+            return await dbContext.Reviews.Include(a=>a.User).FirstOrDefaultAsync(r => r.Id == id);
         }
 
         public IQueryable<Review> GetReviewsByProductId(uint productId)
