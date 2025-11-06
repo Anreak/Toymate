@@ -17,12 +17,12 @@ namespace DAL.Implementations
 
         public IQueryable<Review> GetReviewsByProductId(uint productId)
         {
-            return dbContext.Reviews.Where(r => r.ProductId == productId);
+            return dbContext.Reviews.Include(a => a.User).Where(r => r.ProductId == productId);
         }
 
         public IQueryable<Review> GetReviewsByUserId(Guid userId)
         {
-            return dbContext.Reviews.Where(r => r.UserId == userId);
+            return dbContext.Reviews.Where(r => r.UserId == userId).Include(a => a.User);
         }
 
         public async Task<int> InsertReview(Review review)
