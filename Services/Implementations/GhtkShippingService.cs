@@ -115,7 +115,7 @@ namespace Services.Implementations
 
                     value = (int)(totalOrderValue / 100) * 95,
 
-                    is_freeship = 0, // 0 = Recipient pays ship, 1 = Shop pays ship
+                    is_freeship = 1, // 0 = Recipient pays ship, 1 = Shop pays ship
                     pick_money = (int)totalOrderValue, // CoD amount
                     transport = "road",
                     pick_option = "cod"
