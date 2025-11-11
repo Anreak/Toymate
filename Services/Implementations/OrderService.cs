@@ -887,13 +887,7 @@ namespace Services.Implementations
                 if (OrderState == StatusConstant.Unpaid)
                 {
                     SellerOrder.SellerOrderStatus = OrderState;
-                }
-                else
-                {
-                    response.Result = ResultValue.Failed;
-                    response.Message = "Không có quyền chỉnh sửa!";
-                    return response;
-                }
+                
                 await _SellerOrderDao.Update(SellerOrder);
                 response.Result = ResultValue.Success;
                 return response;
