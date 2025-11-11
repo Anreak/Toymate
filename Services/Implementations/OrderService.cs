@@ -887,7 +887,7 @@ namespace Services.Implementations
                 if (OrderState == StatusConstant.Unpaid)
                 {
                     SellerOrder.SellerOrderStatus = OrderState;
-                
+                }
                 await _SellerOrderDao.Update(SellerOrder);
                 response.Result = ResultValue.Success;
                 return response;
