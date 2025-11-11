@@ -254,7 +254,7 @@ namespace Services.Implementations
                     TrackingCode = a.Shipment != null ? a.Shipment.TrackingCode : "Không có sẵn",
                     DelveringDate = a.Shipment != null ? a.Shipment.ReceiveDate : "Không có sẵn",
                     PickingDate = a.Shipment != null ? a.Shipment.PickDate : "Không có sẵn"
-                });
+                }).OrderBy(a=>a.SellerOrderStatus==StatusConstant.Pending);
                 response.Result = ResultValue.Success;
             }
             catch (Exception ex)
@@ -883,18 +883,6 @@ namespace Services.Implementations
                         return response;
                     }
                     SellerOrder.SellerOrderStatus = OrderState;
-                    if (SellerOrder.Shipment != null &&
-                    !string.IsNullOrEmpty(SellerOrder.Shipment.TrackingCode) &&
-                    SellerOrder.SellerOrderStatus == StatusConstant.Processing)
-                    {
-                        var res = await _ghtkService.CancelShipmentAsync(SellerOrder.Shipment.TrackingCode);
-                        if (!res.Success)
-                        {
-                            response.Result = ResultValue.Failed;
-                            response.Message = res.Message;
-                            return response;
-                        }
-                    }
                 }
                 if (OrderState == StatusConstant.Unpaid)
                 {
